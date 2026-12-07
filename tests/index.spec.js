@@ -36,6 +36,74 @@ test("the banner stays stuck to the top while scrolling", async ({ page }) => {
   expect((await page.locator(".wix-ad").boundingBox()).y).toBe(0);
 });
 
+test.describe("'New hosting' marquee", () => {
+  const x = (page) => page.locator(".marquee .unit").first().evaluate((el) => el.getBoundingClientRect().x);
+
+  test("loops right to left on its own", async ({ page }) => {
+    await page.goto("/");
+    const a = await x(page);
+    await page.waitForTimeout(600);
+    expect(await x(page)).toBeLessThan(a);
+  });
+
+  test("fills the whole window width with no gap, Wix size and colour", async ({ page }) => {
+    await page.goto("/");
+    const m = page.locator(".marquee");
+    const box = await m.boundingBox();
+    expect(box.x).toBeLessThanOrEqual(0);
+    expect(box.x + box.width).toBeGreaterThanOrEqual(page.viewportSize().width - 1);
+    await expect(m).toHaveCSS("color", "rgb(22, 106, 234)");
+    await expect(m).toHaveCSS("font-size", "46px");
+    const units = await m.locator(".unit").evaluateAll((us) => us.reduce((w, u) => w + u.getBoundingClientRect().width, 0));
+    expect(units).toBeGreaterThan(page.viewportSize().width * 2); // enough copies that the loop never shows an empty end
+  });
+
+  test("the website link works while the text is moving", async ({ page }) => {
+    await page.route("https://wikiepeidia.github.io/", (r) => r.fulfill({ contentType: "text/html", body: "<title>live site</title>" }));
+    await page.goto("/");
+    const link = page.locator(".marquee a").first();
+    await expect(link).toHaveAttribute("href", "https://wikiepeidia.github.io/");
+    // real mouse click wherever a copy of the link is on screen right now, mid-animation (no pausing first: mouse lands, clicks)
+    await page.locator(".marquee").scrollIntoViewIfNeeded();
+    const spot = await page.locator(".marquee a").evaluateAll((as) => {
+      for (const a of as) { const r = a.getBoundingClientRect(); const cx = Math.max(r.left, 0) + 30; if (cx < Math.min(r.right, innerWidth)) return { x: cx, y: r.top + r.height / 2 }; }
+    });
+    await page.mouse.click(spot.x, spot.y);
+    await expect(page).toHaveTitle("live site");
+  });
+
+  test("hovering pauses it so it is easy to click (and WCAG wants moving text pausable)", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".marquee").hover();
+    await expect(page.locator(".marquee .unit").first()).toHaveCSS("animation-play-state", "paused");
+    const a = await x(page);
+    await page.waitForTimeout(500);
+    expect(await x(page)).toBe(a);
+  });
+
+  test("only the first copy is read out and reachable with Tab", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".marquee .unit:not([aria-hidden])")).toHaveCount(1);
+    await expect(page.locator('.marquee [aria-hidden="true"] a:not([tabindex="-1"])')).toHaveCount(0);
+  });
+
+  test("reduced motion: it stands still", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator(".marquee .unit").first()).toHaveCSS("animation-name", "none");
+  });
+});
+
+test("the whole WATCH ON YOUTUBE block is one link to the video", async ({ page, context }) => {
+  await page.goto("/");
+  const link = page.locator(".box h1 a");
+  await expect(link).toHaveText(/WATCH ON YOUTUBE\s*https:\/\/www\.youtube\.com\/watch\?v=WIfiOK6murs&t=46s/);
+  await expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=WIfiOK6murs&t=46s");
+  await context.route(/youtube\.com\/watch/, (r) => r.fulfill({ contentType: "text/html", body: "<title>yt</title>" }));
+  const [tab] = await Promise.all([context.waitForEvent("page"), page.getByText("WATCH ON YOUTUBE").click()]);
+  await expect(tab).toHaveTitle("yt");
+});
+
 test.describe("background video source", () => {
   const videoRequests = (page) => {
     const asked = [];
@@ -278,7 +346,7 @@ test.describe("phone", () => {
   test("nothing sticks out sideways", async ({ page }) => {
     await page.goto("/");
     const width = page.viewportSize().width;
-    for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".real a"]) {
+    for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".real a", ".marquee"]) {
       const box = await page.locator(sel).boundingBox();
       expect(box.x, sel).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, sel).toBeLessThanOrEqual(width);
