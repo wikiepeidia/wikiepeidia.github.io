@@ -1,17 +1,11 @@
-// The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, the way out to the real profile.
+// The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, sound, Back-button cache, phones.
 const { test, expect } = require("@playwright/test");
 
-const WIX_VIDEO = /video\.wixstatic\.com/;
-const YT_EMBED = /youtube\.com\/embed\//;
-const YT_ANY = /youtube\.com|ytimg\.com|googlevideo\.com|ggpht\.com/;
-
-// A fake YouTube player page: answers the page's "listening" hello like the real one, or reports an embed error.
-const fakePlayer = (reply) => `<script>
-  addEventListener("message", () => parent.postMessage(JSON.stringify(${JSON.stringify(reply)}), "*"));
-</script>`;
+const { WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort()); // never stream the 80 MB video in tests
+  await page.route(WIX_VIDEO, (r) => r.abort()); // never stream the Wix copy in tests
+  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
 });
 
 test("looks like the old Wix page", async ({ page }) => {
@@ -31,7 +25,7 @@ test("the whole Wix banner is one link to the Wix ad page and the button fills o
   const go = ad.locator(".go");
   await expect(go).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await ad.hover({ position: { x: 5, y: 5 } }); // far left edge, nowhere near the button
-  await expect(go).toHaveCSS("background-color", "rgb(22, 106, 234)");
+  await expect(go).toHaveCSS("background-color", "rgb(20, 98, 224)");
   await expect(go).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
@@ -42,14 +36,40 @@ test("the banner stays stuck to the top while scrolling", async ({ page }) => {
   expect((await page.locator(".wix-ad").boundingBox()).y).toBe(0);
 });
 
-test("background video asks for our own copy first, then falls back to the Wix copy", async ({ page }) => {
-  const asked = [];
-  page.on("request", (r) => /rickroll\.mp4|wixstatic\.com\/video/.test(r.url()) && asked.push(r.url()));
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ status: 404 })); // not downloaded yet
-  await page.goto("/");
-  await expect.poll(() => asked.length).toBeGreaterThanOrEqual(2);
-  expect(asked[0]).toContain("assets/rickroll.mp4");
-  expect(asked.slice(1).some((u) => WIX_VIDEO.test(u))).toBe(true);
+test.describe("background video source", () => {
+  const videoRequests = (page) => {
+    const asked = [];
+    page.on("request", (r) => /rickroll\.mp4|wixstatic\.com\/video/.test(r.url()) && asked.push(r.url()));
+    return asked;
+  };
+
+  test("plays our own copy and never touches the Wix copy when ours works", async ({ page }) => {
+    const asked = videoRequests(page);
+    await page.goto("/");
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    expect(await rick(page).evaluate((el) => el.currentSrc)).toContain("assets/rickroll.mp4");
+    expect(asked.some((u) => WIX_VIDEO.test(u))).toBe(false);
+  });
+
+  test("our copy missing: falls back to the Wix copy", async ({ page }) => {
+    const asked = videoRequests(page);
+    await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ status: 404 }));
+    await page.goto("/");
+    await expect.poll(() => asked.length).toBeGreaterThanOrEqual(2);
+    expect(asked[0]).toContain("assets/rickroll.mp4");
+    expect(asked.slice(1).some((u) => WIX_VIDEO.test(u))).toBe(true);
+  });
+
+  test("both copies dead: no JS errors, the page and its text are still there", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/assets/rickroll.mp4", (r) => r.abort());
+    await page.route(/wixstatic\.com/, (r) => r.abort()); // poster and icons too
+    await page.goto("/");
+    await page.locator(".far").click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe("YouTube does not work", () => {
@@ -73,17 +93,52 @@ test.describe("YouTube does not work", () => {
   });
 
   test("the embed reports an error (video removed / embedding off): fallback right away", async ({ page }) => {
-    await page.route(YT_EMBED, (r) => r.fulfill({ contentType: "text/html", body: fakePlayer({ event: "onError", info: 150 }) }));
+    await fakeYouTube(page, { event: "onError", info: 150 });
     await page.goto("/");
     await page.clock.runFor(1000); // well before the 6 s timeout
     await expect(page.locator("video#yt")).toHaveCount(1);
   });
 
+  test("error AND timeout both fire: still exactly one replacement, no duplicates", async ({ page }) => {
+    await fakeYouTube(page, { event: "onError", info: 150 });
+    await page.goto("/");
+    await page.clock.runFor(10000);
+    await expect(page.locator("#yt")).toHaveCount(1);
+    await expect(page.locator("video")).toHaveCount(2); // background + replacement
+  });
+
   test("slow but working player is NOT replaced", async ({ page }) => {
-    await page.route(YT_EMBED, (r) => r.fulfill({ contentType: "text/html", body: fakePlayer({ event: "onReady" }) }));
+    await fakeYouTube(page);
     await page.goto("/");
     await page.clock.runFor(10000);
     await expect(page.locator("iframe#yt")).toHaveCount(1);
+  });
+
+  test("a fake 'I'm ready' from another site does not fool it", async ({ page }) => {
+    await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
+    await page.goto("/");
+    await page.evaluate(() => postMessage(JSON.stringify({ event: "onReady" }), "*")); // comes from localhost, not YouTube
+    await page.clock.runFor(6500);
+    await expect(page.locator("video#yt")).toHaveCount(1);
+  });
+
+  test("garbage (non-JSON) messages from YouTube do not crash the page", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route(YT_EMBED, (r) => r.fulfill({ contentType: "text/html",
+      body: `<script>addEventListener("message", () => parent.postMessage("{not json", "*"))</script>` }));
+    await page.goto("/");
+    await page.clock.runFor(7000);
+    expect(errors).toEqual([]);
+    await expect(page.locator("iframe#yt")).toHaveCount(1); // it answered, so it's alive
+  });
+
+  test("sound already on before the fallback: the replacement comes with sound", async ({ page }) => {
+    await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
+    await page.goto("/");
+    await page.locator(".far").click();
+    await page.clock.runFor(6500);
+    expect(await isMuted(page.locator("video#yt"))).toBe(false);
   });
 
   test("first click after the fallback turns the fallback's sound on too", async ({ page }) => {
@@ -91,36 +146,49 @@ test.describe("YouTube does not work", () => {
     await page.goto("/");
     await page.clock.runFor(6500);
     await page.locator(".far").click();
-    expect(await page.locator("video#yt").evaluate((el) => el.muted)).toBe(false);
+    expect(await isMuted(page.locator("video#yt"))).toBe(false);
   });
 });
 
 test.describe("sound", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route(YT_EMBED, (r) => r.fulfill({ contentType: "text/html", body: fakePlayer({ event: "onReady" }) }));
-  });
-  const muted = (page) => page.locator("#rick").evaluate((el) => el.muted);
+  test.beforeEach(async ({ page }) => fakeYouTube(page));
 
   test("starts muted, the first click anywhere turns it on", async ({ page }) => {
     await page.goto("/");
-    expect(await muted(page)).toBe(true);
+    expect(await isMuted(rick(page))).toBe(true);
     await expect(page.locator("#sound")).toHaveText("🔇");
     await page.locator(".far").click();
-    expect(await muted(page)).toBe(false);
+    expect(await isMuted(rick(page))).toBe(false);
     await expect(page.locator("#sound")).toHaveText("🔊");
     await expect(page.locator("#sound")).toHaveAttribute("aria-label", "Turn sound off");
+  });
+
+  test("the first click also tells YouTube to unmute and play", async ({ page }) => {
+    await recordYouTube(page);
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => ytEvents.some((e) => e.event === "onReady"))).toBe(true);
+    await page.locator(".far").click();
+    await expect.poll(() => page.evaluate(() => ytEvents.filter((e) => e.event === "echo").map((e) => e.func)))
+      .toEqual(["unMute", "playVideo"]);
   });
 
   test("a key press also counts as the first interaction", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
-    expect(await muted(page)).toBe(false);
+    expect(await isMuted(rick(page))).toBe(false);
+  });
+
+  test("scrolling alone does not unmute (it isn't a tap)", async ({ page }) => {
+    await page.goto("/");
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(200);
+    expect(await isMuted(rick(page))).toBe(true);
   });
 
   test("the first click hitting the sound button toggles once, not twice", async ({ page }) => {
     await page.goto("/");
     await page.locator("#sound").click();
-    expect(await muted(page)).toBe(false);
+    expect(await isMuted(rick(page))).toBe(false);
   });
 
   test("muting with the button is not undone by a later click elsewhere", async ({ page }) => {
@@ -128,27 +196,119 @@ test.describe("sound", () => {
     await page.locator("#sound").click(); // on
     await page.locator("#sound").click(); // off again
     await page.locator(".far").click();
-    expect(await muted(page)).toBe(true);
+    expect(await isMuted(rick(page))).toBe(true);
+  });
+
+  test("browser refuses sound: the video keeps playing muted instead of stopping", async ({ page }) => {
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (!this.muted) { this.pause(); return Promise.reject(new DOMException("no sound for you", "NotAllowedError")); }
+        return play.call(this);
+      };
+    });
+    await page.goto("/");
+    await page.locator(".far").click();
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    expect(await isMuted(rick(page))).toBe(true);
+    await expect(page.locator("#sound")).toHaveText("🔇"); // the button tells the truth
+  });
+
+  test("something pauses the background video: it starts again by itself", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    await rick(page).evaluate((el) => el.pause());
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
   });
 });
 
-test("the real-profile button is a long scroll away and opens profile.html", async ({ page }) => {
+test.describe("Back button and the page cache", () => {
+  test.beforeEach(async ({ page }) => fakeYouTube(page));
+
+  test("restored from the cache with videos paused: they start again", async ({ page }) => {
+    await recordYouTube(page);
+    await page.goto("/");
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    // what the browser does when you leave and come Back: pause media, then fire pageshow with persisted = true
+    await page.evaluate(() => {
+      document.getElementById("rick").pause();
+      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    await expect.poll(() => page.evaluate(() => ytEvents.some((e) => e.event === "echo" && e.func === "playVideo"))).toBe(true);
+  });
+
+  test("restored after YouTube fell back: the replacement video starts again too", async ({ page }) => {
+    await page.clock.install();
+    await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
+    await page.goto("/");
+    await page.clock.runFor(6500);
+    const yt = page.locator("video#yt");
+    await expect.poll(() => isPlaying(yt)).toBe(true);
+    await page.evaluate(() => {
+      document.getElementById("yt").pause();
+      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await expect.poll(() => isPlaying(yt)).toBe(true);
+  });
+
+  test("a normal first load (not from the cache) is left alone", async ({ page }) => {
+    await recordYouTube(page);
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => ytEvents.some((e) => e.event === "onReady"))).toBe(true);
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false })));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => ytEvents.filter((e) => e.event === "echo"))).toEqual([]);
+  });
+});
+
+test("the real-profile button is a long scroll away and opens the captcha", async ({ page }) => {
   await page.goto("/");
   const real = page.getByRole("link", { name: "View my real profile" });
   await expect(real).not.toBeInViewport();
   await real.click(); // Playwright scrolls to it
-  await expect(page).toHaveURL(/\/profile\.html$/);
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+  await expect(page.getByText("rickCAPTCHA™")).toBeVisible();
 });
 
-test("phone screen: nothing sticks out sideways", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".real a"]) {
-    const box = await page.locator(sel).boundingBox();
-    expect(box.x, sel).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, sel).toBeLessThanOrEqual(390);
-  }
+test.describe("phone", () => {
+  test.use(PHONE);
+  test.beforeEach(async ({ page }) => fakeYouTube(page));
+
+  test("nothing sticks out sideways", async ({ page }) => {
+    await page.goto("/");
+    const width = page.viewportSize().width;
+    for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".real a"]) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box.x, sel).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, sel).toBeLessThanOrEqual(width);
+    }
+  });
+
+  test("a tap turns the sound on and the video keeps playing (it used to pause)", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    await page.locator(".far").tap();
+    expect(await isMuted(rick(page))).toBe(false);
+    await page.waitForTimeout(300);
+    expect(await isPlaying(rick(page))).toBe(true);
+  });
+
+  test("tapping right on the video does not pause it", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => isPlaying(rick(page))).toBe(true);
+    await page.locator(".box").tap({ position: { x: 20, y: 20 } });
+    await page.waitForTimeout(300);
+    expect(await isPlaying(rick(page))).toBe(true);
+  });
+
+  test("buttons are thumb-sized (44px or more)", async ({ page }) => {
+    await page.goto("/");
+    for (const sel of ["#sound", ".real a", ".social a >> nth=0", ".wix-ad .go"]) {
+      const box = await page.locator(sel).boundingBox();
+      expect(Math.min(box.width, box.height), sel).toBeGreaterThanOrEqual(sel === ".wix-ad .go" ? 32 : 44);
+    }
+  });
 });
 
 // Needs the internet. Proves the real embed loads and plays from a normal web page, like on github.io.
@@ -158,10 +318,7 @@ test("@live the real YouTube video is embeddable and starts playing", async ({ p
     .then((r) => r.ok(), () => false); // oEmbed answers 401 when embedding is turned off
   test.skip(!reachable, "YouTube is blocked on this network, or the video does not allow embedding");
 
-  await page.addInitScript(() => {
-    window.ytEvents = [];
-    addEventListener("message", (e) => e.origin === "https://www.youtube.com" && ytEvents.push(JSON.parse(e.data)));
-  });
+  await recordYouTube(page);
   await page.goto("/");
   const events = () => page.evaluate(() => ytEvents);
   await expect.poll(async () => (await events()).some((e) => e.event === "onReady"), { timeout: 20000 }).toBe(true);

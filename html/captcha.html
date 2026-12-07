@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Verifying you are human… | Mysite</title>
+<link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 12px;
+    background: #eff1f2; color: #20303c; font: 16px/1.4 system-ui, sans-serif; }
+  main { width: 100%; max-width: 400px; }
+  .card { width: 100%; background: #fff; border: 1px solid #d3d6d8; border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .08); overflow: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 18px; background: #116dff; color: #fff; }
+  .top b { font-size: 18px; }
+  .stage { padding: 18px; }
+  .stage h2 { margin: 0 0 6px; font-size: 20px; outline: none; }
+  .stage p { margin: 0 0 12px; }
+  .hint { min-height: 1.4em; color: #b3261e; font-weight: 600; }
+  .hint.ok { color: #1e7e34; }
+  button, input { font: inherit; color: inherit; }
+  /* phones: no double-tap-zoom delay (matters in whack-a-Rick), no grey flash, a visible press instead */
+  a, button, label, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .go:active, .tile:active, .hole:active, .ghost:active { transform: scale(.95); }
+  .go { display: inline-block; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 4px; background: #116dff; color: #fff; cursor: pointer; text-decoration: none; }
+  .go:disabled { opacity: .5; cursor: default; }
+  .ghost { min-height: 44px; padding: 8px 0; border: 0; background: none; color: #116dff; cursor: pointer; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .foot { padding: 10px 18px; border-top: 1px solid #eee; color: #767676; font-size: 12px; }
+  .escape { display: block; margin-top: 6px; padding: 13px; text-align: center; color: #555; font-size: 13px; }
+
+  /* 1: the checkbox that runs away */
+  .arena { position: relative; height: 170px; border: 1px dashed #d3d6d8; border-radius: 4px; overflow: hidden; }
+  .robot { position: absolute; left: 16px; top: 60px; display: flex; gap: 10px; align-items: center; padding: 12px 14px;
+    border: 1px solid #d3d6d8; border-radius: 4px; background: #f9f9f9; cursor: pointer; user-select: none; white-space: nowrap; }
+  .robot input { width: 24px; height: 24px; margin: 0; cursor: pointer; }
+
+  /* 2: select every Rick */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 12px; }
+  .tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: #dfe3e6; font-size: 40px; cursor: pointer; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile[aria-pressed="true"] { outline: 4px solid #116dff; outline-offset: -4px; }
+  .tile[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px;
+    border-radius: 50%; background: #116dff; color: #fff; font-size: 16px; line-height: 24px; }
+
+  /* 3: finish the lyric */
+  .lyric { margin-bottom: 12px; font-size: 20px; font-style: italic; }
+  .lyric input { width: 7em; padding: 2px 6px; border: 0; border-bottom: 2px solid #116dff; font-style: normal; }
+
+  /* 4: whack-a-Rick */
+  .holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+  .hole { aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(#3b2a1a 55%, #6b4f33 57%); font-size: 44px; cursor: crosshair; }
+  .hole span { display: inline-block; opacity: 0; transform: translateY(40%) scale(.4); transition: .12s; }
+  .hole.up span { opacity: 1; transform: none; }
+
+  /* done */
+  .bar { height: 10px; margin: 12px 0; border-radius: 5px; background: #eee; overflow: hidden; }
+  .bar i { display: block; width: 0; height: 100%; background: #1e7e34; transition: width .6s; }
+
+  /* last, so it wins over the rules above */
+  @media (prefers-color-scheme: dark) {
+    body { background: #121417; color: #e6e9eb; }
+    .card { background: #1b1e22; border-color: #2e3238; box-shadow: none; }
+    .hint { color: #ff8f85; }
+    .hint.ok { color: #7fdc9a; }
+    .ghost { color: #8ab8ff; }
+    .foot { border-top-color: #2e3238; color: #a4abb2; }
+    .escape { color: #b9bfc6; }
+    .arena { border-color: #3a3f46; }
+    .robot { background: #23272d; border-color: #3a3f46; }
+    .tile { background: #2a2e34; }
+    .lyric input { background: transparent; border-bottom-color: #8ab8ff; }
+    .bar { background: #2a2e34; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="top"><b>rickCAPTCHA™</b><small id="step" aria-live="polite"></small></div>
+
+    <section class="stage" data-stage="robot" hidden>
+      <h2 tabindex="-1">Are you a robot?</h2>
+      <p>The real profile is for humans only. Tick the box.</p>
+      <div class="arena"><label class="robot" id="robot"><input type="checkbox" id="robot-box">I'm not a robot</label></div>
+      <p class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="stage" data-stage="grid" hidden>
+      <h2 tabindex="-1">Select all squares with Rick Astley</h2>
+      <div class="grid" id="grid"></div>
+      <div class="row">
+        <button class="ghost" type="button" id="grid-new">↻ New challenge</button>
+        <button class="go" type="button" id="grid-verify">Verify</button>
+      </div>
+      <p class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="stage" data-stage="lyric" hidden>
+      <h2 tabindex="-1">Type the missing word</h2>
+      <form id="lyric-form">
+        <p class="lyric"><span id="lyric-line"></span> <input id="lyric-in" aria-label="Missing word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></p>
+        <button class="go" type="submit">Verify</button>
+      </form>
+      <p class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="stage" data-stage="whack" hidden>
+      <h2 tabindex="-1">Whack-a-Rick</h2>
+      <p>Bonk him <b>5</b> times. Score: <b id="score">0</b></p>
+      <div class="holes" id="holes"></div>
+      <p class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="stage" data-stage="done" hidden>
+      <h2 tabindex="-1" id="done-title">You are 0% robot, 100% rickrolled.</h2>
+      <div class="bar"><i></i></div>
+      <p id="status" aria-live="polite">Verifying humanity…</p>
+      <a class="go" href="profile.html" data-exit>Continue →</a>
+    </section>
+
+    <div class="foot">Privacy · Terms · Never gonna give you up</div>
+  </div>
+  <a class="escape" href="profile.html" data-exit>I'm boring, just let me in →</a>
+</main>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const ORDER = ["robot", "grid", "lyric", "whack", "done"];
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const hint = (stage, text, ok = false) => {
+    const h = $(`[data-stage="${stage}"] .hint`);
+    h.textContent = text;
+    h.classList.toggle("ok", ok);
+  };
+  const store = { // storage can throw (blocked cookies, some private modes): then we just don't remember
+    get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
+  };
+
+  // Leaving for the profile *replaces* this page in history, so Back on the profile goes to the homepage
+  // instead of dropping people into the middle of a captcha (or straight into another redirect).
+  const exit = () => location.replace("profile.html");
+  document.querySelectorAll("[data-exit]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); exit(); }));
+
+  const start = {};
+  let stage = null;
+  const go = (name) => {
+    if (stage === name) return;
+    stage = name;
+    document.querySelectorAll("[data-stage]").forEach((s) => (s.hidden = s.dataset.stage !== name));
+    const i = ORDER.indexOf(name);
+    $("#step").textContent = name === "done" ? "Done" : `Step ${i + 1} of ${ORDER.length - 1}`;
+    $(`[data-stage="${name}"] h2`).focus();
+    start[name]?.();
+  };
+
+  // 1. The checkbox runs away three times, then gives up: from the mouse as it comes near, and on phones it
+  //    un-ticks itself and jumps away after a tap. Keyboard users just tick it (no trolling people who can't chase it).
+  const TAUNTS = ["nope 🙃", "too slow 😏", "ok last one I swear"];
+  const robot = $("#robot"), arena = $(".arena");
+  let dodges = 0, lastPointer = "";
+  const dodge = () => {
+    if (dodges >= TAUNTS.length) return false;
+    hint("robot", TAUNTS[dodges++]);
+    const maxX = Math.max(0, arena.clientWidth - robot.offsetWidth), maxY = Math.max(0, arena.clientHeight - robot.offsetHeight);
+    // land far enough away that the cursor is no longer on it (bounded tries: a tiny arena must not hang the page)
+    let x = 0;
+    for (let k = 0; k < 20; k++) { x = Math.random() * maxX; if (Math.abs(x - robot.offsetLeft) > maxX / 3) break; }
+    robot.style.left = `${x}px`;
+    robot.style.top = `${Math.random() * maxY}px`;
+    if (dodges === TAUNTS.length) hint("robot", "fine. 😮‍💨 tick it.");
+    return true;
+  };
+  robot.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !$("#robot-box").checked) dodge(); });
+  robot.addEventListener("pointerdown", (e) => (lastPointer = e.pointerType));
+  $("#robot-box").addEventListener("change", (e) => {
+    const tapped = lastPointer === "touch" || lastPointer === "pen";
+    lastPointer = ""; // a later Space press is the keyboard, not the finger
+    if (!e.target.checked) return;
+    if (tapped && dodge()) { e.target.checked = false; return; }
+    e.target.disabled = true;
+    hint("robot", "✓ human-ish", true);
+    setTimeout(() => go("grid"), 700);
+  });
+
+  // 2. Every square is Rick. The only right answer is all nine.
+  const POSTER = "https://static.wixstatic.com/media/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg/v1/fill/w_300,h_300,al_c,q_80/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg";
+  const LOOKS = ["none", "hue-rotate(90deg)", "hue-rotate(200deg)", "grayscale(1)", "invert(1)", "sepia(1)", "blur(2px)", "saturate(4)", "contrast(3)"];
+  const MOVES = ["none", "scaleX(-1)", "scale(1.6)", "rotate(180deg)", "scale(2.4)", "rotate(12deg) scale(1.3)"];
+  const MISSED = ["You missed a Rick. 👀", "Look closer. He's in there.", "Never gonna let you skip one."];
+  let gridTries = 0;
+  const deal = () => {
+    $("#grid").innerHTML = [...LOOKS].sort(() => Math.random() - 0.5).map((look, i) => `
+      <button class="tile" type="button" aria-pressed="false" aria-label="Square ${i + 1}">🕺<img src="${POSTER}" alt=""
+        onerror="this.remove()" style="filter:${look};transform:${pick(MOVES)}"></button>`).join("");
+  };
+  start.grid = deal;
+  $("#grid").addEventListener("click", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile) tile.setAttribute("aria-pressed", tile.getAttribute("aria-pressed") === "true" ? "false" : "true");
+  });
+  $("#grid-new").addEventListener("click", () => { deal(); hint("grid", "New challenge: it's Rick again."); });
+  $("#grid-verify").addEventListener("click", (e) => {
+    const picked = $("#grid").querySelectorAll('[aria-pressed="true"]').length;
+    if (picked === 0) return hint("grid", "Select something, robot.");
+    if (picked < LOOKS.length) return hint("grid", MISSED[gridTries++ % MISSED.length]);
+    e.target.disabled = true; // a double click must not skip a stage
+    hint("grid", "He was in every square. He always is.", true);
+    setTimeout(() => go("lyric"), 900);
+  });
+
+  // 3. Finish the lyric. "UP!", " up " and the whole line all count; "cup" does not.
+  const LYRICS = [
+    ["Never gonna give you", "up"], ["Never gonna let you", "down"], ["Never gonna make you", "cry"],
+    ["Never gonna say", "goodbye"], ["We're no strangers to", "love"],
+  ];
+  const WRONG = ["Wrong. Rick is disappointed in you.", "Have you even been rickrolled before?", "Hint: you know the rules, and so do I."];
+  const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
+  let lyric, lyricTries = 0, lyricDone = false;
+  start.lyric = () => {
+    lyric = pick(LYRICS);
+    $("#lyric-line").textContent = lyric[0];
+    $("#lyric-in").focus();
+  };
+  $("#lyric-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (lyricDone) return;
+    const said = letters($("#lyric-in").value);
+    if (!said) return hint("lyric", "Type something, robot.");
+    if (said !== lyric[1] && said !== letters(lyric.join(" "))) return hint("lyric", WRONG[lyricTries++ % WRONG.length]);
+    lyricDone = true;
+    hint("lyric", "Rick is proud of you. 🥲", true);
+    setTimeout(() => go("whack"), 900);
+  });
+
+  // 4. Whack-a-Rick: he pops up in a new hole every 0.9 s; bonk him five times.
+  const NEED = 5, BONKS = ["bonk!", "BONK", "he felt that", "never gonna give up tho"], WHIFFS = ["whiff", "that's a hole", "he's not there 😭"];
+  $("#holes").innerHTML = Array.from({ length: 9 }, () => `<button class="hole" type="button" aria-label="Empty hole"><span>🕺</span></button>`).join("");
+  const holes = [...document.querySelectorAll(".hole")];
+  let score = 0, misses = 0, up = -1, popper = null;
+  const setUp = (n) => {
+    if (up >= 0) { holes[up].classList.remove("up"); holes[up].setAttribute("aria-label", "Empty hole"); }
+    up = n;
+    if (n >= 0) { holes[n].classList.add("up"); holes[n].setAttribute("aria-label", "Rick! Bonk him"); }
+  };
+  const pop = () => { let n; do n = Math.floor(Math.random() * holes.length); while (n === up); setUp(n); };
+  const run = () => { clearInterval(popper); popper = setInterval(pop, 900); };
+  start.whack = () => { pop(); run(); };
+  holes.forEach((h, i) => h.addEventListener("click", () => {
+    if (score >= NEED) return;
+    if (i !== up) return hint("whack", WHIFFS[misses++ % WHIFFS.length]);
+    $("#score").textContent = ++score;
+    setUp(-1); // gone the moment he's hit, so a double click only counts once
+    if (score < NEED) { hint("whack", BONKS[(score - 1) % BONKS.length]); return run(); }
+    clearInterval(popper);
+    hint("whack", "Rick has been bonked into submission.", true);
+    setTimeout(() => go("done"), 900);
+  }));
+
+  // Done: fake "verifying" lines, remember it for this tab, then off to the real profile.
+  const STATUS = ["Checking vibes…", "Counting Ricks…", "Asking Rick for permission…", "He said yes. 🕺"];
+  start.done = () => {
+    store.set("human", "1");
+    STATUS.forEach((s, i) => setTimeout(() => {
+      $("#status").textContent = s;
+      $(".bar i").style.width = `${((i + 1) / STATUS.length) * 100}%`;
+    }, i * 700));
+    setTimeout(exit, STATUS.length * 700 + 300);
+  };
+
+  if (store.get("human") === "1") {
+    $("#done-title").textContent = "Welcome back, human. Still verified.";
+    go("done");
+  } else {
+    go("robot");
+  }
+</script>
+</body>
+</html>

@@ -1,18 +1,25 @@
-// Renders the lists in profile.html from SITE (js/data.js). Content is our own, so innerHTML is safe here.
+// Renders the lists in html/profile.html from SITE (js/data.js). Content is our own, so innerHTML is safe here.
 const $ = (id) => document.getElementById(id);
 
 const link = (url, inner) => `<li><a href="${url}" target="_blank" rel="noreferrer">${inner}</a></li>`;
 
-const picture = (src, dark, alt) => `
+// A titled group of linked chips (tools, socials), like the README tables
+const groups = (list, cls) => list
+  .map(({ group, items }) => `
+    <div class="group">
+      <h3>${group}</h3>
+      <ul class="${cls}">${items.map(([name, url, icon, plate]) =>
+        link(url, `${icon ? `<img src="${icon}" alt=""${plate ? ' class="plate"' : ""} width="22" height="22" loading="lazy">` : ""}${name}`)).join("")}</ul>
+    </div>`)
+  .join("");
+
+const picture = (src, dark, alt, size) => `
   <picture>
     ${dark ? `<source media="(prefers-color-scheme: dark)" srcset="${dark}">` : ""}
-    <img src="${src}" alt="${alt}" loading="lazy">
+    <img src="${src}" alt="${alt}" loading="lazy"${size ? ` width="${size[0]}" height="${size[1]}"` : ""}>
   </picture>`;
 
-$("stack-list").innerHTML = SITE.stack
-  .map(([name, icon]) =>
-    `<li>${icon ? `<img src="${ICONS}skills/${icon}-colored.svg" alt="" loading="lazy">` : ""}${name}</li>`)
-  .join("");
+$("stack-list").innerHTML = groups(SITE.tools, "chips");
 
 $("project-list").innerHTML = SITE.projects
   .map((p) => `
@@ -26,9 +33,9 @@ $("project-list").innerHTML = SITE.projects
 
 $("stats-list").innerHTML = SITE.stats
   .map((s) => `
-    <div class="card glow${s.light ? " light" : ""}${s.wide ? " wide" : ""}">
+    <div class="card glow${s.wide ? " wide" : ""}${s.tall ? " tall" : ""}">
       <p>${s.label}</p>
-      ${picture(s.src, s.dark, s.alt)}
+      ${picture(s.src, s.dark, s.alt, s.size)}
     </div>`)
   .join("");
 
@@ -64,15 +71,16 @@ $("site-list").innerHTML = SITE.oldSites
     </article>`)
   .join("");
 
-$("quote").insertAdjacentHTML("beforeend", picture(SITE.quote.light, SITE.quote.dark, "Random quote"));
-$("social-list").innerHTML = SITE.socials
-  .map(([name, url, icon, mono]) =>
-    link(url, `<img src="${ICONS}socials/${icon}.svg" alt=""${mono ? ' class="mono"' : ""}>${name}`))
-  .join("");
+$("quote").insertAdjacentHTML("beforeend", picture(SITE.quote.light, SITE.quote.dark, "Random programming quote")
+  + `<img class="ai-quote" src="${SITE.quote.ai}" alt="Daily AI-generated programming quote" width="640" height="148" loading="lazy">`);
+$("social-list").innerHTML = groups(SITE.socials, "links");
 
 $("support-list").innerHTML = SITE.support
-  .map(([name, url, badge]) => link(url, `<img src="${badge}" alt="${name}">`))
+  .map(([name, url, badge]) => link(url, `<img src="${badge}" alt="${name}" height="44">`))
   .join("");
+$("bank").innerHTML = `
+  <a href="${SITE.bank.light}" target="_blank" rel="noreferrer">${picture(SITE.bank.light, SITE.bank.dark, SITE.bank.alt, SITE.bank.size)}</a>
+  <figcaption>Scan to transfer · Tap to enlarge</figcaption>`;
 
 // --- motion ---
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -83,7 +91,7 @@ const revealer = new IntersectionObserver((entries) => entries.forEach((e) => {
   e.target.classList.add("in");
   revealer.unobserve(e.target);
 }), { threshold: 0.12 });
-document.querySelectorAll("section h2, dl, #quote picture, .chips li, .project, .card, .video, .xp, .links li").forEach((el) => {
+document.querySelectorAll("section h2, dl, #quote picture, #quote .ai-quote, .group h3, .chips li, .project, .card, .video, .xp, .links li, #bank").forEach((el) => {
   el.dataset.reveal = "";
   el.style.setProperty("--i", Math.min([...el.parentNode.children].indexOf(el), 10));
   revealer.observe(el);

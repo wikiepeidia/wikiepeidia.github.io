@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light dark; /* scrollbars and form controls follow the theme too */
   --bg: #f5f2ea;
   --ink: #17160f;
   --muted: #5d5a4f;
@@ -191,12 +192,19 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; }
 .chips li {
-  display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 15px;
   transition: transform .25s var(--ease), border-color .2s;
 }
 .chips li:hover { transform: translateY(-3px) rotate(-2deg); border-color: var(--accent); }
-.chips img { width: 22px; height: 22px; }
+.chips a { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; color: inherit; text-decoration: none; }
+.chips img { width: 22px; height: 22px; object-fit: contain; }
+
+/* titled groups of chips/links, like the README tables */
+.groups { display: grid; gap: 22px; }
+.group h3 { margin: 0 0 10px; font: 500 13px var(--mono); color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  img.plate { padding: 2px; border-radius: 6px; background: #fff; } /* icons drawn for light backgrounds */
+}
 
 /* cursor-following glow on cards (JS sets --x/--y) */
 .glow { position: relative; overflow: hidden; }
@@ -221,14 +229,15 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .project .repo::after { content: " ↗"; display: inline-block; transition: transform .25s var(--ease); }
 .project:hover .repo::after { transform: translate(3px, -3px); }
 
-.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.cards { display: grid; gap: 16px; grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .card.wide { grid-column: 1 / -1; }
-.card.light { background: #fff; } /* pacman svg is drawn for light backgrounds */
+.card.tall { grid-row: span 2; } /* WakaTime sits beside overview + streaks, like on the README */
 .card img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .card p { margin: 0 0 8px; font: 500 13px var(--mono); color: var(--muted); }
 
 #quote img { max-width: 100%; height: auto; }
+#quote .ai-quote { display: block; margin-top: 16px; }
 
 .videos { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
 .video {
@@ -305,7 +314,10 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 #social-list a:hover img { transform: scale(1.2) rotate(-8deg); }
 #support-list a { padding: 0; border: 0; background: none; } /* the badge image is the button */
 #support-list img { display: block; height: 44px; width: auto; border-radius: 8px; }
-@media (prefers-color-scheme: dark) { .links img.mono { filter: invert(1); } }
+.bank { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; margin: 20px 0 0; padding: 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.bank img { display: block; width: 215px; max-width: 100%; height: auto; border-radius: 8px; }
+.bank figcaption { font: 13px var(--mono); color: var(--muted); }
 
 footer { border-top: 1px solid var(--line); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 32px 0 48px; color: var(--muted); font: 13px var(--mono); }

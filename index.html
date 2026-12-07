@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eff1f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2024" media="(prefers-color-scheme: dark)">
 <title>Home | Mysite</title>
 <link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -19,8 +22,8 @@
   .wix-ad .text { display: flex; align-items: center; color: #20303c; font-size: 16px; line-height: 24px; }
   .wix-ad .logo { display: flex; align-items: center; margin: 0 10px; padding-right: 8px; border-right: 1px solid #000; }
   .wix-ad .go { display: inline-flex; justify-content: center; align-items: center; width: 112px; height: 25px; margin-left: 16px;
-    border: 1px solid #166aea; border-radius: 17px; color: #166aea; font-size: 14px; }
-  .wix-ad:hover .go { color: #fff; background: #166aea; }
+    border: 1px solid #166aea; border-radius: 17px; color: #1462e0; font-size: 14px; }
+  .wix-ad:hover .go { color: #fff; background: #1462e0; }
 
   /* Wix lays everything out on a 980px column centred in the page; the numbers below are its own offsets */
   .grid { position: relative; width: 980px; margin: 0 auto; }
@@ -31,17 +34,19 @@
 
   .section { height: 770px; }
   .box { position: absolute; top: 0; left: -192px; width: 1370px; height: 770px; overflow: hidden; background: #000; }
-  .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } /* taps go past it, never pause it */
   .box h1 { position: absolute; top: 344px; left: 382px; width: 600px; margin: 0; color: #8B0000; font: 700 38px/1.4 "Playfair Display", serif; word-break: break-all; }
   .box h1 a { color: inherit; }
   .sound { position: absolute; right: 19px; bottom: 19px; width: 32px; height: 32px; border: 0; border-radius: 50%;
     background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer; }
 
   /* the joke: you have to scroll a long way to find the real site */
-  .far { height: 200vh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
+  .far { height: 200vh; height: 200svh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
   .real { display: flex; justify-content: center; padding: 0 24px 80px; }
   .real a { padding: 14px 28px; border-radius: 4px; background: #116dff; color: #fff; font-size: 16px; text-decoration: none; }
   .real a:hover { background: #166aea; }
+  a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .sound:active, .real a:active { transform: scale(.94); }
 
   /* Wix had no mobile layout; just stack things on small screens */
   @media (max-width: 1000px) {
@@ -50,8 +55,32 @@
     .yt, .social, .box, .box h1 { position: static; width: 100%; }
     .yt { height: auto; aspect-ratio: 16 / 9; }
     .social { justify-content: center; padding: 16px; }
-    .box { position: relative; left: 0; height: 70vh; }
+    .box { position: relative; left: 0; height: 70vh; height: 70svh; } /* svh: no jumping when the address bar hides */
     .box h1 { position: relative; inset: auto; padding: 24px; font-size: 26px; }
+    .sound { width: 48px; height: 48px; font-size: 22px; } /* thumb-sized */
+    .social { gap: 4px; }
+    .social a { padding: 11px; } /* 44px tap targets around the 22px icons */
+  }
+  @media (max-width: 600px) {
+    .wix-ad { height: auto; min-height: 50px; padding: 6px 10px; }
+    .wix-ad .text { font-size: 13px; line-height: 1.3; }
+    .wix-ad .logo { margin-left: 0; }
+    .wix-ad .logo svg { width: 42px; height: 14px; }
+    .wix-ad .go { width: auto; height: 32px; padding: 0 12px; margin-left: 10px; font-size: 13px; white-space: nowrap; }
+  }
+
+  /* dark theme follows the visitor's system setting (Wix never had one; this is the same page, lights off) */
+  /* last, so it wins over the rules above */
+  @media (prefers-color-scheme: dark) {
+    body { background: #121417; color: #e6e9eb; }
+    .wix-ad { background: #1d2024; border-bottom-color: #5b9bff; }
+    .wix-ad .text { color: #e6e9eb; }
+    .wix-ad .logo { border-right-color: #e6e9eb; }
+    .wix-ad .logo path { fill: #fff; }
+    .wix-ad .go { color: #8ab8ff; border-color: #8ab8ff; }
+    .wix-ad:hover .go { color: #0b0d10; background: #8ab8ff; }
+    .social img { filter: invert(1); } /* Wix's icons are black */
+    .far { color: #a4abb2; }
   }
 </style>
 </head>
@@ -86,7 +115,7 @@
 
 <div class="far">keep scrolling...</div>
 
-<div class="real"><a href="profile.html">View my real profile</a></div>
+<div class="real"><a href="html/captcha.html">View my real profile</a></div>
 
 <script>
   const v = document.getElementById("rick"), btn = document.getElementById("sound");
@@ -98,14 +127,24 @@
   const show = () => { btn.textContent = v.muted ? "🔇" : "🔊"; btn.setAttribute("aria-label", v.muted ? "Turn sound on" : "Turn sound off"); };
   btn.onclick = () => { v.muted = !v.muted; show(); };
 
-  // browsers only allow muted autoplay, so the first click/tap/key anywhere on the page turns both sounds on
+  // Play, and if the browser refuses sound right now, keep the rickroll going muted instead of stopping.
+  const resume = el => el.play().catch(() => { el.muted = true; show(); return el.play().catch(() => {}); });
+
+  // Browsers only allow muted autoplay, so the first click/tap/key anywhere turns both sounds on.
+  // Must be click, not pointerdown: phones only count a tap as "the user did something" once the finger lifts,
+  // and unmuting before that makes mobile Chrome pause the video.
+  const FIRST = ["click", "keydown"];
   const unmute = e => {
-    ["pointerdown", "keydown"].forEach(t => removeEventListener(t, unmute));
+    FIRST.forEach(t => removeEventListener(t, unmute, true));
     if (e.target === btn) return; // they picked the sound themselves, leave it alone
-    if (yt.tagName === "VIDEO") { yt.muted = false; yt.play().catch(() => {}); } else { ytCmd("unMute"); ytCmd("playVideo"); }
-    v.muted = false; v.play().catch(() => {}); show();
+    if (yt.tagName === "VIDEO") { yt.muted = false; resume(yt); } else { ytCmd("unMute"); ytCmd("playVideo"); }
+    v.muted = false; resume(v); show();
   };
-  ["pointerdown", "keydown"].forEach(t => addEventListener(t, unmute));
+  FIRST.forEach(t => addEventListener(t, unmute, true));
+
+  // The background video must never stay paused (a stray tap, the OS, low-power mode): start it again.
+  v.addEventListener("pause", () => { if (!document.hidden) resume(v); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) resume(v); });
 
   // YouTube blocked (company/school network, a proxy block page) or the embed errors out:
   // the player never answers us, so swap in the same rickroll from our own copy
@@ -125,6 +164,18 @@
   // the same handshake YouTube's own iframe API does: keep saying hello until the player replies
   const hello = setInterval(() => ytAlive || yt.tagName !== "IFRAME" ? clearInterval(hello) : ytSend({ event: "listening", id: "yt", channel: "widget" }), 500);
   setTimeout(() => ytAlive || fallback(), 6000);
+
+  // Back button. Two ways browsers bring this page back, and both left the rickroll stopped:
+  // - from the back/forward cache, with every video paused;
+  // - reloaded at the old scroll position (down by the button), where Chrome holds muted autoplay until the video is on screen.
+  // So land back at the top, on the rickroll, and start everything again. (Troll feature: you have to scroll down again.)
+  history.scrollRestoration = "manual";
+  addEventListener("pageshow", e => {
+    resume(v);
+    if (!e.persisted) return;
+    scrollTo(0, 0);
+    if (yt.tagName === "VIDEO") resume(yt); else ytCmd("playVideo");
+  });
 </script>
 </body>
 </html>
