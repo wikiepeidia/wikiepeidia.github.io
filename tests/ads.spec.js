@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const ADS = require("../assets/ads.json");
-const { AD_APIS, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./helpers");
+const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./helpers");
 
 const PIXEL = path.join(__dirname, "fixtures", "pixel.png");
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
@@ -33,6 +33,7 @@ const ready = (page) => expect(page.locator("#ads[data-ready]")).toBeAttached();
 
 test.beforeEach(async ({ page }) => {
   await page.route(WIX_VIDEO, (r) => r.abort());
+  await page.route(COUNTER, (r) => r.abort());
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
   await fakeYouTube(page);
 });

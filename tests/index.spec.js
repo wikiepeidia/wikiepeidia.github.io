@@ -1,10 +1,11 @@
 // The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, sound, Back-button cache, phones.
 const { test, expect } = require("@playwright/test");
 
-const { AD_APIS, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
+const { AD_APIS, COUNTER, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
 
 test.beforeEach(async ({ page }) => {
   await page.route(WIX_VIDEO, (r) => r.abort()); // never stream the Wix copy in tests
+  await page.route(COUNTER, (r) => r.abort()); // tests/visits.spec.js covers it
   await page.route(AD_APIS, (r) => r.abort()); // ads fall back to their emoji (tests/ads.spec.js covers the pictures)
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
 });

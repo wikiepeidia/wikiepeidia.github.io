@@ -39,13 +39,17 @@ for (const [device, use] of [["desktop", { viewport: { width: 1280, height: 800 
       test.beforeEach(async ({ page }) => {
         await page.route((url) => !local(url.href), (r) => r.abort()); // offline: checks our pages, not third parties
         await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY }));
+        await page.route(/abacus\.jasoncameron\.dev/, (r) => r.fulfill({ json: { value: 1337 } })); // show the visitor counter
       });
 
       for (const [name, { url, step }] of Object.entries(PAGES)) {
         test(`${name}: no WCAG 2.2 AA violations`, async ({ page }) => {
           await page.goto(url);
           if (step) await page.evaluate((s) => go(s), step);
-          if (url === "/") await expect(page.locator("#ads .ad").first()).toBeVisible(); // check the ads too
+          if (url === "/") { // check the ads and the visitor counter too
+            await expect(page.locator("#ads .ad").first()).toBeVisible();
+            await expect(page.locator("#visits")).toBeVisible();
+          }
           await revealAll(page);
           expect(await check(page)).toEqual([]);
         });

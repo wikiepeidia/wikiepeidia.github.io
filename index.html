@@ -57,11 +57,26 @@
 
   /* the joke: you have to scroll a long way (past a wall of parody ads) to find the real site */
   .far { min-height: 200vh; min-height: 200svh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
-  .real { display: flex; justify-content: center; padding: 0 24px 80px; }
+  .real { display: flex; justify-content: center; padding: 0 24px 40px; }
   .real a { padding: 14px 28px; border-radius: 4px; background: #116dff; color: #fff; font-size: 16px; text-decoration: none; }
   .real a:hover { background: #166aea; }
   a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .sound:active, .real a:active { transform: scale(.94); }
+
+  /* global visitor counter (js/visits.js): a glossy game-score pill whose digits roll up like a car odometer */
+  .visits { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0 24px 80px; }
+  .visits[hidden] { display: none; }
+  .visits-label { color: #116dff; font: 700 13px/1 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .odo { display: flex; padding: 3px 20px; border: 3px solid #fff; border-radius: 999px;
+    background: linear-gradient(#9be3ff, #2f9df0 46%, #0b62d6 54%, #0a4fb4);
+    box-shadow: 0 0 0 2px #0b3a82, inset 0 2px 1px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.25);
+    color: #fff; font: 900 30px/36px "Arial Black", Arial, sans-serif; font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 #0b3a82, 0 0 3px #0b3a82, 0 0 1px #0b3a82; }
+  .odo-d { height: 36px; overflow: hidden; }
+  .odo-s { display: block; white-space: pre; transform: translateY(calc(var(--n, 0) * -5%)); /* 20 rows, 5% each */
+    transition: transform var(--t, 1.4s) cubic-bezier(.15, .75, .25, 1); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .odo-s { transition: none; } }
 
   /* Wix had no mobile layout; just stack things on small screens */
   @media (max-width: 1000px) {
@@ -97,6 +112,8 @@
     .wix-ad:hover .go { color: #0b0d10; background: #8ab8ff; }
     .social img { filter: invert(1); } /* Wix's icons are black */
     .far { color: #a4abb2; }
+    .visits-label { color: #8ab8ff; }
+    .odo { border-color: #e6e9eb; box-shadow: 0 0 0 2px #5b9bff, inset 0 2px 1px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.5); }
   }
 </style>
 </head>
@@ -148,6 +165,9 @@
 </div>
 
 <div class="real"><a href="html/captcha.html">View my real profile</a></div>
+
+<!-- global visitor counter (js/visits.js); stays hidden if the counter service can't be reached -->
+<p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true">Visitors</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
 
 <script>
   const v = document.getElementById("rick"), btn = document.getElementById("sound");
@@ -210,5 +230,6 @@
   });
 </script>
 <script src="js/ads.js" defer></script>
+<script src="js/visits.js" defer></script>
 </body>
 </html>
