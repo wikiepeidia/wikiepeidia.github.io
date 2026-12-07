@@ -16,7 +16,7 @@
       const digits = [...String(value).padStart(6, "0")];
       // each digit is a strip 0-9 twice over, so it can spin a full turn before landing
       odo.innerHTML = digits.map(() => '<span class="odo-d"><span class="odo-s">0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9</span></span>').join("");
-      text.textContent = `You are visitor number ${value.toLocaleString("en")}`;
+      text.textContent = `How many people got rickrolled since 31/8/2020: ${value.toLocaleString("en")}`; // the site went up on 31 August 2020
       box.hidden = false;
       const roll = () => {
         void odo.offsetWidth; // start from 000000, so the browser animates the change

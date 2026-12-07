@@ -37,7 +37,8 @@ test("shows the shared number as six odometer digits, and screen readers hear it
   await page.goto("/");
   await expect(box(page)).toBeVisible();
   await expect(page.locator("#visits .odo-d")).toHaveCount(6);
-  await expect(page.locator("#visits .sr")).toHaveText("You are visitor number 1,337");
+  await expect(page.locator("#visits .sr")).toHaveText("How many people got rickrolled since 31/8/2020: 1,337");
+  await expect(page.locator("#visits .visits-label")).toHaveText("HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020");
   await expect(page.locator("#visits .odo")).toHaveAttribute("aria-hidden", "true"); // no "0 1 2 3..." read out
 });
 
@@ -76,7 +77,7 @@ test("more than a million visitors just grows a digit", async ({ page }) => {
   await box(page).scrollIntoViewIfNeeded();
   await expect(box(page)).toHaveAttribute("data-rolled", "");
   expect(await shown(page)).toBe("12345678");
-  await expect(page.locator("#visits .sr")).toHaveText("You are visitor number 12,345,678");
+  await expect(page.locator("#visits .sr")).toHaveText("How many people got rickrolled since 31/8/2020: 12,345,678");
 });
 
 test("a local copy only reads the number, it never adds a visit", async ({ page }) => {
