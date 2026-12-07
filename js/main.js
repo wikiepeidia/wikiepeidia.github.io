@@ -1,4 +1,4 @@
-// Renders the lists in index.html from SITE (js/data.js). Content is our own, so innerHTML is safe here.
+// Renders the lists in profile.html from SITE (js/data.js). Content is our own, so innerHTML is safe here.
 const $ = (id) => document.getElementById(id);
 
 const link = (url, inner) => `<li><a href="${url}" target="_blank" rel="noreferrer">${inner}</a></li>`;

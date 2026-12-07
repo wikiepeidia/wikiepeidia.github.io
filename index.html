@@ -3,124 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wikiepeidia</title>
-<meta name="description" content="AI engineer and backend developer from Việt Nam: ICT student at USTH, backend developer at FPT Software. Open to collaborating on projects.">
-<meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" href="assets/avatar.png">
-<link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add("js")</script>
+<title>Home | Mysite</title>
+<link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: Helvetica, Arial, sans-serif; overflow-x: hidden; }
+
+  /* free-plan Wix ad: styles, font and logo copied from the live site's own banner CSS */
+  @font-face { font-family: Madefor-Text; font-display: swap; font-weight: 400;
+    src: url(https://static.parastorage.com/services/santa-resources/resources/viewer/user-site-fonts/fonts/WixMadefor/v3/WixMadeforText_W_Rg.woff2) format("woff2"); }
+  .wix-ad { position: sticky; top: 0; z-index: 10; box-sizing: border-box; display: flex; justify-content: center; align-items: center;
+    width: 100%; height: 50px; background: #eff1f2; border-bottom: 1px solid #166aea; text-decoration: none; cursor: pointer;
+    font-family: Madefor-Text, Helvetica Neue, Helvetica, Arial, sans-serif; }
+  .wix-ad .text { display: flex; align-items: center; color: #20303c; font-size: 16px; line-height: 24px; }
+  .wix-ad .logo { display: flex; align-items: center; margin: 0 10px; padding-right: 8px; border-right: 1px solid #000; }
+  .wix-ad .go { display: inline-flex; justify-content: center; align-items: center; width: 112px; height: 25px; margin-left: 16px;
+    border: 1px solid #166aea; border-radius: 17px; color: #166aea; font-size: 14px; }
+  .wix-ad:hover .go { color: #fff; background: #166aea; }
+
+  /* Wix lays everything out on a 980px column centred in the page; the numbers below are its own offsets */
+  .grid { position: relative; width: 980px; margin: 0 auto; }
+  .header { height: 661px; }
+  .yt { position: absolute; top: 0; left: -203px; width: 1288px; height: 658px; border: 0; background: #000; }
+  .social { position: absolute; top: 401px; left: 1084px; display: flex; gap: 7px; }
+  .social img { display: block; width: 22px; height: 22px; }
+
+  .section { height: 770px; }
+  .box { position: absolute; top: 0; left: -192px; width: 1370px; height: 770px; overflow: hidden; background: #000; }
+  .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .box h1 { position: absolute; top: 344px; left: 382px; width: 600px; margin: 0; color: #8B0000; font: 700 38px/1.4 "Playfair Display", serif; word-break: break-all; }
+  .box h1 a { color: inherit; }
+  .sound { position: absolute; right: 19px; bottom: 19px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+    background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer; }
+
+  /* the joke: you have to scroll a long way to find the real site */
+  .far { height: 200vh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
+  .real { display: flex; justify-content: center; padding: 0 24px 80px; }
+  .real a { padding: 14px 28px; border-radius: 4px; background: #116dff; color: #fff; font-size: 16px; text-decoration: none; }
+  .real a:hover { background: #166aea; }
+
+  /* Wix had no mobile layout; just stack things on small screens */
+  @media (max-width: 1000px) {
+    .grid { width: auto; }
+    .header, .section { height: auto; }
+    .yt, .social, .box, .box h1 { position: static; width: 100%; }
+    .yt { height: auto; aspect-ratio: 16 / 9; }
+    .social { justify-content: center; padding: 16px; }
+    .box { position: relative; left: 0; height: 70vh; }
+    .box h1 { position: relative; inset: auto; padding: 24px; font-size: 26px; }
+  }
+</style>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main">
-  <div class="wrap">
-    <a class="brand" href="#"><img src="assets/avatar.png" alt="" width="32" height="32">wikiepeidia</a>
-    <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#stack">Stack</a></li>
-      <li><a href="#projects">Repos</a></li>
-      <li><a href="#activity">Activity</a></li>
-      <li><a href="#videos">Videos</a></li>
-      <li><a href="#old-sites">Old sites</a></li>
-      <li><a href="#find-me">Contact</a></li>
-    </ul>
-    <a class="btn primary" href="mailto:phamtheminh2409@gmail.com">Email me</a>
+
+<a class="wix-ad" href="https://www.wix.com/lpviral/enviral?utm_campaign=vir_wixad_live&amp;adsVersion=banner_2024&amp;orig_msid=aa99f552-cce6-4d9b-96f0-a304175f7068&amp;orig_msid=59e30738-a770-4ca8-a2e0-0dec2f1f28f9&amp;adsVersion=banner_2024" target="_blank" rel="nofollow noreferrer">
+  <span class="text"><span class="logo"><svg width="60" height="20" viewBox="0 0 39 15" fill="none" aria-label="wix"><path d="M38.9999 0H36.8456C36.248 0 35.6894 0.280264 35.3538 0.74896L32.4728 4.77402C32.396 4.88076 32.2297 4.88076 32.1529 4.77402L29.2719 0.74896C28.9369 0.280264 28.3777 0 27.7801 0H25.6258L30.7581 7.16998L25.6541 14.3H27.8084C28.406 14.3 28.9646 14.0197 29.3002 13.551L32.1529 9.56593C32.2297 9.45919 32.396 9.45919 32.4728 9.56593L35.3254 13.551C35.6604 14.0197 36.2196 14.3 36.8172 14.3H38.9715L33.8676 7.16998L38.9999 0Z" fill="black"/><path d="M21.193 1.46274V14.3H22.2226C23.0758 14.3 23.7673 13.6453 23.7673 12.8373V0H22.7377C21.8844 0 21.193 0.654743 21.193 1.46274Z" fill="black"/><path d="M19.3054 0H18.3892C17.3804 0 16.5063 0.660706 16.2828 1.59214L14.233 10.1259L12.4389 2.15982C12.1071 0.68754 10.512 -0.305308 8.87973 0.121646C7.84005 0.393561 7.06927 1.22541 6.84446 2.22422L5.06864 10.1151L3.02267 1.59273C2.79849 0.661302 1.92443 0 0.915617 0H0L3.43388 14.2994H4.73489C5.91562 14.2994 6.93577 13.5176 7.18199 12.424L9.37721 2.66787C9.40429 2.54682 9.5189 2.45916 9.64925 2.45916C9.7796 2.45916 9.89421 2.54682 9.92129 2.66787L12.1184 12.4246C12.3646 13.5182 13.3848 14.2994 14.5655 14.2994H15.8709L19.3054 0Z" fill="black"/></svg></span>This website was built on Wix. Create yours today.</span><span class="go">Get Started</span>
+</a>
+
+<header class="grid header">
+  <iframe class="yt" src="https://www.youtube.com/embed/WIfiOK6murs?autoplay=1&amp;mute=1&amp;enablejsapi=1" id="yt" title="RICK ROLL IN GARBAGE *demo version*"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  <nav class="social" aria-label="Social">
+    <a href="https://www.facebook.com/phamtheminh.intelcorei9" target="_blank" rel="noreferrer"><img src="https://static.wixstatic.com/media/0fdef751204647a3bbd7eaa2827ed4f9.png" alt="Facebook"></a>
+    <a href="http://instagram.com/pham.theminh/" target="_blank" rel="noreferrer"><img src="https://static.wixstatic.com/media/01c3aff52f2a4dffa526d7a9843d46ea.png" alt="Instagram"></a>
+    <a href="https://www.twitter.com/wikiepeidia" target="_blank" rel="noreferrer"><img src="https://static.wixstatic.com/media/c7d035ba85f6486680c2facedecdcf4d.png" alt="Twitter"></a>
+  </nav>
+</header>
+
+<section class="grid section">
+  <div class="box">
+    <!-- our own copy first; the old Wix site's copy is the backup if assets/rickroll.mp4 is missing -->
+    <video id="rick" autoplay muted loop playsinline
+      poster="https://static.wixstatic.com/media/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg/v1/fill/w_1920,h_1079,al_c,q_90/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg">
+      <source src="assets/rickroll.mp4">
+      <source src="https://video.wixstatic.com/video/481820_ca1bceebbaa64c23a988ee2a33e0e956/720p/mp4/file.mp4">
+    </video>
+    <h1>WATCH ON YOUTUBE<br><a href="https://www.youtube.com/watch?v=WIfiOK6murs&amp;t=46s" target="_blank" rel="noreferrer">https://www.youtube.com/watch?v=WIfiOK6murs&amp;t=46s</a></h1>
+    <button class="sound" id="sound" type="button" aria-label="Turn sound on">🔇</button>
   </div>
-</nav>
+</section>
 
-<main class="wrap">
-  <header class="hero">
-    <span class="blob a" aria-hidden="true"></span>
-    <span class="blob b" aria-hidden="true"></span>
-    <div class="hero-text">
-      <p class="eyebrow" style="--i:0">~/wikiepeidia<span class="cursor" aria-hidden="true"></span></p>
-      <h1 style="--i:1">Hi there <span class="wave">👋</span><br>I'm <em>wikiepeidia</em>.</h1>
-      <p class="lead" style="--i:2">An <strong>AI Engineer &amp; Backend Developer</strong>: ICT student at USTH, backend developer at <strong>FPT Software</strong>. Based in Việt Nam, building LLM and backend systems.</p>
-      <div class="actions" style="--i:3">
-        <a class="btn primary" href="mailto:phamtheminh2409@gmail.com">Email me</a>
-        <a class="btn" href="https://www.github.com/wikiepeidia" target="_blank" rel="noreferrer">GitHub</a>
-        <a class="btn ghost" href="#projects">See my repos ↓</a>
-      </div>
-    </div>
-    <div class="term-wrap" aria-hidden="true">
-      <img class="avatar" src="assets/avatar.png" alt="" width="150" height="150">
-      <div class="term">
-        <div class="term-bar"><i></i><i></i><i></i><span>minh@wikiepeidia: ~</span></div>
-        <div class="term-body">
-          <p class="cmd">whoami</p>
-          <p class="out">Pham The Minh, aka wikiepeidia</p>
-          <p class="cmd">cat role.txt</p>
-          <p class="out">AI Engineer &amp; Backend Developer @ FPT Software</p>
-          <p class="cmd">ls ~/projects</p>
-          <p class="out">VNPhish  ANSER  MindGuard  CamStudy</p>
-          <p class="cmd">echo $STATUS</p>
-          <p class="out hi">open to collaborate ✦</p>
-          <p class="cmd caret"></p>
-        </div>
-      </div>
-    </div>
-    <a class="scroll-cue" href="#about">scroll ↓</a>
-  </header>
+<div class="far">keep scrolling...</div>
 
-  <section id="about">
-    <h2>About</h2>
-    <dl>
-      <dt>profession</dt><dd>AI Engineer &amp; Backend Developer</dd>
-      <dt>now</dt><dd>Backend Developer at FPT Software</dd>
-      <dt>education</dt><dd>ICT Bachelor at USTH, 2023 – 2026</dd>
-      <dt>focus</dt><dd>LLMs, cybersecurity and production AI systems</dd>
-      <dt>location</dt><dd>Việt Nam 🌍</dd>
-      <dt>learning</dt><dd>Programming and stuffs 🧠</dd>
-      <dt>looking for</dt><dd>Projects to collaborate on 👥</dd>
-      <dt>contact</dt><dd><a href="mailto:phamtheminh2409@gmail.com">phamtheminh2409@gmail.com</a></dd>
-    </dl>
-  </section>
+<div class="real"><a href="profile.html">View my real profile</a></div>
 
-  <section id="stack">
-    <h2>Stack</h2>
-    <ul class="chips" id="stack-list"></ul>
-  </section>
+<script>
+  const v = document.getElementById("rick"), btn = document.getElementById("sound");
+  const YT = "https://www.youtube.com";
+  let yt = document.getElementById("yt"); // becomes a <video> if YouTube is blocked
+  const ytSend = msg => yt.tagName === "IFRAME" && yt.contentWindow.postMessage(JSON.stringify(msg), YT);
+  const ytCmd = func => ytSend({ event: "command", func, args: [] });
 
-  <section id="projects">
-    <h2>GitHub repos</h2>
-    <div class="projects" id="project-list"></div>
-  </section>
+  const show = () => { btn.textContent = v.muted ? "🔇" : "🔊"; btn.setAttribute("aria-label", v.muted ? "Turn sound on" : "Turn sound off"); };
+  btn.onclick = () => { v.muted = !v.muted; show(); };
 
-  <section id="activity">
-    <h2>Activity</h2>
-    <div class="cards" id="stats-list"></div>
-  </section>
+  // browsers only allow muted autoplay, so the first click/tap/key anywhere on the page turns both sounds on
+  const unmute = e => {
+    ["pointerdown", "keydown"].forEach(t => removeEventListener(t, unmute));
+    if (e.target === btn) return; // they picked the sound themselves, leave it alone
+    if (yt.tagName === "VIDEO") { yt.muted = false; yt.play().catch(() => {}); } else { ytCmd("unMute"); ytCmd("playVideo"); }
+    v.muted = false; v.play().catch(() => {}); show();
+  };
+  ["pointerdown", "keydown"].forEach(t => addEventListener(t, unmute));
 
-  <section id="quote">
-    <h2>Quote</h2>
-  </section>
-
-  <section id="videos">
-    <h2>Some funny videos</h2>
-    <div class="videos" id="video-list"></div>
-  </section>
-
-  <section id="old-sites">
-    <h2>Childhood websites</h2>
-    <div class="sites" id="site-list"></div>
-  </section>
-
-  <section id="find-me">
-    <h2>Find me</h2>
-    <ul class="links" id="social-list"></ul>
-  </section>
-
-  <section id="support">
-    <h2>Support me</h2>
-    <ul class="links" id="support-list"></ul>
-  </section>
-</main>
-<footer>
-  <div class="wrap"><span>wikiepeidia · Việt Nam</span><a href="#">back to top ↑</a></div>
-</footer>
-
-<script src="js/data.js"></script>
-<script src="js/main.js"></script>
+  // YouTube blocked (company/school network, a proxy block page) or the embed errors out:
+  // the player never answers us, so swap in the same rickroll from our own copy
+  let ytAlive = false;
+  const fallback = () => {
+    if (yt.tagName !== "IFRAME") return;
+    const f = v.cloneNode(true);
+    f.id = "yt"; f.className = "yt"; f.muted = v.muted;
+    yt.replaceWith(f); yt = f;
+    f.play().catch(() => {});
+  };
+  addEventListener("message", e => {
+    if (e.origin !== YT) return;
+    ytAlive = true;
+    try { if (JSON.parse(e.data).event === "onError") fallback(); } catch {}
+  });
+  // the same handshake YouTube's own iframe API does: keep saying hello until the player replies
+  const hello = setInterval(() => ytAlive || yt.tagName !== "IFRAME" ? clearInterval(hello) : ytSend({ event: "listening", id: "yt", channel: "widget" }), 500);
+  setTimeout(() => ytAlive || fallback(), 6000);
+</script>
 </body>
 </html>
