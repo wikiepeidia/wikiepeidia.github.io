@@ -1,0 +1,94 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Codex, Claude Code, Gemini CLI, Copilot, …) working on this repo.
+`CLAUDE.md` and `GEMINI.md` point here; this file is the single source of truth.
+
+## What this is
+
+A static GitHub Pages site (`wikiepeidia.github.io`). No build step, no framework, no bundler: plain HTML, CSS and JS
+served as-is. Push to `main` and it is live.
+
+| Page | Files | What it is |
+| --- | --- | --- |
+| Homepage | `index.html`, `js/ads.js`, `css/ads.css`, `assets/ads*.json`, `js/visits.js` | A copy of the 2020 Wix rickroll site, a wall of parody ads, and a live visitor counter |
+| rickCAPTCHA | `html/captcha.html` (inline CSS and JS) | Five joke "prove you're human" games between the homepage and the profile |
+| Profile | `html/profile.html`, `js/data.js`, `js/main.js`, `css/style.css` | The real profile, mirrored from the GitHub profile README |
+| `/html/` | `html/index.html` | Redirects to the captcha |
+
+Key behaviours you must not break:
+
+- **Captcha gate.** Opening `html/profile.html` directly redirects to the captcha. Finishing all 5 games sets
+  `localStorage.human = "1"` (in for good). "I'm boring, just let me in" only sets a one-visit
+  `sessionStorage["let-in-once"]` ticket. Storage blocked → the profile just opens (no redirect loop).
+- **Visitor counter** (`js/visits.js`): Abacus (`abacus.jasoncameron.dev`). Only the real host `wikiepeidia.github.io`
+  calls `/hit` (adds a visit); everywhere else (local copies, tests) calls `/get`. After the first read it opens the
+  `/stream` server-sent events feed, so the number rolls up live. If the service fails, the counter stays hidden.
+- **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video.
+  Never add scammy wording (passwords, cards, bank, "you won", urgency, log in, etc.). Tests enforce this.
+- **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
+  When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.
+
+## Languages: English, Vietnamese, French, Chinese (every change, every time)
+
+The site speaks **English (en), Vietnamese (vi), French (fr) and Simplified Chinese (zh)**. The language is picked
+only from the browser's own settings (`navigator.languages`: the first of en/vi/fr/zh the visitor lists wins,
+anything else gets English). **There is no language switcher, and don't add one.**
+
+**Any user-facing text you add or change must exist in all four languages in the same change.** That includes
+visible text, `aria-label`, `title`, `alt`, `<title>`, hint/error messages built in JS, and button labels that JS
+changes later. Names stay as they are (tool names, repo names, "Rick Astley", "rickroll", "wikiepeidia").
+
+How it works (`js/i18n.js`):
+
+- English is the text already written in the HTML or as the fallback in JS. vi/fr/zh live in one dictionary file
+  per page: `js/i18n/home.js`, `js/i18n/captcha.js`, `js/i18n/profile.js`. Each calls
+  `I18N.add({ vi: {...}, fr: {...}, zh: {...} })` and then `I18N.apply()`.
+- Static text in HTML: add an attribute and the English text stays in place:
+  - `data-i18n="key"` → replaces the element's text
+  - `data-i18n-html="key"` → replaces its inner HTML (only for our own markup, e.g. `<b>`, `<em>`)
+  - `data-i18n-attr="aria-label:key;title:key2"` → replaces attributes
+- Text made in JS: `I18N.t("key", "English text", { n: 3 })`. `{n}`-style placeholders must appear in every
+  language. A value may also be an array (e.g. a list of random jokes); keep the same length in every language.
+- The parody ads: `assets/ads.json` is English; `assets/ads.vi.json`, `ads.fr.json`, `ads.zh.json` are the same ads
+  (same ids, order, `style`, `img`, `emoji`, `rick`, and `says` kept in English) with translated
+  `brand/headline/body/cta/punch`. Add, remove or edit an ad in **all four files**. Limits: headline ≤ 70,
+  body ≤ 110, cta ≤ 24 characters.
+- Script order on each page: `js/i18n.js`, then the page's dictionary, then the page's own scripts.
+
+Checklist for every new string:
+
+1. Write the English in the HTML (with a `data-i18n*` attribute) or in JS (`I18N.t("key", "English")`).
+2. Add the key to the page's `js/i18n/<page>.js` under **vi, fr and zh**. Keep the same keys in all three.
+3. Check the text fits: French is the longest, Chinese the shortest. Phones must not scroll sideways.
+4. Run `npx playwright test tests/i18n.spec.js`. It fails on any key missing in any language, on placeholder
+   mismatches, on untranslated text found at runtime (`I18N.missing`), and on WCAG problems in each language.
+
+To look at a language by hand, use a browser whose language is set to it, or in DevTools → Sensors → Locale.
+Playwright tests set it with `navigator.languages` (see `speak()` in `tests/i18n.spec.js`).
+
+## Tests
+
+```sh
+npm install
+npx playwright install chromium
+npm test                                  # everything (starts python -m http.server 4173)
+npx playwright test tests/i18n.spec.js    # just the translations
+```
+
+- One spec per area: `index`, `ads`, `visits`, `captcha`, `profile`, `back-forward`, `a11y` (axe WCAG 2.2 AA, light
+  and dark, desktop and phone), `i18n`. Shared helpers are in `tests/helpers.js`.
+- Tests never depend on the internet: third-party calls (YouTube, Wix video, image APIs, the counter, Scratch) are
+  routed/aborted. Use `letIn(page)` to open the profile without playing the captcha.
+- The default test locale is `en-US` (`playwright.config.js`), so English-text assertions keep working.
+- Every new feature gets tests, including edge cases (blocked network, phone/touch, keyboard, reduced motion,
+  dark mode) and its translations.
+
+## Conventions
+
+- Accessibility is not optional: WCAG 2.2 AA in light and dark mode, 44 px touch targets on phones, keyboard use,
+  `prefers-reduced-motion` respected.
+- Dark mode follows the system (`prefers-color-scheme`); no toggle.
+- Small, plain code; comment the *why*. No new dependencies for things a few lines can do.
+- Git: commit to `main` (that's how the site deploys). `assets/rickroll-original.mp4` (260 MB) is git-ignored on
+  purpose; the site uses the smaller `assets/rickroll.mp4`. Never commit secrets. Line endings: the repo mixes CRLF and
+  LF; keep each file's existing style.

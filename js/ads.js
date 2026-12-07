@@ -5,14 +5,15 @@
   const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
   // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
   const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
-  const WHY = [
+  const { t, lang } = I18N;
+  const WHY = t("ads.why", [
     "You're seeing this because you have eyes.",
     "Our algorithm noticed you scrolled. Suspicious.",
     "Based on your interest in: breathing.",
     "Rick told us to show you this.",
     "You looked at a cat once in 2019.",
     "Because the real profile is further down and we're stalling.",
-  ];
+  ]);
 
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const rnd = () => Math.random().toString(36).slice(2, 10); // new URL each time, so caches never repeat a picture
@@ -29,19 +30,19 @@
 
   // Each source gives {src, alt}. The JSON ones all send Access-Control-Allow-Origin: *.
   const IMAGES = {
-    cat: (w, h) => ({ src: `https://cataas.com/cat?width=${w}&height=${h}&r=${rnd()}`, alt: "A random cat" }),
+    cat: (w, h) => ({ src: `https://cataas.com/cat?width=${w}&height=${h}&r=${rnd()}`, alt: t("ads.alt.cat", "A random cat") }),
     catsays: (w, h, ad) => ({
       src: `https://cataas.com/cat/says/${encodeURIComponent(ad.says)}?fontSize=${Math.round(w / 8)}&fontColor=white&width=${w}&height=${h}&r=${rnd()}`,
-      alt: `A random cat saying "${ad.says}"`,
+      alt: t("ads.alt.catsays", 'A random cat saying "{says}"', { says: ad.says }),
     }),
-    dog: async () => ({ src: https((await json("https://dog.ceo/api/breeds/image/random")).message), alt: "A random dog" }),
-    fox: async () => ({ src: https((await json("https://randomfox.ca/floof/")).image), alt: "A random fox" }),
-    duck: () => ({ src: `https://random-d.uk/api/randomimg?r=${rnd()}`, alt: "A random duck" }),
-    photo: (w, h) => ({ src: `https://picsum.photos/seed/${rnd()}/${w}/${h}`, alt: "A random photo" }),
+    dog: async () => ({ src: https((await json("https://dog.ceo/api/breeds/image/random")).message), alt: t("ads.alt.dog", "A random dog") }),
+    fox: async () => ({ src: https((await json("https://randomfox.ca/floof/")).image), alt: t("ads.alt.fox", "A random fox") }),
+    duck: () => ({ src: `https://random-d.uk/api/randomimg?r=${rnd()}`, alt: t("ads.alt.duck", "A random duck") }),
+    photo: (w, h) => ({ src: `https://picsum.photos/seed/${rnd()}/${w}/${h}`, alt: t("ads.alt.photo", "A random photo") }),
     meme: async () => {
       const m = await json("https://meme-api.com/gimme/wholesomememes");
       if (m.nsfw || m.spoiler) throw new Error("not that meme");
-      return { src: https(m.url), alt: `Meme: ${m.title}` };
+      return { src: https(m.url), alt: t("ads.alt.meme", "Meme: {title}", { title: m.title }) };
     },
   };
   const ANY = ["cat", "dog", "fox", "duck", "photo", "meme"];
@@ -67,11 +68,11 @@
       ? `<a class="ad-cta" href="${RICK}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
       : `<button class="ad-cta" type="button">${esc(ad.cta)}</button>`;
     slot.innerHTML = `
-      <aside class="ad ad-${size} s-${esc(ad.style)}" aria-label="Parody ad: ${esc(ad.brand)}" data-id="${Number(ad.id)}">
+      <aside class="ad ad-${size} s-${esc(ad.style)}" aria-label="${esc(t("ads.label", "Parody ad: {brand}", { brand: ad.brand }))}" data-id="${Number(ad.id)}">
         <div class="ad-bar">
-          <span class="ad-tag">Ad · parody</span>
-          <button class="ad-i" type="button" aria-expanded="false" aria-label="Why am I seeing this ad?">${ICON_I}</button>
-          <button class="ad-x" type="button" aria-label="Close ad">${ICON_X}</button>
+          <span class="ad-tag">${esc(t("ads.tag", "Ad · parody"))}</span>
+          <button class="ad-i" type="button" aria-expanded="false" aria-label="${esc(t("ads.whyButton", "Why am I seeing this ad?"))}">${ICON_I}</button>
+          <button class="ad-x" type="button" aria-label="${esc(t("ads.close", "Close ad"))}">${ICON_X}</button>
         </div>
         <div class="ad-img"><span class="ad-emoji" aria-hidden="true">${esc(ad.emoji)}</span></div>
         <div class="ad-copy">
@@ -81,7 +82,7 @@
           ${cta}
           <p class="ad-punch" aria-live="polite"></p>
         </div>
-        <p class="ad-why" hidden>${esc(pick(WHY))} Parody ad: nothing here is for sale and nothing about you is collected.</p>
+        <p class="ad-why" hidden>${esc(pick(WHY))} ${esc(t("ads.disclaimer", "Parody ad: nothing here is for sale and nothing about you is collected."))}</p>
       </aside>`;
     const el = slot.firstElementChild;
     el.ad = ad;
@@ -122,14 +123,15 @@
     } else if (e.target.closest(".ad-x")) {
       // closing an ad just gets you a different one, like the real thing
       const slot = ad.closest(".ad-slot");
-      slot.innerHTML = '<p class="ad-gone" role="status">Ad closed. Finding you a worse one…</p>';
+      slot.innerHTML = `<p class="ad-gone" role="status">${esc(t("ads.closed", "Ad closed. Finding you a worse one…"))}</p>`;
       slot.focus(); // the button is gone; keep keyboard users in the same spot
       setTimeout(() => render(slot, next()), 900);
     }
   });
 
-  fetch("assets/ads.json")
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  // the ads in the visitor's language (assets/ads.<lang>.json), or the English ones if that file is missing
+  const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  (lang === "en" ? load("assets/ads.json") : load(`assets/ads.${lang}.json`).catch(() => load("assets/ads.json")))
     .then((list) => {
       all = list.filter((ad) => ad && ad.headline && ad.cta && ad.punch);
       if (!all.length) throw new Error("no ads");

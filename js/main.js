@@ -1,5 +1,6 @@
 // Renders the lists in html/profile.html from SITE (js/data.js). Content is our own, so innerHTML is safe here.
 const $ = (id) => document.getElementById(id);
+const t = I18N.t; // English fallback is the text right here or in data.js; js/i18n/profile.js has the rest
 
 const link = (url, inner) => `<li><a href="${url}" target="_blank" rel="noreferrer">${inner}</a></li>`;
 
@@ -8,14 +9,14 @@ const chip = ([name, url, icon, flags = ""]) => {
   const has = (f) => flags.split(" ").includes(f);
   const cls = ["plate", "wide"].filter(has).join(" ");
   return link(url, `${icon ? `<img src="${icon}" alt=""${cls ? ` class="${cls}"` : ""} width="22" height="22" loading="lazy">` : ""}${name}`
-    + (has("rare") ? '<small class="rare">rarely used</small>' : ""));
+    + (has("rare") ? `<small class="rare">${t("pro.rare", "rarely used")}</small>` : ""));
 };
 
 // A titled group of linked chips (tools, socials, games), like the README tables
 const groups = (list, cls) => list
   .map(({ group, items }) => `
     <div class="group">
-      <h3>${group}</h3>
+      <h3>${t(`group.${group}`, group)}</h3>
       <ul class="${cls}">${items.map(chip).join("")}</ul>
     </div>`)
   .join("");
@@ -31,8 +32,8 @@ $("stack-list").innerHTML = groups(SITE.tools, "chips");
 $("project-list").innerHTML = SITE.projects
   .map((p) => `
     <a class="project glow" href="https://github.com/${USER}/${p.repo}" target="_blank" rel="noreferrer">
-      <h3>${p.title}</h3>
-      <p>${p.desc}</p>
+      <h3>${t(`proj.title.${p.repo}`, p.title)}</h3>
+      <p>${t(`proj.desc.${p.repo}`, p.desc)}</p>
       <ul>${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
       <span class="repo">${USER}/${p.repo}</span>
     </a>`)
@@ -41,21 +42,21 @@ $("project-list").innerHTML = SITE.projects
 $("stats-list").innerHTML = SITE.stats
   .map((s) => `
     <div class="card glow${s.wide ? " wide" : ""}${s.tall ? " tall" : ""}">
-      <p>${s.label}</p>
-      ${picture(s.src, s.dark, s.alt, s.size)}
+      <p>${t(`stat.${s.label}`, s.label)}</p>
+      ${picture(s.src, s.dark, t(`stat.alt.${s.label}`, s.alt), s.size)}
     </div>`)
   .join("");
 
 $("video-list").innerHTML = SITE.videos
   .map((v) => `
     <figure class="video glow">
-      <button class="play" aria-label="Play video: ${v.title}" data-title="${v.title}"
+      <button class="play" aria-label="${t("pro.play", "Play video: {title}", { title: t(`video.title.${v.id}`, v.title) })}" data-title="${t(`video.title.${v.id}`, v.title)}"
         data-src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1${v.start ? `&start=${v.start}` : ""}">
         <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy">
       </button>
       <figcaption>
-        <h3><a href="https://youtu.be/${v.id}${v.start ? `?t=${v.start}` : ""}" target="_blank" rel="noreferrer">${v.title}</a></h3>
-        <blockquote>${v.quote}</blockquote>
+        <h3><a href="https://youtu.be/${v.id}${v.start ? `?t=${v.start}` : ""}" target="_blank" rel="noreferrer">${t(`video.title.${v.id}`, v.title)}</a></h3>
+        <blockquote>${t(`video.quote.${v.id}`, v.quote)}</blockquote>
       </figcaption>
     </figure>`)
   .join("");
@@ -67,28 +68,28 @@ $("site-list").innerHTML = SITE.oldSites
       <div class="xp-screen">
         <button class="xp-load" data-src="${s.url}" data-title="${s.title}" data-class="site-frame"
           data-sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
-          <span>▶ Load this masterpiece</span>
+          <span>${t("pro.load", "▶ Load this masterpiece")}</span>
           <small>${s.url.replace("https://", "")}</small>
         </button>
       </div>
       <div class="xp-foot">
-        <blockquote>${s.quote}</blockquote>
-        <p>${s.year ? `<span>${s.year}</span>` : ""}<a href="${s.url}" target="_blank" rel="noreferrer">Open in new tab ↗</a></p>
+        <blockquote>${t(`site.quote.${s.title}`, s.quote)}</blockquote>
+        <p>${s.year ? `<span>${s.year}</span>` : ""}<a href="${s.url}" target="_blank" rel="noreferrer">${t("pro.newTab", "Open in new tab ↗")}</a></p>
       </div>
     </article>`)
   .join("");
 
-$("quote").insertAdjacentHTML("beforeend", picture(SITE.quote.light, SITE.quote.dark, "Random programming quote")
-  + `<img class="ai-quote" src="${SITE.quote.ai}" alt="Daily AI-generated programming quote" width="640" height="148" loading="lazy">`);
+$("quote").insertAdjacentHTML("beforeend", picture(SITE.quote.light, SITE.quote.dark, t("pro.quoteAlt", "Random programming quote"))
+  + `<img class="ai-quote" src="${SITE.quote.ai}" alt="${t("pro.aiQuoteAlt", "Daily AI-generated programming quote")}" width="640" height="148" loading="lazy">`);
 $("social-list").innerHTML = groups(SITE.socials, "links");
 
 // Games. I don't play anything, so "Currently playing" is a widget that crashed (same joke as the README);
 // Retry just finds a new way to fail.
-const errors = SITE.games.errors;
+const errors = t("games.errors", SITE.games.errors);
 let errorAt = Math.floor(Math.random() * errors.length);
 $("game-list").innerHTML = `
   <div class="group">
-    <h3>Currently playing</h3>
+    <h3>${t("games.now", "Currently playing")}</h3>
     <div class="now-playing">
       <pre aria-hidden="true"><code>&lt;div class="currently-playing"&gt;
   &lt;img src="{{ game.cover }}" alt="undefined"
@@ -96,12 +97,12 @@ $("game-list").innerHTML = `
   &lt;p&gt;Hours played: NaN&lt;/p
 &lt;/dvi</code></pre>
       <p class="crash" role="status"><span aria-hidden="true">✖ </span><span id="game-error"></span></p>
-      <button class="btn" id="game-retry" type="button">Retry</button>
+      <button class="btn" id="game-retry" type="button">${t("games.retry", "Retry")}</button>
     </div>
   </div>${groups(SITE.games.groups, "chips")}`;
 $("game-error").textContent = errors[errorAt]; // plain text: some errors contain "<"
 $("game-retry").addEventListener("click", () => {
-  $("game-error").textContent = "Retrying…";
+  $("game-error").textContent = t("games.retrying", "Retrying…");
   setTimeout(() => { errorAt = (errorAt + 1) % errors.length; $("game-error").textContent = errors[errorAt]; }, 600);
 });
 
@@ -109,8 +110,8 @@ $("support-list").innerHTML = SITE.support
   .map(([name, url, badge]) => link(url, `<img src="${badge}" alt="${name}" height="44">`))
   .join("");
 $("bank").innerHTML = `
-  <a href="${SITE.bank.light}" target="_blank" rel="noreferrer">${picture(SITE.bank.light, SITE.bank.dark, SITE.bank.alt, SITE.bank.size)}</a>
-  <figcaption>Scan to transfer · Tap to enlarge</figcaption>`;
+  <a href="${SITE.bank.light}" target="_blank" rel="noreferrer">${picture(SITE.bank.light, SITE.bank.dark, t("pro.bankAlt", SITE.bank.alt), SITE.bank.size)}</a>
+  <figcaption>${t("pro.bankCaption", "Scan to transfer · Tap to enlarge")}</figcaption>`;
 
 // --- motion ---
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;

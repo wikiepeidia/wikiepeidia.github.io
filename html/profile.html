@@ -24,20 +24,20 @@
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main">
+<nav class="nav" aria-label="Main" data-i18n-attr="aria-label:nav.label">
   <div class="wrap">
     <a class="brand" href="#"><img src="../assets/avatar.png" alt="" width="32" height="32">wikiepeidia</a>
     <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#stack">Stack</a></li>
-      <li><a href="#projects">Repos</a></li>
-      <li><a href="#activity">Activity</a></li>
-      <li><a href="#videos">Videos</a></li>
-      <li><a href="#old-sites">Old sites</a></li>
-      <li><a href="#games">Games</a></li>
-      <li><a href="#find-me">Contact</a></li>
+      <li><a href="#about" data-i18n="nav.about">About</a></li>
+      <li><a href="#stack" data-i18n="nav.stack">Stack</a></li>
+      <li><a href="#projects" data-i18n="nav.projects">Repos</a></li>
+      <li><a href="#activity" data-i18n="nav.activity">Activity</a></li>
+      <li><a href="#videos" data-i18n="nav.videos">Videos</a></li>
+      <li><a href="#old-sites" data-i18n="nav.old-sites">Old sites</a></li>
+      <li><a href="#games" data-i18n="nav.games">Games</a></li>
+      <li><a href="#find-me" data-i18n="nav.find-me">Contact</a></li>
     </ul>
-    <a class="btn primary" href="mailto:phamtheminh2409@gmail.com">Email me</a>
+    <a class="btn primary" href="mailto:phamtheminh2409@gmail.com" data-i18n="pro.email">Email me</a>
   </div>
 </nav>
 
@@ -47,12 +47,12 @@
     <span class="blob b" aria-hidden="true"></span>
     <div class="hero-text">
       <p class="eyebrow" style="--i:0">~/wikiepeidia<span class="cursor" aria-hidden="true"></span></p>
-      <h1 style="--i:1">Hi there <span class="wave">👋</span><br>I'm <em>wikiepeidia</em>.</h1>
-      <p class="lead" style="--i:2">An <strong>AI Engineer &amp; Backend Developer</strong>: ICT student at USTH, backend developer at <strong>FPT Software</strong>. Based in Việt Nam, building LLM and backend systems.</p>
+      <h1 style="--i:1" data-i18n-html="pro.h1">Hi there <span class="wave">👋</span><br>I'm <em>wikiepeidia</em>.</h1>
+      <p class="lead" style="--i:2" data-i18n-html="pro.lead">An <strong>AI Engineer &amp; Backend Developer</strong>: ICT student at USTH, backend developer at <strong>FPT Software</strong>. Based in Việt Nam, building LLM and backend systems.</p>
       <div class="actions" style="--i:3">
-        <a class="btn primary" href="mailto:phamtheminh2409@gmail.com">Email me</a>
+        <a class="btn primary" href="mailto:phamtheminh2409@gmail.com" data-i18n="pro.email">Email me</a>
         <a class="btn" href="https://www.github.com/wikiepeidia" target="_blank" rel="noreferrer">GitHub</a>
-        <a class="btn ghost" href="#projects">See my repos ↓</a>
+        <a class="btn ghost" href="#projects" data-i18n="pro.seeRepos">See my repos ↓</a>
       </div>
     </div>
     <div class="term-wrap" aria-hidden="true">
@@ -63,82 +63,84 @@
           <p class="cmd">whoami</p>
           <p class="out">Pham The Minh, aka wikiepeidia</p>
           <p class="cmd">cat role.txt</p>
-          <p class="out">AI Engineer &amp; Backend Developer @ FPT Software</p>
+          <p class="out" data-i18n="pro.term.role">AI Engineer &amp; Backend Developer @ FPT Software</p>
           <p class="cmd">ls ~/projects</p>
           <p class="out">VNPhish  ANSER  MindGuard  CamStudy</p>
           <p class="cmd">echo $STATUS</p>
-          <p class="out hi">open to collaborate ✦</p>
+          <p class="out hi" data-i18n="pro.term.status">open to collaborate ✦</p>
           <p class="cmd caret"></p>
         </div>
       </div>
     </div>
-    <a class="scroll-cue" href="#about">scroll ↓</a>
+    <a class="scroll-cue" href="#about" data-i18n="pro.scroll">scroll ↓</a>
   </header>
 
   <section id="about">
-    <h2>About</h2>
+    <h2 data-i18n="h2.about">About</h2>
     <dl>
-      <dt>profession</dt><dd>AI Engineer &amp; Backend Developer</dd>
-      <dt>now</dt><dd>Backend Developer at FPT Software</dd>
-      <dt>education</dt><dd>ICT Bachelor at USTH, 2023 – 2026</dd>
-      <dt>focus</dt><dd>LLMs, cybersecurity and production AI systems</dd>
-      <dt>location</dt><dd>Việt Nam 🌍</dd>
-      <dt>learning</dt><dd>Programming and stuffs 🧠</dd>
-      <dt>looking for</dt><dd>Projects to collaborate on 👥</dd>
-      <dt>contact</dt><dd><a href="mailto:phamtheminh2409@gmail.com">phamtheminh2409@gmail.com</a></dd>
+      <dt data-i18n="dt.profession">profession</dt><dd data-i18n="dd.profession">AI Engineer &amp; Backend Developer</dd>
+      <dt data-i18n="dt.now">now</dt><dd data-i18n="dd.now">Backend Developer at FPT Software</dd>
+      <dt data-i18n="dt.education">education</dt><dd data-i18n="dd.education">ICT Bachelor at USTH, 2023 – 2026</dd>
+      <dt data-i18n="dt.focus">focus</dt><dd data-i18n="dd.focus">LLMs, cybersecurity and production AI systems</dd>
+      <dt data-i18n="dt.location">location</dt><dd data-i18n="dd.location">Việt Nam 🌍</dd>
+      <dt data-i18n="dt.learning">learning</dt><dd data-i18n="dd.learning">Programming and stuffs 🧠</dd>
+      <dt data-i18n="dt.lookingfor">looking for</dt><dd data-i18n="dd.lookingfor">Projects to collaborate on 👥</dd>
+      <dt data-i18n="dt.contact">contact</dt><dd><a href="mailto:phamtheminh2409@gmail.com">phamtheminh2409@gmail.com</a></dd>
     </dl>
   </section>
 
   <section id="stack">
-    <h2>Languages and tools</h2>
+    <h2 data-i18n="h2.stack">Languages and tools</h2>
     <div class="groups" id="stack-list"></div>
-    <p class="legend"><small class="rare">rarely used</small> = crossed out on my README: I know it, but rarely use it.</p>
+    <p class="legend" data-i18n-html="pro.legend"><small class="rare">rarely used</small> = crossed out on my README: I know it, but rarely use it.</p>
   </section>
 
   <section id="projects">
-    <h2>GitHub repos</h2>
+    <h2 data-i18n="h2.projects">GitHub repos</h2>
     <div class="projects" id="project-list"></div>
   </section>
 
   <section id="activity">
-    <h2>Activity</h2>
+    <h2 data-i18n="h2.activity">Activity</h2>
     <div class="cards" id="stats-list"></div>
   </section>
 
   <section id="quote">
-    <h2>Quote</h2>
+    <h2 data-i18n="h2.quote">Quote</h2>
   </section>
 
   <section id="videos">
-    <h2>Some funny videos</h2>
+    <h2 data-i18n="h2.videos">Some funny videos</h2>
     <div class="videos" id="video-list"></div>
   </section>
 
   <section id="old-sites">
-    <h2>Childhood websites</h2>
+    <h2 data-i18n="h2.old-sites">Childhood websites</h2>
     <div class="sites" id="site-list"></div>
   </section>
 
   <section id="games">
-    <h2>Games</h2>
+    <h2 data-i18n="h2.games">Games</h2>
     <div class="groups" id="game-list"></div>
   </section>
 
   <section id="find-me">
-    <h2>Find me</h2>
+    <h2 data-i18n="h2.find-me">Find me</h2>
     <div class="groups" id="social-list"></div>
   </section>
 
   <section id="support">
-    <h2>Support me</h2>
+    <h2 data-i18n="h2.support">Support me</h2>
     <ul class="links" id="support-list"></ul>
     <figure class="bank" id="bank"></figure>
   </section>
 </main>
 <footer>
-  <div class="wrap"><span>wikiepeidia · Việt Nam</span><a href="#">back to top ↑</a></div>
+  <div class="wrap"><span>wikiepeidia · Việt Nam</span><a href="#" data-i18n="pro.top">back to top ↑</a></div>
 </footer>
 
+<script src="../js/i18n.js"></script>
+<script src="../js/i18n/profile.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/main.js"></script>
 </body>

@@ -7,10 +7,17 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://wikiepeidia.github.io/";
 const box = (page) => page.locator("#visits");
 
-// answer the counter with `value` and remember every URL it was asked
-const fakeCounter = async (page, value = 1337) => {
+// answer the counter with `value` and remember every URL it was asked (the live stream aside).
+// The live stream sends `live` (a list of values), or nothing: then it just stays quiet.
+const STREAM = "https://abacus.jasoncameron.dev/stream/wikiepeidia-github-io/visits";
+const fakeCounter = async (page, value = 1337, { live = [] } = {}) => {
   const asked = [];
-  await page.route(COUNTER, (r) => { asked.push(r.request().url()); return r.fulfill({ json: { value } }); });
+  await page.route(COUNTER, (r) => {
+    const url = r.request().url();
+    if (url === STREAM) return live.length ? r.fulfill({ contentType: "text/event-stream", body: live.map((v) => `data: ${JSON.stringify(v)}\n\n`).join("") }) : undefined;
+    asked.push(url);
+    return r.fulfill({ json: { value } });
+  });
   return asked;
 };
 // the digits as they end up on screen: each strip lands on row --n, and rows 10-19 are 0-9 again
@@ -95,6 +102,69 @@ test("on the real site every page load counts once, refreshes included, and send
   await expect(box(page)).toBeVisible();
   const HIT = "https://abacus.jasoncameron.dev/hit/wikiepeidia-github-io/visits"; // no query string, no IDs
   expect(asked).toEqual([HIT, HIT]);
+});
+
+test.describe("live: the number keeps going up while you watch", () => {
+  test("a visit somewhere else rolls the number up, no reload", async ({ page }) => {
+    await page.clock.install();
+    await fakeCounter(page, 1337, { live: [{ value: 1337 }, { value: 1338 }] });
+    let streamed = 0;
+    page.on("request", (r) => r.url() === STREAM && streamed++);
+    await page.goto("/");
+    await box(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => shown(page)).toBe("001338");
+    await expect(page.locator("#visits .sr")).toContainText("1,338");
+    expect(streamed).toBeGreaterThanOrEqual(1);
+  });
+
+  test("it only rolls forwards: 1339 → 1340 turns the 9 on to the next 0, like an odometer", async ({ page }) => {
+    let release;
+    const later = new Promise((r) => (release = r));
+    await page.route(COUNTER, async (r) => {
+      if (r.request().url() !== STREAM) return r.fulfill({ json: { value: 1339 } });
+      await later; // someone else visits only once we're watching
+      return r.fulfill({ contentType: "text/event-stream", body: 'data: {"value":1340}\n\n' });
+    });
+    await page.goto("/");
+    await box(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => shown(page)).toBe("001339");
+    // watch every row the last digit's strip is sent to
+    await page.evaluate(() => {
+      const s = [...document.querySelectorAll("#visits .odo-s")].at(-1);
+      window.rows = [];
+      const n = (style) => +(/--n:\s*(\d+)/.exec(style || "") || [])[1];
+      window.done = () => [...rows, n(s.getAttribute("style"))];
+      new MutationObserver((recs) => recs.forEach((r) => rows.push(n(r.oldValue)))).observe(s, { attributes: true, attributeOldValue: true });
+    });
+    release();
+    await expect.poll(() => shown(page)).toBe("001340");
+    const rows = await page.evaluate(() => done().filter((n, i, all) => n !== all[i - 1]));
+    expect(rows).toEqual([19, 9, 10]); // from the second 9, back onto the first 9 (looks the same), then forward onto 0
+  });
+
+  test("smaller, broken or junk numbers from the stream are ignored", async ({ page }) => {
+    await fakeCounter(page, 1337, { live: [{ value: 5 }, { value: -1 }, { value: "9999" }, { nope: 1 }, "<b>x</b>"] });
+    await page.goto("/");
+    await box(page).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    expect(await shown(page)).toBe("001337");
+  });
+
+  test("a growing number gets a seventh digit live", async ({ page }) => {
+    await fakeCounter(page, 999999, { live: [{ value: 1000000 }] });
+    await page.goto("/");
+    await box(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => shown(page)).toBe("1000000");
+  });
+
+  test("if the first read fails, it doesn't even try the live stream", async ({ page }) => {
+    let streamed = false;
+    await page.route(COUNTER, (r) => { if (r.request().url() === STREAM) streamed = true; return r.abort(); });
+    await page.goto("/");
+    await page.waitForTimeout(500);
+    await expect(box(page)).toBeHidden();
+    expect(streamed).toBe(false);
+  });
 });
 
 test.describe("the counter service misbehaves: no counter, and the page is fine", () => {

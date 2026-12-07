@@ -1,0 +1,224 @@
+// Translations (js/i18n.js): the browser's language picks English, Vietnamese, French or Chinese on every page.
+const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
+const AxeBuilder = require("@axe-core/playwright").default;
+const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube, letIn } = require("./helpers");
+
+const ROOT = path.join(__dirname, "..");
+const LANGS = ["vi", "fr", "zh"];
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+
+// every dictionary, loaded the way the pages do it
+const DICT = (() => {
+  const out = {};
+  const I18N = { add: (all) => { for (const l in all) Object.assign((out[l] ||= {}), all[l]); }, apply() {} };
+  for (const f of ["home", "captcha", "profile"]) new Function("I18N", read(`js/i18n/${f}.js`))(I18N);
+  return out;
+})();
+
+// set the browser's language list (Playwright's `locale` only sets one)
+const speak = (page, languages) => page.addInitScript((langs) => {
+  Object.defineProperty(navigator, "languages", { get: () => langs });
+  Object.defineProperty(navigator, "language", { get: () => langs[0] });
+}, languages);
+const missing = (page) => page.evaluate(() => [...I18N.missing]);
+
+test.beforeEach(async ({ page }) => {
+  await page.route(WIX_VIDEO, (r) => r.abort());
+  await page.route(AD_APIS, (r) => r.abort());
+  await page.route(/youtube|ytimg|scratch\.mit\.edu|raw\.githubusercontent|wixsite|shields\.io|vercel\.app|workers\.dev/, (r) => r.abort());
+  await page.route(COUNTER, (r) => r.fulfill({ json: { value: 1337 } }));
+  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
+  await fakeYouTube(page);
+});
+
+test.describe("the dictionaries", () => {
+  test("Vietnamese, French and Chinese have exactly the same keys, none empty", () => {
+    const keys = (l) => Object.keys(DICT[l]).sort();
+    for (const l of LANGS) {
+      expect(keys(l), l).toEqual(keys("vi"));
+      for (const [k, v] of Object.entries(DICT[l])) {
+        expect(v, `${l} ${k}`).toBeTruthy();
+        if (Array.isArray(v)) expect(v.length, `${l} ${k}`).toBe(DICT.vi[k].length);
+      }
+    }
+  });
+
+  test("every key the pages and scripts name is translated", () => {
+    const used = new Set();
+    for (const f of ["index.html", "html/captcha.html", "html/profile.html"]) {
+      const s = read(f);
+      for (const [, k] of s.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) used.add(k);
+      for (const [, pairs] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) pairs.split(";").forEach((p) => used.add(p.split(":")[1].trim()));
+      for (const [, k] of s.matchAll(/\bt\("([^"]+)"/g)) used.add(k);
+    }
+    for (const f of ["js/ads.js", "js/visits.js", "js/main.js"]) for (const [, k] of read(f).matchAll(/\bt\("([^"]+)"/g)) used.add(k);
+    expect(used.size).toBeGreaterThan(60);
+    for (const l of LANGS) expect([...used].filter((k) => !(k in DICT[l])), l).toEqual([]);
+  });
+
+  test("placeholders like {n} survive translation", () => {
+    for (const l of LANGS) for (const [k, v] of Object.entries(DICT[l])) {
+      if (typeof v !== "string") continue;
+      const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
+      const en = { "cap.step": "{n}{total}", "cap.grid.square": "{n}", "cap.scratch.wait": "{n}", "visits.sr": "{n}", "ads.label": "{brand}",
+        "ads.alt.catsays": "{says}", "ads.alt.meme": "{title}", "pro.play": "{title}" }[k];
+      if (en) expect(holes(v).join(""), `${l} ${k}`).toBe(en.match(/\{\w+\}/g).sort().join(""));
+      else expect(holes(v), `${l} ${k}`).toEqual([]);
+    }
+  });
+});
+
+test.describe("picking the language from the browser", () => {
+  const cases = [
+    [["vi-VN"], "vi", "Xem hồ sơ thật của tôi"],
+    [["fr-CA", "en"], "fr", "Voir mon vrai profil"],
+    [["zh-TW"], "zh-Hans", "查看我的真实主页"], // one Chinese: simplified
+    [["de-DE", "fr-FR"], "fr", "Voir mon vrai profil"], // no German, so the next language they listed
+    [["en-GB", "vi"], "en", "View my real profile"], // English first wins
+    [["ja-JP", "ko"], "en", "View my real profile"], // nothing we have: English
+  ];
+  for (const [langs, htmlLang, link] of cases) {
+    test(`${langs.join(", ")} → ${htmlLang}`, async ({ page }) => {
+      await speak(page, langs);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("lang", htmlLang);
+      await expect(page.locator(".real a")).toHaveText(link);
+    });
+  }
+
+  test("there is no language switch on the page: only the browser decides", async ({ page }) => {
+    await speak(page, ["vi"]);
+    await letIn(page);
+    for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
+      await page.goto(url);
+      await expect(page.locator("select, [lang] a[hreflang], [data-lang]")).toHaveCount(0);
+    }
+  });
+});
+
+for (const lang of LANGS) {
+  test.describe(`in ${lang}`, () => {
+    test.beforeEach(({ page }) => speak(page, [lang]));
+    const d = DICT[lang];
+
+    test("homepage: all its text, the counter and the ads are translated", async ({ page }) => {
+      const adFiles = [];
+      page.on("request", (r) => r.url().includes("/assets/ads") && adFiles.push(new URL(r.url()).pathname));
+      await page.goto("/");
+      await expect(page).toHaveTitle(d["home.title"]);
+      await expect(page.locator(".wix-ad .go")).toHaveText(d["home.wixGo"]);
+      await expect(page.locator(".box h1 a")).toContainText(d["home.watch"]);
+      await expect(page.locator(".marquee .unit").first()).toContainText(d["home.newHosting"]);
+      await expect(page.locator("#sound")).toHaveAttribute("aria-label", d["home.soundOn"]);
+      await expect(page.locator(".note").first()).toHaveText(d["home.note1"]);
+      await expect(page.locator(".visits-label")).toHaveText(d["home.visits"]);
+      await expect(page.locator("#visits .sr")).toContainText(d["visits.sr"].split("{n}")[0]);
+      await expect(page.locator("#ads[data-ready]")).toBeAttached();
+      expect(adFiles).toEqual([`/assets/ads.${lang}.json`]);
+      const ad = page.locator("#ads .ad").first();
+      await expect(ad.locator(".ad-tag")).toHaveText(d["ads.tag"]);
+      await expect(ad.locator(".ad-x")).toHaveAttribute("aria-label", d["ads.close"]);
+      const own = require(`../assets/ads.${lang}.json`);
+      expect(own.map((a) => a.headline)).toContain(await ad.locator(".ad-h").textContent());
+      await ad.locator(".ad-x").click(); // also the first click on the page, which turns the sound on
+      await expect(page.locator(".ad-gone").first()).toHaveText(d["ads.closed"]);
+      await expect(page.locator("#sound")).toHaveAttribute("aria-label", d["home.soundOff"]);
+      expect(await missing(page)).toEqual([]);
+    });
+
+    test("captcha: every step speaks the language (the lyric itself stays Rick's English)", async ({ page }) => {
+      await page.goto("/html/captcha.html");
+      await expect(page).toHaveTitle(d["cap.title"]);
+      await expect(page.locator("#step")).toHaveText(d["cap.step"].replace("{n}", 1).replace("{total}", 5));
+      await expect(page.getByRole("heading", { name: d["cap.robot.h"] })).toBeVisible();
+      await expect(page.getByLabel(d["cap.robot.label"])).toBeVisible();
+      await expect(page.locator(".escape")).toHaveText(d["cap.escape"]);
+      for (const s of ["grid", "lyric", "whack", "scratch"]) await page.evaluate((s) => go(s), s);
+      await page.evaluate(() => go("lyric"));
+      await expect(page.locator("#lyric-line")).toHaveText(/^(Never gonna|We're no strangers)/);
+      await page.locator("#lyric-in").fill("nope");
+      await page.keyboard.press("Enter");
+      expect(d["cap.lyric.wrong"]).toContain(await page.locator('[data-stage="lyric"] .hint').textContent());
+      await page.evaluate(() => go("whack"));
+      await expect(page.locator(".hole.up")).toHaveAttribute("aria-label", d["cap.whack.rick"]);
+      await page.evaluate(() => go("scratch"));
+      await expect(page.locator("#scratch-done")).toHaveText(/\S/);
+      expect(await missing(page)).toEqual([]);
+    });
+
+    test("profile: headings, about, groups, repos, videos, games and the crashed widget are translated", async ({ page }) => {
+      await letIn(page);
+      await page.goto("/html/profile.html");
+      await expect(page.locator("#about h2")).toHaveText(d["h2.about"]);
+      await expect(page.locator(".nav ul a").first()).toHaveText(d["nav.about"]);
+      await expect(page.locator("dd").first()).toHaveText(d["dd.profession"]);
+      await expect(page.locator("#stack-list h3").nth(2)).toHaveText(d["group.Database"]);
+      await expect(page.locator("#stack-list a", { hasText: "Python" })).toHaveCount(1); // names stay names
+      await expect(page.locator("#stack-list .rare").first()).toHaveText(d["pro.rare"]);
+      await expect(page.locator("#project-list .project p").first()).toHaveText(d["proj.desc.Internship-project"]);
+      await expect(page.locator("#video-list blockquote").first()).toHaveText(d["video.quote.A-yt1UTzRFM"]);
+      expect(d["games.errors"]).toContain(await page.locator("#game-error").textContent());
+      await page.locator("#game-retry").click();
+      await expect(page.locator("#game-error")).toHaveText(d["games.retrying"]);
+      await expect(page.locator("#bank figcaption")).toHaveText(d["pro.bankCaption"]);
+      expect(await missing(page)).toEqual([]);
+    });
+
+    test("no WCAG 2.2 AA problems on any page in this language", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await letIn(page); // the captcha then shows its last screen; its other steps are checked in tests/a11y.spec.js
+      for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
+        await page.goto(url);
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        for (let y = 0; y < height; y += 500) await page.evaluate((y) => scrollTo(0, y), y);
+        await page.evaluate(() => scrollTo(0, 0)); // back to the top, so the sticky Wix bar doesn't sit over anything
+        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .exclude("iframe").analyze();
+        expect(violations.map((v) => `${url} ${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+      }
+    });
+  });
+}
+
+test.describe("phone, French (the longest words)", () => {
+  test.use(PHONE);
+  test.beforeEach(async ({ page }) => { await speak(page, ["fr"]); await letIn(page); });
+
+  for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
+    test(`${url}: nothing scrolls sideways`, async ({ page }) => {
+      await page.goto(url);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    });
+  }
+});
+
+test("a language whose ad file is missing still gets ads (the English ones)", async ({ page }) => {
+  await speak(page, ["vi"]);
+  await page.route("**/assets/ads.vi.json", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto("/");
+  await expect(page.locator("#ads[data-ready]")).toBeAttached();
+  const en = require("../assets/ads.json").map((a) => a.headline);
+  expect(en).toContain(await page.locator("#ads .ad .ad-h").first().textContent());
+  await expect(page.locator("#ads .ad .ad-tag").first()).toHaveText(DICT.vi["ads.tag"]); // the frame is still Vietnamese
+});
+
+test("the translated ad files: same 100 ads, still short, still no links", () => {
+  const en = require("../assets/ads.json");
+  for (const l of LANGS) {
+    const ads = require(`../assets/ads.${l}.json`);
+    expect(ads.length, l).toBe(en.length);
+    ads.forEach((a, i) => {
+      for (const k of ["id", "style", "img", "emoji", "rick", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);
+      for (const k of ["brand", "headline", "body", "cta", "punch"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(expect.any(String));
+      expect(a.headline.length, `${l} ${a.id}.headline`).toBeLessThanOrEqual(70);
+      expect(a.body.length, `${l} ${a.id}.body`).toBeLessThanOrEqual(110);
+      expect(a.cta.length, `${l} ${a.id}.cta`).toBeLessThanOrEqual(24);
+      expect(JSON.stringify(a), `${l} ${a.id}`).not.toMatch(/https?:|www\./i);
+    });
+    expect(new Set(ads.map((a) => a.headline)).size, l).toBe(ads.length);
+  }
+});

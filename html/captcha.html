@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Verifying you are human… | Mysite</title>
+<title data-i18n="cap.title">Verifying you are human… | Mysite</title>
 <link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
 <style>
   * { box-sizing: border-box; }
@@ -89,61 +89,64 @@
     <div class="top"><b>rickCAPTCHA™</b><small id="step" aria-live="polite"></small></div>
 
     <section class="stage" data-stage="robot" hidden>
-      <h2 tabindex="-1">Are you a robot?</h2>
-      <p>The real profile is for humans only. Tick the box.</p>
-      <div class="arena"><label class="robot" id="robot"><input type="checkbox" id="robot-box">I'm not a robot</label></div>
+      <h2 tabindex="-1" data-i18n="cap.robot.h">Are you a robot?</h2>
+      <p data-i18n="cap.robot.p">The real profile is for humans only. Tick the box.</p>
+      <div class="arena"><label class="robot" id="robot"><input type="checkbox" id="robot-box"><span data-i18n="cap.robot.label">I'm not a robot</span></label></div>
       <p class="hint" aria-live="polite"></p>
     </section>
 
     <section class="stage" data-stage="grid" hidden>
-      <h2 tabindex="-1">Select all squares with Rick Astley</h2>
+      <h2 tabindex="-1" data-i18n="cap.grid.h">Select all squares with Rick Astley</h2>
       <div class="grid" id="grid"></div>
       <div class="row">
-        <button class="ghost" type="button" id="grid-new">↻ New challenge</button>
-        <button class="go" type="button" id="grid-verify">Verify</button>
+        <button class="ghost" type="button" id="grid-new" data-i18n="cap.grid.new">↻ New challenge</button>
+        <button class="go" type="button" id="grid-verify" data-i18n="cap.verify">Verify</button>
       </div>
       <p class="hint" aria-live="polite"></p>
     </section>
 
     <section class="stage" data-stage="lyric" hidden>
-      <h2 tabindex="-1">Type the missing word</h2>
+      <h2 tabindex="-1" data-i18n="cap.lyric.h">Type the missing word</h2>
       <form id="lyric-form">
-        <p class="lyric"><span id="lyric-line"></span> <input id="lyric-in" aria-label="Missing word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></p>
-        <button class="go" type="submit">Verify</button>
+        <p class="lyric"><span id="lyric-line"></span> <input id="lyric-in" aria-label="Missing word" data-i18n-attr="aria-label:cap.lyric.input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></p>
+        <button class="go" type="submit" data-i18n="cap.verify">Verify</button>
       </form>
       <p class="hint" aria-live="polite"></p>
     </section>
 
     <section class="stage" data-stage="whack" hidden>
       <h2 tabindex="-1">Whack-a-Rick</h2>
-      <p>Bonk him <b>5</b> times. Score: <b id="score">0</b></p>
+      <p><span data-i18n-html="cap.whack.p">Bonk him <b>5</b> times. Score:</span> <b id="score">0</b></p>
       <div class="holes" id="holes"></div>
       <p class="hint" aria-live="polite"></p>
     </section>
 
     <section class="stage" data-stage="scratch" hidden>
-      <h2 tabindex="-1">Final boss: the 2020 Scratch rickroll</h2>
-      <p>Built in Scratch in 2020 by phamtheminh. Press the green flag and watch. Real humans can't resist.</p>
-      <div class="scratch"><iframe id="scratch-frame" title="RICKROLL, a Scratch project by phamtheminh" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-      <p class="small">Scratch blocked? <a href="https://scratch.mit.edu/projects/418132152/" target="_blank" rel="noreferrer">Open it on Scratch ↗</a></p>
+      <h2 tabindex="-1" data-i18n="cap.scratch.h">Final boss: the 2020 Scratch rickroll</h2>
+      <p data-i18n="cap.scratch.p">Built in Scratch in 2020 by phamtheminh. Press the green flag and watch. Real humans can't resist.</p>
+      <div class="scratch"><iframe id="scratch-frame" title="RICKROLL, a Scratch project by phamtheminh" data-i18n-attr="title:cap.scratch.frame" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+      <p class="small"><span data-i18n="cap.scratch.blocked">Scratch blocked?</span> <a href="https://scratch.mit.edu/projects/418132152/" target="_blank" rel="noreferrer" data-i18n="cap.scratch.open">Open it on Scratch ↗</a></p>
       <button class="go" type="button" id="scratch-done" disabled></button>
       <p class="hint" aria-live="polite"></p>
     </section>
 
     <section class="stage" data-stage="done" hidden>
-      <h2 tabindex="-1" id="done-title">You are 0% robot, 100% rickrolled.</h2>
+      <h2 tabindex="-1" id="done-title" data-i18n="cap.done.h">You are 0% robot, 100% rickrolled.</h2>
       <div class="bar"><i></i></div>
-      <p id="status" aria-live="polite">Verifying humanity…</p>
-      <a class="go" href="profile.html" data-exit>Continue →</a>
+      <p id="status" aria-live="polite" data-i18n="cap.done.status">Verifying humanity…</p>
+      <a class="go" href="profile.html" data-exit data-i18n="cap.done.go">Continue →</a>
     </section>
 
-    <div class="foot">Privacy · Terms · Never gonna give you up</div>
+    <div class="foot" data-i18n="cap.foot">Privacy · Terms · Never gonna give you up</div>
   </div>
-  <a class="escape" href="profile.html" data-exit>I'm boring, just let me in →</a>
+  <a class="escape" href="profile.html" data-exit data-i18n="cap.escape">I'm boring, just let me in →</a>
 </main>
 
+<script src="../js/i18n.js"></script>
+<script src="../js/i18n/captcha.js"></script>
 <script>
   const $ = (s) => document.querySelector(s);
+  const t = I18N.t;
   const ORDER = ["robot", "grid", "lyric", "whack", "scratch", "done"];
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const hint = (stage, text, ok = false) => {
@@ -175,14 +178,14 @@
     stage = name;
     document.querySelectorAll("[data-stage]").forEach((s) => (s.hidden = s.dataset.stage !== name));
     const i = ORDER.indexOf(name);
-    $("#step").textContent = name === "done" ? "Done" : `Step ${i + 1} of ${ORDER.length - 1}`;
+    $("#step").textContent = name === "done" ? t("cap.step.done", "Done") : t("cap.step", "Step {n} of {total}", { n: i + 1, total: ORDER.length - 1 });
     $(`[data-stage="${name}"] h2`).focus();
     start[name]?.();
   };
 
   // 1. The checkbox runs away three times, then gives up: from the mouse as it comes near, and on phones it
   //    un-ticks itself and jumps away after a tap. Keyboard users just tick it (no trolling people who can't chase it).
-  const TAUNTS = ["nope 🙃", "too slow 😏", "ok last one I swear"];
+  const TAUNTS = t("cap.robot.taunts", ["nope 🙃", "too slow 😏", "ok last one I swear"]);
   const robot = $("#robot"), arena = $(".arena");
   let dodges = 0, lastPointer = "";
   const dodge = () => {
@@ -194,7 +197,7 @@
     for (let k = 0; k < 20; k++) { x = Math.random() * maxX; if (Math.abs(x - robot.offsetLeft) > maxX / 3) break; }
     robot.style.left = `${x}px`;
     robot.style.top = `${Math.random() * maxY}px`;
-    if (dodges === TAUNTS.length) hint("robot", "fine. 😮‍💨 tick it.");
+    if (dodges === TAUNTS.length) hint("robot", t("cap.robot.fine", "fine. 😮‍💨 tick it."));
     return true;
   };
   robot.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !$("#robot-box").checked) dodge(); });
@@ -205,7 +208,7 @@
     if (!e.target.checked) return;
     if (tapped && dodge()) { e.target.checked = false; return; }
     e.target.disabled = true;
-    hint("robot", "✓ human-ish", true);
+    hint("robot", t("cap.robot.ok", "✓ human-ish"), true);
     setTimeout(() => go("grid"), 700);
   });
 
@@ -213,11 +216,11 @@
   const POSTER = "https://static.wixstatic.com/media/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg/v1/fill/w_300,h_300,al_c,q_80/481820_ca1bceebbaa64c23a988ee2a33e0e956f000.jpg";
   const LOOKS = ["none", "hue-rotate(90deg)", "hue-rotate(200deg)", "grayscale(1)", "invert(1)", "sepia(1)", "blur(2px)", "saturate(4)", "contrast(3)"];
   const MOVES = ["none", "scaleX(-1)", "scale(1.6)", "rotate(180deg)", "scale(2.4)", "rotate(12deg) scale(1.3)"];
-  const MISSED = ["You missed a Rick. 👀", "Look closer. He's in there.", "Never gonna let you skip one."];
+  const MISSED = t("cap.grid.missed", ["You missed a Rick. 👀", "Look closer. He's in there.", "Never gonna let you skip one."]);
   let gridTries = 0;
   const deal = () => {
     $("#grid").innerHTML = [...LOOKS].sort(() => Math.random() - 0.5).map((look, i) => `
-      <button class="tile" type="button" aria-pressed="false" aria-label="Square ${i + 1}">🕺<img src="${POSTER}" alt=""
+      <button class="tile" type="button" aria-pressed="false" aria-label="${t("cap.grid.square", "Square {n}", { n: i + 1 })}">🕺<img src="${POSTER}" alt=""
         onerror="this.remove()" style="filter:${look};transform:${pick(MOVES)}"></button>`).join("");
   };
   start.grid = deal;
@@ -225,13 +228,13 @@
     const tile = e.target.closest(".tile");
     if (tile) tile.setAttribute("aria-pressed", tile.getAttribute("aria-pressed") === "true" ? "false" : "true");
   });
-  $("#grid-new").addEventListener("click", () => { deal(); hint("grid", "New challenge: it's Rick again."); });
+  $("#grid-new").addEventListener("click", () => { deal(); hint("grid", t("cap.grid.again", "New challenge: it's Rick again.")); });
   $("#grid-verify").addEventListener("click", (e) => {
     const picked = $("#grid").querySelectorAll('[aria-pressed="true"]').length;
-    if (picked === 0) return hint("grid", "Select something, robot.");
+    if (picked === 0) return hint("grid", t("cap.grid.none", "Select something, robot."));
     if (picked < LOOKS.length) return hint("grid", MISSED[gridTries++ % MISSED.length]);
     e.target.disabled = true; // a double click must not skip a stage
-    hint("grid", "He was in every square. He always is.", true);
+    hint("grid", t("cap.grid.ok", "He was in every square. He always is."), true);
     setTimeout(() => go("lyric"), 900);
   });
 
@@ -240,7 +243,7 @@
     ["Never gonna give you", "up"], ["Never gonna let you", "down"], ["Never gonna make you", "cry"],
     ["Never gonna say", "goodbye"], ["We're no strangers to", "love"],
   ];
-  const WRONG = ["Wrong. Rick is disappointed in you.", "Have you even been rickrolled before?", "Hint: you know the rules, and so do I."];
+  const WRONG = t("cap.lyric.wrong", ["Wrong. Rick is disappointed in you.", "Have you even been rickrolled before?", "Hint: you know the rules, and so do I."]);
   const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
   let lyric, lyricTries = 0, lyricDone = false;
   start.lyric = () => {
@@ -252,22 +255,24 @@
     e.preventDefault();
     if (lyricDone) return;
     const said = letters($("#lyric-in").value);
-    if (!said) return hint("lyric", "Type something, robot.");
+    if (!said) return hint("lyric", t("cap.lyric.none", "Type something, robot."));
     if (said !== lyric[1] && said !== letters(lyric.join(" "))) return hint("lyric", WRONG[lyricTries++ % WRONG.length]);
     lyricDone = true;
-    hint("lyric", "Rick is proud of you. 🥲", true);
+    hint("lyric", t("cap.lyric.ok", "Rick is proud of you. 🥲"), true);
     setTimeout(() => go("whack"), 900);
   });
 
   // 4. Whack-a-Rick: he pops up in a new hole every 0.9 s; bonk him five times.
-  const NEED = 5, BONKS = ["bonk!", "BONK", "he felt that", "never gonna give up tho"], WHIFFS = ["whiff", "that's a hole", "he's not there 😭"];
-  $("#holes").innerHTML = Array.from({ length: 9 }, () => `<button class="hole" type="button" aria-label="Empty hole"><span>🕺</span></button>`).join("");
+  const NEED = 5, BONKS = t("cap.whack.bonks", ["bonk!", "BONK", "he felt that", "never gonna give up tho"]);
+  const WHIFFS = t("cap.whack.whiffs", ["whiff", "that's a hole", "he's not there 😭"]);
+  const EMPTY = t("cap.whack.empty", "Empty hole"), RICK = t("cap.whack.rick", "Rick! Bonk him");
+  $("#holes").innerHTML = Array.from({ length: 9 }, () => `<button class="hole" type="button" aria-label="${EMPTY}"><span>🕺</span></button>`).join("");
   const holes = [...document.querySelectorAll(".hole")];
   let score = 0, misses = 0, up = -1, popper = null;
   const setUp = (n) => {
-    if (up >= 0) { holes[up].classList.remove("up"); holes[up].setAttribute("aria-label", "Empty hole"); }
+    if (up >= 0) { holes[up].classList.remove("up"); holes[up].setAttribute("aria-label", EMPTY); }
     up = n;
-    if (n >= 0) { holes[n].classList.add("up"); holes[n].setAttribute("aria-label", "Rick! Bonk him"); }
+    if (n >= 0) { holes[n].classList.add("up"); holes[n].setAttribute("aria-label", RICK); }
   };
   const pop = () => { let n; do n = Math.floor(Math.random() * holes.length); while (n === up); setUp(n); };
   const run = () => { clearInterval(popper); popper = setInterval(pop, 900); };
@@ -279,7 +284,7 @@
     setUp(-1); // gone the moment he's hit, so a double click only counts once
     if (score < NEED) { hint("whack", BONKS[(score - 1) % BONKS.length]); return run(); }
     clearInterval(popper);
-    hint("whack", "Rick has been bonked into submission.", true);
+    hint("whack", t("cap.whack.ok", "Rick has been bonked into submission."), true);
     setTimeout(() => go("scratch"), 900);
   }));
 
@@ -288,7 +293,8 @@
   const SCRATCH = "https://scratch.mit.edu/projects/418132152/embed", WAIT = 10;
   const done5 = $("#scratch-done");
   let left = WAIT, timer = null;
-  const label = () => (done5.textContent = left > 0 ? `I've been rickrolled (${left})` : "I've been rickrolled ✓");
+  const label = () => (done5.textContent = left > 0
+    ? t("cap.scratch.wait", "I've been rickrolled ({n})", { n: left }) : t("cap.scratch.ready", "I've been rickrolled ✓"));
   label();
   start.scratch = () => {
     $("#scratch-frame").src = SCRATCH;
@@ -303,12 +309,12 @@
   };
   done5.addEventListener("click", () => {
     done5.disabled = true; // a double click must not skip anything
-    hint("scratch", "Certified rickrolled. Welcome, human.", true);
+    hint("scratch", t("cap.scratch.ok", "Certified rickrolled. Welcome, human."), true);
     setTimeout(() => go("done"), 900);
   });
 
   // Done: fake "verifying" lines, remember it for this tab, then off to the real profile.
-  const STATUS = ["Checking vibes…", "Counting Ricks…", "Asking Rick for permission…", "He said yes. 🕺"];
+  const STATUS = t("cap.done.statuses", ["Checking vibes…", "Counting Ricks…", "Asking Rick for permission…", "He said yes. 🕺"]);
   start.done = () => {
     store.set("human", "1");
     STATUS.forEach((s, i) => setTimeout(() => {
@@ -319,7 +325,7 @@
   };
 
   if (store.get("human") === "1") {
-    $("#done-title").textContent = "Welcome back, human. Still verified.";
+    $("#done-title").textContent = t("cap.done.back", "Welcome back, human. Still verified.");
     go("done");
   } else {
     go("robot");
