@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  // No skipping the rickCAPTCHA: opened directly, this page sends you through it first (replace, so Back still works).
+  // Finishing it, or its "I'm boring" link, lets this tab in. Storage blocked: we can't remember, so let people in.
+  try { if (!sessionStorage.getItem("let-in")) location.replace("captcha.html"); } catch {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wikiepeidia</title>
 <meta name="description" content="AI engineer and backend developer from Việt Nam: ICT student at USTH, backend developer at FPT Software. Open to collaborating on projects.">

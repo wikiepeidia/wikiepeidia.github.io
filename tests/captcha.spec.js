@@ -446,3 +446,93 @@ test.describe("phone", () => {
     expect(size).toBeGreaterThanOrEqual(16);
   });
 });
+
+test.describe("no sneaking into the profile", () => {
+  const PROFILE = "/html/profile.html";
+  const onCaptcha = (page) => expect(page).toHaveURL(/\/html\/captcha\.html$/);
+  const onProfile = (page) => expect(page).toHaveURL(/\/html\/profile\.html$/);
+
+  test("typing the profile's address sends you to the captcha, before the profile ever shows", async ({ page }) => {
+    // note in this tab's storage if the profile page ever got as far as building its page
+    await page.addInitScript(() => {
+      if (location.pathname.endsWith("/profile.html")) addEventListener("DOMContentLoaded", () => sessionStorage.setItem("profile-shown", "1"));
+    });
+    await page.goto(PROFILE);
+    await onCaptcha(page);
+    await expect(stage(page, "robot")).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem("profile-shown"))).toBeNull();
+  });
+
+  test("the redirect replaces the profile in history: Back goes where you came from, not into a loop", async ({ page }) => {
+    await page.goto("/");
+    await page.goto(PROFILE);
+    await onCaptcha(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("/html/ on its own also goes to the captcha", async ({ page }) => {
+    await page.goto("/html/");
+    await onCaptcha(page);
+    await expect(stage(page, "robot")).toBeVisible();
+  });
+
+  test("after playing, the profile opens directly, reloads included, for the rest of the tab", async ({ page }) => {
+    await page.goto(URL);
+    await playAll(page);
+    await tick(page, 3500);
+    await onProfile(page);
+    await page.reload();
+    await onProfile(page);
+    await page.goto("/");
+    await page.goto(PROFILE);
+    await onProfile(page);
+  });
+
+  test("the 'I'm boring' link lets you in too (no bouncing back to the captcha)", async ({ page }) => {
+    await page.goto(URL);
+    await page.getByRole("link", { name: /I'm boring/ }).click();
+    await onProfile(page);
+    await page.reload();
+    await onProfile(page);
+  });
+
+  test("half a captcha doesn't count", async ({ page }) => {
+    await page.goto(URL);
+    await passRobot(page);
+    await passGrid(page);
+    await page.goto(PROFILE);
+    await onCaptcha(page);
+  });
+
+  test("a new tab has to get past the captcha again", async ({ page, context }) => {
+    await page.goto(URL);
+    await playAll(page);
+    await tick(page, 3500);
+    await onProfile(page);
+    const other = await context.newPage();
+    await other.goto(PROFILE);
+    await expect(other).toHaveURL(/\/html\/captcha\.html$/);
+  });
+
+  test("verified before this gate existed ('human' only): the captcha waves you through and the profile opens", async ({ page }) => {
+    await page.goto(URL);
+    await page.evaluate(() => sessionStorage.setItem("human", "1"));
+    await page.goto(PROFILE);
+    await onCaptcha(page);
+    await expect(page.locator("#done-title")).toContainText("Welcome back");
+    await tick(page, 3500);
+    await onProfile(page);
+    await page.reload();
+    await onProfile(page);
+  });
+
+  test("storage blocked (privacy settings): we can't remember a pass, so the profile just opens, no redirect loop", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "sessionStorage", { get: () => { throw new DOMException("blocked", "SecurityError"); } });
+    });
+    await page.goto(PROFILE);
+    await onProfile(page);
+    await expect(page.locator("#project-list .project").first()).toBeAttached();
+  });
+});

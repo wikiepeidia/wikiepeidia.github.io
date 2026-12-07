@@ -158,7 +158,8 @@
 
   // Leaving for the profile *replaces* this page in history, so Back on the profile goes to the homepage
   // instead of dropping people into the middle of a captcha (or straight into another redirect).
-  const exit = () => location.replace("profile.html");
+  // Passing or the "I'm boring" link both let this tab into the profile (it checks "let-in" and sends anyone else here).
+  const exit = () => { store.set("let-in", "1"); location.replace("profile.html"); };
   document.querySelectorAll("[data-exit]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); exit(); }));
 
   const start = {};

@@ -34,7 +34,11 @@ const rick = (page) => page.locator("#rick");
 const isPlaying = (loc) => loc.evaluate((el) => !el.paused);
 const isMuted = (loc) => loc.evaluate((el) => el.muted);
 
+// Act as if this tab already got past the rickCAPTCHA, so html/profile.html opens instead of redirecting.
+// (try: init scripts also run in sandboxed/blocked iframes, where storage throws.)
+const letIn = (page) => page.addInitScript(() => { try { sessionStorage.setItem("let-in", "1"); } catch {} });
+
 // A phone (touch, small screen, mobile user agent) that can run in the default Chromium worker.
 const { defaultBrowserType, ...PHONE } = devices["Pixel 7"];
 
-module.exports = { AD_APIS, COUNTER, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted };
+module.exports = { AD_APIS, COUNTER, letIn, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted };

@@ -1,7 +1,7 @@
 // WCAG 2.2 AA check (axe-core) on every page and every captcha step, in light and dark theme, on desktop and phone.
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { PHONE, TINY } = require("./helpers");
+const { PHONE, TINY, letIn } = require("./helpers");
 
 const local = (url) => new URL(url).hostname === "localhost";
 
@@ -39,6 +39,7 @@ for (const [device, use] of [["desktop", { viewport: { width: 1280, height: 800 
       test.beforeEach(async ({ page }) => {
         await page.route((url) => !local(url.href), (r) => r.abort()); // offline: checks our pages, not third parties
         await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY }));
+        await letIn(page); // the profile needs a captcha pass
         await page.route(/abacus\.jasoncameron\.dev/, (r) => r.fulfill({ json: { value: 1337 } })); // show the visitor counter
       });
 

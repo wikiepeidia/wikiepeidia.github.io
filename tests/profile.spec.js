@@ -1,7 +1,11 @@
 // The real profile (profile.html): content rendered from js/data.js, embeds, and what happens when outside services fail.
 const { test, expect } = require("@playwright/test");
+const { letIn } = require("./helpers");
 
 const local = (url) => new URL(url).hostname === "localhost";
+
+// opening the profile directly needs a pass from the captcha (tests/captcha.spec.js checks the gate itself)
+test.beforeEach(({ page }) => letIn(page));
 
 // Collect uncaught JS errors so every test can assert the page never crashed.
 const watchErrors = (page) => {
