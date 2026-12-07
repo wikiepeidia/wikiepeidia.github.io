@@ -1,0 +1,142 @@
+// Parody ad wall on the homepage, between the rickroll and the "View my real profile" button.
+// Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos).
+// Nothing is sold and nothing is collected: every ad says "parody", buttons only reveal the joke (or rickroll you).
+(() => {
+  const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
+  const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
+  const WHY = [
+    "You're seeing this because you have eyes.",
+    "Our algorithm noticed you scrolled. Suspicious.",
+    "Based on your interest in: breathing.",
+    "Rick told us to show you this.",
+    "You looked at a cat once in 2019.",
+    "Because the real profile is further down and we're stalling.",
+  ];
+
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const rnd = () => Math.random().toString(36).slice(2, 10); // new URL each time, so caches never repeat a picture
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const json = async (url) => { // gives up after 6 s: a hung API must not leave an ad waiting forever
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+    try {
+      const r = await fetch(url, { signal: stop.signal, cache: "no-store" }); // no-store: a new meme/dog/fox every time, not the cached one
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  };
+  const https = (src) => { if (!/^https:\/\//.test(src)) throw new Error("not an https picture"); return src; }; // API answers are not ours
+
+  // Each source gives {src, alt}. The JSON ones all send Access-Control-Allow-Origin: *.
+  const IMAGES = {
+    cat: (w, h) => ({ src: `https://cataas.com/cat?width=${w}&height=${h}&r=${rnd()}`, alt: "A random cat" }),
+    catsays: (w, h, ad) => ({
+      src: `https://cataas.com/cat/says/${encodeURIComponent(ad.says)}?fontSize=${Math.round(w / 8)}&fontColor=white&width=${w}&height=${h}&r=${rnd()}`,
+      alt: `A random cat saying "${ad.says}"`,
+    }),
+    dog: async () => ({ src: https((await json("https://dog.ceo/api/breeds/image/random")).message), alt: "A random dog" }),
+    fox: async () => ({ src: https((await json("https://randomfox.ca/floof/")).image), alt: "A random fox" }),
+    duck: () => ({ src: `https://random-d.uk/api/randomimg?r=${rnd()}`, alt: "A random duck" }),
+    photo: (w, h) => ({ src: `https://picsum.photos/seed/${rnd()}/${w}/${h}`, alt: "A random photo" }),
+    meme: async () => {
+      const m = await json("https://meme-api.com/gimme/wholesomememes");
+      if (m.nsfw || m.spoiler) throw new Error("not that meme");
+      return { src: https(m.url), alt: `Meme: ${m.title}` };
+    },
+  };
+  const ANY = ["cat", "dog", "fox", "duck", "photo", "meme"];
+  const imageFor = async (kind, w, h, ad = {}) => {
+    if (kind === "catsays" && !ad.says) kind = "cat";
+    if (!IMAGES[kind]) kind = pick(ANY); // "any", or a kind this page doesn't know
+    return IMAGES[kind](w, h, ad);
+  };
+
+  // Shuffled deck: no ad shows twice until all 100 have been seen.
+  let all = [], deck = [];
+  const next = () => {
+    if (!deck.length) deck = [...all].sort(() => Math.random() - 0.5);
+    return deck.pop();
+  };
+
+  const ICON_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  const render = (slot, ad) => {
+    const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
+    const cta = ad.rick
+      ? `<a class="ad-cta" href="${RICK}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
+      : `<button class="ad-cta" type="button">${esc(ad.cta)}</button>`;
+    slot.innerHTML = `
+      <aside class="ad ad-${size} s-${esc(ad.style)}" aria-label="Parody ad: ${esc(ad.brand)}" data-id="${Number(ad.id)}">
+        <div class="ad-bar">
+          <span class="ad-tag">Ad · parody</span>
+          <button class="ad-i" type="button" aria-expanded="false" aria-label="Why am I seeing this ad?">${ICON_I}</button>
+          <button class="ad-x" type="button" aria-label="Close ad">${ICON_X}</button>
+        </div>
+        <div class="ad-img"><span class="ad-emoji" aria-hidden="true">${esc(ad.emoji)}</span></div>
+        <div class="ad-copy">
+          <p class="ad-brand">${esc(ad.brand)}</p>
+          <p class="ad-h">${esc(ad.headline)}</p>
+          <p class="ad-b">${esc(ad.body)}</p>
+          ${cta}
+          <p class="ad-punch" aria-live="polite"></p>
+        </div>
+        <p class="ad-why" hidden>${esc(pick(WHY))} Parody ad: nothing here is for sale and nothing about you is collected.</p>
+      </aside>`;
+    const el = slot.firstElementChild;
+    el.ad = ad;
+    seen.observe(el);
+  };
+
+  // Pictures load only when an ad scrolls near the screen: no API calls for ads nobody looks at.
+  const seen = new IntersectionObserver((entries) => entries.forEach(async ({ isIntersecting, target: el }) => {
+    if (!isIntersecting) return;
+    seen.unobserve(el);
+    const [w, h] = SIZES[el.closest(".ad-slot").dataset.size] || SIZES.square;
+    try {
+      const { src, alt } = await imageFor(el.ad.img, w * 2, h * 2, el.ad);
+      const img = new Image(w, h);
+      img.alt = alt;
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.onload = () => img.classList.add("in");
+      img.onerror = () => img.remove(); // blocked or broken: the emoji underneath stays
+      img.src = src;
+      el.querySelector(".ad-img").append(img);
+    } catch { /* API blocked or down: the emoji is the picture */ }
+  }), { rootMargin: "400px 0px" });
+
+  const wall = document.getElementById("ads");
+  if (!wall) return;
+
+  wall.addEventListener("click", (e) => {
+    const ad = e.target.closest(".ad");
+    if (!ad) return;
+    if (e.target.closest(".ad-cta")) {
+      ad.querySelector(".ad-punch").textContent = ad.ad.punch;
+      ad.classList.add("told");
+    } else if (e.target.closest(".ad-i")) {
+      const b = e.target.closest(".ad-i"), why = ad.querySelector(".ad-why");
+      why.hidden = !why.hidden;
+      b.setAttribute("aria-expanded", String(!why.hidden));
+    } else if (e.target.closest(".ad-x")) {
+      // closing an ad just gets you a different one, like the real thing
+      const slot = ad.closest(".ad-slot");
+      slot.innerHTML = '<p class="ad-gone" role="status">Ad closed. Finding you a worse one…</p>';
+      slot.focus(); // the button is gone; keep keyboard users in the same spot
+      setTimeout(() => render(slot, next()), 900);
+    }
+  });
+
+  fetch("assets/ads.json")
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((list) => {
+      all = list.filter((ad) => ad && ad.headline && ad.cta && ad.punch);
+      if (!all.length) throw new Error("no ads");
+      wall.querySelectorAll(".ad-slot").forEach((slot) => render(slot, next()));
+      wall.dataset.ready = "";
+    })
+    .catch(() => wall.querySelectorAll(".ad-slot").forEach((s) => s.remove())); // no ads file: just the jokes in between
+
+  window.ADS = { imageFor, IMAGES }; // for the tests
+})();

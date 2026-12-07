@@ -10,7 +10,7 @@ const stage = (page, name) => page.locator(`[data-stage="${name}"]`);
 const hint = (page, name) => stage(page, name).locator(".hint");
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/wixstatic\.com|wix\.com|youtube\.com|ytimg\.com/, (r) => r.abort()); // offline: the page must not need them
+  await page.route(/wixstatic\.com|wix\.com|youtube\.com|ytimg\.com|scratch\.mit\.edu/, (r) => r.abort()); // offline: the page must not need them
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY }));
   await page.clock.install({ time: T0 });
   await page.clock.pauseAt(T0 + 1000);
@@ -43,20 +43,27 @@ const passWhack = async (page) => {
   }
   await tick(page, 1000);
 };
-const playAll = async (page) => { await passRobot(page); await passGrid(page); await passLyric(page); await passWhack(page); };
+const passScratch = async (page) => {
+  await tick(page, 10000);
+  await page.locator("#scratch-done").click();
+  await tick(page, 1000);
+};
+const playAll = async (page) => { await passRobot(page); await passGrid(page); await passLyric(page); await passWhack(page); await passScratch(page); };
 
-test("full run: four games, then the real profile", async ({ page }) => {
+test("full run: five games, then the real profile", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(URL);
-  await expect(page.locator("#step")).toHaveText("Step 1 of 4");
+  await expect(page.locator("#step")).toHaveText("Step 1 of 5");
   await passRobot(page);
-  await expect(page.locator("#step")).toHaveText("Step 2 of 4");
+  await expect(page.locator("#step")).toHaveText("Step 2 of 5");
   await passGrid(page);
-  await expect(page.locator("#step")).toHaveText("Step 3 of 4");
+  await expect(page.locator("#step")).toHaveText("Step 3 of 5");
   await passLyric(page);
-  await expect(page.locator("#step")).toHaveText("Step 4 of 4");
+  await expect(page.locator("#step")).toHaveText("Step 4 of 5");
   await passWhack(page);
+  await expect(page.locator("#step")).toHaveText("Step 5 of 5");
+  await passScratch(page);
   await expect(stage(page, "done")).toBeVisible();
   await expect(page.locator("#done-title")).toHaveText("You are 0% robot, 100% rickrolled.");
   await tick(page, 3500);
@@ -240,6 +247,62 @@ test.describe("4. whack-a-Rick", () => {
   });
 });
 
+test.describe("5. the 2020 Scratch rickroll", () => {
+  const frame = (page) => page.locator("#scratch-frame");
+  const button = (page) => page.locator("#scratch-done");
+  test.beforeEach(async ({ page }) => { await page.goto(URL); });
+
+  test("Scratch only loads for people who get this far", async ({ page }) => {
+    expect(await frame(page).getAttribute("src")).toBeNull();
+    await passRobot(page); await passGrid(page); await passLyric(page); await passWhack(page);
+    await expect(stage(page, "scratch")).toBeVisible();
+    await expect(frame(page)).toHaveAttribute("src", "https://scratch.mit.edu/projects/418132152/embed");
+    await expect(frame(page)).toHaveAttribute("title", /RICKROLL.*phamtheminh/);
+  });
+
+  test("the button counts down 10 seconds, then unlocks", async ({ page }) => {
+    await page.evaluate(() => go("scratch"));
+    await expect(button(page)).toBeDisabled();
+    await expect(button(page)).toHaveText("I've been rickrolled (10)");
+    await tick(page, 3000);
+    await expect(button(page)).toHaveText("I've been rickrolled (7)");
+    await expect(button(page)).toBeDisabled();
+    await tick(page, 7000);
+    await expect(button(page)).toHaveText("I've been rickrolled ✓");
+    await expect(button(page)).toBeEnabled();
+    await tick(page, 5000); // the countdown stops at zero, never negative
+    await expect(button(page)).toHaveText("I've been rickrolled ✓");
+  });
+
+  test("clicking it (even twice) moves on to the end once", async ({ page }) => {
+    await page.evaluate(() => go("scratch"));
+    await tick(page, 10000);
+    await button(page).dblclick();
+    await expect(hint(page, "scratch")).toHaveText("Certified rickrolled. Welcome, human.");
+    await expect(button(page)).toBeDisabled();
+    await tick(page, 1000);
+    await expect(stage(page, "done")).toBeVisible();
+    await tick(page, 3500);
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+  });
+
+  test("Scratch blocked (it is, in these tests): a link to the project, and the step still finishes", async ({ page }) => {
+    await page.evaluate(() => go("scratch"));
+    const link = page.getByRole("link", { name: /Open it on Scratch/ });
+    await expect(link).toHaveAttribute("href", "https://scratch.mit.edu/projects/418132152/");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noreferrer");
+    await tick(page, 10000);
+    await expect(button(page)).toBeEnabled();
+  });
+
+  test("the escape link still works during the countdown", async ({ page }) => {
+    await page.evaluate(() => go("scratch"));
+    await page.getByRole("link", { name: /I'm boring/ }).click();
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+  });
+});
+
 test.describe("leaving, coming back, and the Back button", () => {
   test("after the games, Back on the profile goes to the homepage, not back into the captcha", async ({ page }) => {
     await page.route(/youtube\.com\/embed/, (r) => r.fulfill({ contentType: "text/html", body: "" }));
@@ -345,6 +408,8 @@ test.describe("phone", () => {
     await tick(page, 1000);
     await passLyric(page);
     for (let i = 0; i < 5; i++) { await page.locator(".hole.up").tap(); if (i < 4) await tick(page, 900); }
+    await tick(page, 11000);
+    await page.locator("#scratch-done").tap();
     await tick(page, 1000);
     await expect(stage(page, "done")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -357,6 +422,17 @@ test.describe("phone", () => {
       const b = await page.locator(sel).boundingBox();
       expect(b.height, sel).toBeGreaterThanOrEqual(44);
     }
+  });
+
+  test("the Scratch player fits the phone, keeps its shape, and its buttons are thumb-sized", async ({ page }) => {
+    await page.goto(URL);
+    await page.evaluate(() => go("scratch"));
+    const f = await page.locator("#scratch-frame").boundingBox();
+    expect(f.x).toBeGreaterThanOrEqual(0);
+    expect(f.x + f.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(f.width / f.height).toBeCloseTo(485 / 402, 1);
+    for (const sel of ["#scratch-done", ".small a"]) expect((await page.locator(sel).boundingBox()).height, sel).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
   test("no double-tap zoom delay on buttons (whack-a-Rick needs fast taps)", async ({ page }) => {

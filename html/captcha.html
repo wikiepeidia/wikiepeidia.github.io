@@ -55,6 +55,12 @@
   .hole span { display: inline-block; opacity: 0; transform: translateY(40%) scale(.4); transition: .12s; }
   .hole.up span { opacity: 1; transform: none; }
 
+  /* 5: the 2020 Scratch rickroll (Scratch's player is 485x402) */
+  .scratch { aspect-ratio: 485 / 402; margin-bottom: 8px; border-radius: 4px; overflow: hidden; background: #000; }
+  .scratch iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .small { font-size: 14px; }
+  .small a { display: inline-block; padding: 13px 0; color: #116dff; }
+
   /* done */
   .bar { height: 10px; margin: 12px 0; border-radius: 5px; background: #eee; overflow: hidden; }
   .bar i { display: block; width: 0; height: 100%; background: #1e7e34; transition: width .6s; }
@@ -73,6 +79,7 @@
     .tile { background: #2a2e34; }
     .lyric input { background: transparent; border-bottom-color: #8ab8ff; }
     .bar { background: #2a2e34; }
+    .small a { color: #8ab8ff; }
   }
 </style>
 </head>
@@ -114,6 +121,15 @@
       <p class="hint" aria-live="polite"></p>
     </section>
 
+    <section class="stage" data-stage="scratch" hidden>
+      <h2 tabindex="-1">Final boss: the 2020 Scratch rickroll</h2>
+      <p>Built in Scratch in 2020 by phamtheminh. Press the green flag and watch. Real humans can't resist.</p>
+      <div class="scratch"><iframe id="scratch-frame" title="RICKROLL, a Scratch project by phamtheminh" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+      <p class="small">Scratch blocked? <a href="https://scratch.mit.edu/projects/418132152/" target="_blank" rel="noreferrer">Open it on Scratch ↗</a></p>
+      <button class="go" type="button" id="scratch-done" disabled></button>
+      <p class="hint" aria-live="polite"></p>
+    </section>
+
     <section class="stage" data-stage="done" hidden>
       <h2 tabindex="-1" id="done-title">You are 0% robot, 100% rickrolled.</h2>
       <div class="bar"><i></i></div>
@@ -128,7 +144,7 @@
 
 <script>
   const $ = (s) => document.querySelector(s);
-  const ORDER = ["robot", "grid", "lyric", "whack", "done"];
+  const ORDER = ["robot", "grid", "lyric", "whack", "scratch", "done"];
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const hint = (stage, text, ok = false) => {
     const h = $(`[data-stage="${stage}"] .hint`);
@@ -257,8 +273,32 @@
     if (score < NEED) { hint("whack", BONKS[(score - 1) % BONKS.length]); return run(); }
     clearInterval(popper);
     hint("whack", "Rick has been bonked into submission.", true);
-    setTimeout(() => go("done"), 900);
+    setTimeout(() => go("scratch"), 900);
   }));
+
+  // 5. The original 2020 Scratch rickroll. Scratch can't tell us if they pressed the green flag (it's another site),
+  //    so the button just unlocks after 10 seconds of "watching". The player loads only now, not for everyone.
+  const SCRATCH = "https://scratch.mit.edu/projects/418132152/embed", WAIT = 10;
+  const done5 = $("#scratch-done");
+  let left = WAIT, timer = null;
+  const label = () => (done5.textContent = left > 0 ? `I've been rickrolled (${left})` : "I've been rickrolled ✓");
+  label();
+  start.scratch = () => {
+    $("#scratch-frame").src = SCRATCH;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      left--;
+      label();
+      if (left > 0) return;
+      clearInterval(timer);
+      done5.disabled = false;
+    }, 1000);
+  };
+  done5.addEventListener("click", () => {
+    done5.disabled = true; // a double click must not skip anything
+    hint("scratch", "Certified rickrolled. Welcome, human.", true);
+    setTimeout(() => go("done"), 900);
+  });
 
   // Done: fake "verifying" lines, remember it for this tab, then off to the real profile.
   const STATUS = ["Checking vibes…", "Counting Ricks…", "Asking Rick for permission…", "He said yes. 🕺"];

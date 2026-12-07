@@ -5,6 +5,8 @@ const { devices } = require("@playwright/test");
 const WIX_VIDEO = /video\.wixstatic\.com/;
 const YT_EMBED = /youtube\.com\/embed\//;
 const YT_ANY = /youtube\.com|ytimg\.com|googlevideo\.com|ggpht\.com/;
+// the random-picture APIs the parody ads use (js/ads.js)
+const AD_APIS = /cataas\.com|dog\.ceo|randomfox\.ca|random-d\.uk|picsum\.photos|meme-api\.com|redd\.it/;
 const TINY = path.join(__dirname, "fixtures", "tiny.mp4"); // 3 s test clip standing in for the 40 MB rickroll
 
 // A fake YouTube player page. It answers the page's hello with `reply` and echoes every command it gets back
@@ -33,4 +35,4 @@ const isMuted = (loc) => loc.evaluate((el) => el.muted);
 // A phone (touch, small screen, mobile user agent) that can run in the default Chromium worker.
 const { defaultBrowserType, ...PHONE } = devices["Pixel 7"];
 
-module.exports = { WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted };
+module.exports = { AD_APIS, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted };

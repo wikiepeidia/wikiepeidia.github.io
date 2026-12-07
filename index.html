@@ -9,6 +9,7 @@
 <title>Home | Mysite</title>
 <link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ads.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; font-family: Helvetica, Arial, sans-serif; overflow-x: hidden; }
@@ -39,13 +40,13 @@
   .box h1 a { color: inherit; text-decoration: none; } /* plain text like on Wix; underline only on hover */
   .box h1 a:hover, .box h1 a:focus-visible { text-decoration: underline; }
   /* Wix text marquee: 46px Madefor Display Bold, Wix blue, 55px tall, 125px into the section, full window width.
-     Every copy slides one copy-width left in 40 s (Wix's default speed), so the loop is seamless.
+     Every copy slides one copy-width left in 26.67 s (Wix's default 40 s, made 50% faster), so the loop is seamless.
      Hover or keyboard focus pauses it, so the links are easy to hit (they also work while moving). */
   @font-face { font-family: Madefor-Display; font-display: swap; font-weight: 700;
     src: url(https://static.parastorage.com/fonts/v2/f7531dde-c39a-485c-a204-c09154e8d163/v1/madefor-display-bold.woff2) format("woff2"); }
   .marquee { position: absolute; top: 125px; left: 50%; width: 100vw; height: 55px; margin: 0; transform: translateX(-50%);
     display: flex; overflow: hidden; white-space: nowrap; color: #166aea; font: 700 46px/55px Madefor-Display, Helvetica, Arial, sans-serif; }
-  .marquee .unit { flex: none; padding-right: 1px; animation: marquee 40s linear infinite; }
+  .marquee .unit { flex: none; padding-right: 1px; animation: marquee 26.67s linear infinite; }
   .marquee a { color: inherit; text-decoration: none; }
   .marquee a:hover, .marquee a:focus-visible { text-decoration: underline; }
   .marquee:hover .unit, .marquee:focus-within .unit { animation-play-state: paused; }
@@ -54,8 +55,8 @@
   .sound { position: absolute; right: 19px; bottom: 19px; width: 32px; height: 32px; border: 0; border-radius: 50%;
     background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer; }
 
-  /* the joke: you have to scroll a long way to find the real site */
-  .far { height: 200vh; height: 200svh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
+  /* the joke: you have to scroll a long way (past a wall of parody ads) to find the real site */
+  .far { min-height: 200vh; min-height: 200svh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
   .real { display: flex; justify-content: center; padding: 0 24px 80px; }
   .real a { padding: 14px 28px; border-radius: 4px; background: #116dff; color: #fff; font-size: 16px; text-decoration: none; }
   .real a:hover { background: #166aea; }
@@ -130,7 +131,21 @@
   <p class="marquee"><span class="unit">New hosting at <a href="https://wikiepeidia.github.io/">https://wikiepeidia.github.io/</a></span><span class="unit" aria-hidden="true">New hosting at <a href="https://wikiepeidia.github.io/" tabindex="-1">https://wikiepeidia.github.io/</a></span><span class="unit" aria-hidden="true">New hosting at <a href="https://wikiepeidia.github.io/" tabindex="-1">https://wikiepeidia.github.io/</a></span><span class="unit" aria-hidden="true">New hosting at <a href="https://wikiepeidia.github.io/" tabindex="-1">https://wikiepeidia.github.io/</a></span></p>
 </section>
 
-<div class="far">keep scrolling...</div>
+<div class="far">
+  <!-- parody ads (js/ads.js + assets/ads.json): every one is labelled, nothing is sold, buttons only tell the joke -->
+  <div class="ads" id="ads">
+    <p class="note">keep scrolling...</p>
+    <div class="ad-slot" data-size="leaderboard" tabindex="-1"></div>
+    <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
+    <p class="note">still scrolling...</p>
+    <div class="ad-row"><div class="ad-slot" data-size="mobile" tabindex="-1"></div><div class="ad-slot" data-size="mobile" tabindex="-1"></div></div>
+    <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
+    <p class="note">almost there. probably.</p>
+    <div class="ad-slot" data-size="leaderboard" tabindex="-1"></div>
+    <div class="ad-row"><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div></div>
+    <p class="note">ok it's right below. for real this time.</p>
+  </div>
+</div>
 
 <div class="real"><a href="html/captcha.html">View my real profile</a></div>
 
@@ -194,5 +209,6 @@
     if (yt.tagName === "VIDEO") resume(yt); else ytCmd("playVideo");
   });
 </script>
+<script src="js/ads.js" defer></script>
 </body>
 </html>

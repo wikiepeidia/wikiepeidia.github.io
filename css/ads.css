@@ -1,0 +1,115 @@
+/* Parody ad wall (js/ads.js). Each ad keeps its own loud look in both themes, like real ads do;
+   only the wall around them follows the visitor's light/dark setting (see index.html). */
+.ads { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; padding: 64px 16px; }
+.ads .note { margin: 0; color: #767676; font-size: 13px; }
+.ad-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; max-width: 100%; }
+.ad-slot { max-width: 100%; outline: none; }
+.ad-gone { width: 300px; max-width: 100%; margin: 0; padding: 40px 16px; border: 1px dashed #b5bcc3; border-radius: 10px;
+  color: #5c636a; font: 14px/1.4 system-ui, sans-serif; text-align: center; }
+
+.ad { --bg: #fff; --fg: #1f2937; --muted: #4b5563; --cta-bg: #2563eb; --cta-fg: #fff; --line: #e5e7eb;
+  position: relative; display: flex; flex-direction: column; max-width: 100%; overflow: hidden;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
+  font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left;
+  animation: ad-in .25s ease-out; }
+@keyframes ad-in { from { opacity: 0; transform: translateY(8px); } }
+.ad p { margin: 0; }
+
+/* top strip: the AdChoices-style label, "why" and close */
+.ad-bar { display: flex; align-items: center; gap: 2px; padding: 0 2px 0 10px; min-height: 30px; border-bottom: 1px solid var(--line); }
+.ad-tag { margin-right: auto; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.ad-i, .ad-x { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--muted); cursor: pointer; touch-action: manipulation; }
+.ad-i svg, .ad-x svg { width: 16px; height: 16px; }
+.ad-i:hover, .ad-x:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: var(--fg); }
+.ad-i[aria-expanded="true"] { color: var(--fg); }
+.ad :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* picture: the emoji is always there underneath, the random picture fades in over it when (if) it arrives */
+.ad-img { position: relative; flex: none; display: grid; place-items: center; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cta-bg) 35%, var(--bg)), color-mix(in srgb, var(--fg) 12%, var(--bg))); }
+.ad-emoji { font-size: 44px; line-height: 1; }
+.ad-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+.ad-img img.in { opacity: 1; }
+
+.ad-copy { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; min-width: 0; }
+.ad-brand { color: var(--muted); font-size: 12px; font-weight: 600; }
+.ad-h { font-size: 17px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.ad-b { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ad-cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 4px; padding: 8px 16px;
+  border: 0; border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg); font: inherit; font-weight: 700;
+  text-decoration: none; cursor: pointer; touch-action: manipulation; transition: transform .12s, filter .12s; }
+.ad-cta:hover { filter: brightness(1.1); }
+.ad-cta:active { transform: scale(.96); }
+.ad-punch:empty { display: none; }
+.ad-punch { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); font-weight: 600; }
+.ad-why { position: absolute; inset: 31px 0 0; z-index: 1; padding: 16px; background: var(--bg); color: var(--fg); font-size: 14px; }
+
+/* sizes */
+.ad-square { width: 300px; }
+.ad-square .ad-img { height: 150px; }
+.ad-skyscraper { width: 160px; min-height: 600px; }
+.ad-skyscraper .ad-img { height: 200px; }
+.ad-skyscraper .ad-h { font-size: 19px; }
+.ad-skyscraper .ad-b { -webkit-line-clamp: 8; }
+.ad-skyscraper .ad-copy { flex: 1; }
+.ad-skyscraper .ad-cta { margin-top: auto; align-self: stretch; justify-content: center; }
+.ad-leaderboard { width: 728px; display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr; }
+.ad-leaderboard .ad-bar { grid-column: 1 / -1; }
+.ad-leaderboard .ad-img { width: 96px; height: 100%; min-height: 96px; }
+.ad-leaderboard .ad-copy { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-content: center; }
+.ad-leaderboard .ad-copy > :not(.ad-cta) { grid-column: 1; }
+.ad-leaderboard .ad-cta { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }
+.ad-leaderboard .ad-b { -webkit-line-clamp: 2; }
+.ad-mobile { width: 320px; display: grid; grid-template-columns: 100px 1fr; grid-template-rows: auto 1fr; }
+.ad-mobile .ad-bar { grid-column: 1 / -1; }
+.ad-mobile .ad-img { width: 100px; height: 100%; min-height: 100px; }
+.ad-mobile .ad-copy { padding: 8px 10px; gap: 4px; }
+.ad-mobile .ad-h { font-size: 15px; }
+.ad-mobile .ad-b, .ad-mobile .ad-brand { display: none; }
+
+/* looks: every ad picks one (contrast checked at 4.5:1 or better) */
+.s-infomercial { --bg: #ffe14d; --fg: #1a1a1a; --muted: #3d3300; --cta-bg: #c40000; --cta-fg: #fff; --line: #e0c200; }
+.s-infomercial .ad-h { color: #a3001b; font-family: Impact, "Arial Black", sans-serif; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; }
+.s-luxury { --bg: #111; --fg: #f5f1e6; --muted: #c9c1ad; --cta-bg: transparent; --cta-fg: #e3c160; --line: #3a3426; }
+.s-luxury .ad-h { color: #e3c160; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; }
+.s-luxury .ad-cta { border: 1px solid #e3c160; border-radius: 2px; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+.s-y2k { --bg: #ffd6f0; --fg: #2b0a3d; --muted: #4f2a63; --cta-bg: #2b0a3d; --cta-fg: #fff; --line: #f3a6d6;
+  background: linear-gradient(135deg, #ffc4ea, #c9ecff); font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive; }
+.s-corporate { --bg: #0b2545; --fg: #e8eef6; --muted: #a9bdd3; --cta-bg: #fff; --cta-fg: #0b2545; --line: #1d3a5f; }
+.s-corporate .ad-cta { border-radius: 4px; }
+.s-retro { --bg: #0c0c0c; --fg: #33ff66; --muted: #29cc52; --cta-bg: transparent; --cta-fg: #33ff66; --line: #1e4d2b;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.s-retro .ad-cta { border: 1px solid #33ff66; border-radius: 0; }
+.s-pastel { --bg: #fff4e6; --fg: #4a2c2a; --muted: #6b4a47; --cta-bg: #6d28d9; --cta-fg: #fff; --line: #f5d9b8; }
+.s-pastel .ad-cta { border-radius: 14px; }
+
+/* phones and touch */
+@media (pointer: coarse) {
+  .ad-i, .ad-x { width: 44px; height: 44px; }
+  .ad-cta { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .ad-leaderboard { width: 100%; grid-template-columns: 80px 1fr; }
+  .ad-leaderboard .ad-img { width: 80px; }
+  .ad-leaderboard .ad-copy { display: flex; }
+  .ad-leaderboard .ad-cta { margin-top: 4px; }
+}
+@media (max-width: 600px) { /* a 160px tower is too narrow for thumb-sized buttons: phones get it square-ish */
+  .ad-skyscraper { width: 300px; min-height: 0; }
+  .ad-skyscraper .ad-img { height: 150px; }
+  .ad-skyscraper .ad-cta { margin-top: 4px; align-self: flex-start; }
+}
+@media (max-width: 380px) {
+  .ad-skyscraper,
+  .ad-square, .ad-mobile { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad, .ad-img img, .ad-cta { animation: none; transition: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .ads .note { color: #a4abb2; }
+  .ad { box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+  .ad-gone { border-color: #4a5058; color: #b9bfc6; }
+}

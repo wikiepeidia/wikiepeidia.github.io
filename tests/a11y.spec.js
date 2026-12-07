@@ -9,7 +9,7 @@ const local = (url) => new URL(url).hostname === "localhost";
 const PAGES = {
   "homepage": { url: "/" },
   "profile": { url: "/html/profile.html" },
-  ...Object.fromEntries(["robot", "grid", "lyric", "whack", "done"].map((s) => [
+  ...Object.fromEntries(["robot", "grid", "lyric", "whack", "scratch", "done"].map((s) => [
     `captcha: ${s}`, { url: "/html/captcha.html", step: s },
   ])),
 };
@@ -45,6 +45,7 @@ for (const [device, use] of [["desktop", { viewport: { width: 1280, height: 800 
         test(`${name}: no WCAG 2.2 AA violations`, async ({ page }) => {
           await page.goto(url);
           if (step) await page.evaluate((s) => go(s), step);
+          if (url === "/") await expect(page.locator("#ads .ad").first()).toBeVisible(); // check the ads too
           await revealAll(page);
           expect(await check(page)).toEqual([]);
         });

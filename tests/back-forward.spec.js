@@ -2,12 +2,13 @@
 // switches it back on; the browser may still reload instead (it does while requests are intercepted). Both paths must
 // end with the rickroll playing. The cached-restore path is also simulated directly in index.spec.js.
 const { test, expect } = require("@playwright/test");
-const { WIX_VIDEO, TINY, fakeYouTube, rick, isPlaying } = require("./helpers");
+const { AD_APIS, WIX_VIDEO, TINY, fakeYouTube, rick, isPlaying } = require("./helpers");
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] } });
 
 test.beforeEach(async ({ page }) => {
   await page.route(WIX_VIDEO, (r) => r.abort());
+  await page.route(AD_APIS, (r) => r.abort());
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
   await fakeYouTube(page);
 });
@@ -36,7 +37,7 @@ test("Back, Forward, Back again: still playing every time, the captcha restarts 
 
 test("Back after unmuting: the video plays again (with sound if allowed, muted if not, never stopped)", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".far").click(); // sound on
+  await page.locator(".far .note").first().click(); // sound on
   await page.getByRole("link", { name: "View my real profile" }).click();
   await page.goBack();
   await expect.poll(() => isPlaying(rick(page))).toBe(true);

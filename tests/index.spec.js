@@ -1,10 +1,11 @@
 // The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, sound, Back-button cache, phones.
 const { test, expect } = require("@playwright/test");
 
-const { WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
+const { AD_APIS, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
 
 test.beforeEach(async ({ page }) => {
   await page.route(WIX_VIDEO, (r) => r.abort()); // never stream the Wix copy in tests
+  await page.route(AD_APIS, (r) => r.abort()); // ads fall back to their emoji (tests/ads.spec.js covers the pictures)
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
 });
 
@@ -134,7 +135,7 @@ test.describe("background video source", () => {
     await page.route("**/assets/rickroll.mp4", (r) => r.abort());
     await page.route(/wixstatic\.com/, (r) => r.abort()); // poster and icons too
     await page.goto("/");
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -204,7 +205,7 @@ test.describe("YouTube does not work", () => {
   test("sound already on before the fallback: the replacement comes with sound", async ({ page }) => {
     await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
     await page.goto("/");
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     await page.clock.runFor(6500);
     expect(await isMuted(page.locator("video#yt"))).toBe(false);
   });
@@ -213,7 +214,7 @@ test.describe("YouTube does not work", () => {
     await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
     await page.goto("/");
     await page.clock.runFor(6500);
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     expect(await isMuted(page.locator("video#yt"))).toBe(false);
   });
 });
@@ -225,7 +226,7 @@ test.describe("sound", () => {
     await page.goto("/");
     expect(await isMuted(rick(page))).toBe(true);
     await expect(page.locator("#sound")).toHaveText("🔇");
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     expect(await isMuted(rick(page))).toBe(false);
     await expect(page.locator("#sound")).toHaveText("🔊");
     await expect(page.locator("#sound")).toHaveAttribute("aria-label", "Turn sound off");
@@ -235,7 +236,7 @@ test.describe("sound", () => {
     await recordYouTube(page);
     await page.goto("/");
     await expect.poll(() => page.evaluate(() => ytEvents.some((e) => e.event === "onReady"))).toBe(true);
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     await expect.poll(() => page.evaluate(() => ytEvents.filter((e) => e.event === "echo").map((e) => e.func)))
       .toEqual(["unMute", "playVideo"]);
   });
@@ -263,7 +264,7 @@ test.describe("sound", () => {
     await page.goto("/");
     await page.locator("#sound").click(); // on
     await page.locator("#sound").click(); // off again
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     expect(await isMuted(rick(page))).toBe(true);
   });
 
@@ -276,7 +277,7 @@ test.describe("sound", () => {
       };
     });
     await page.goto("/");
-    await page.locator(".far").click();
+    await page.locator(".far .note").first().click();
     await expect.poll(() => isPlaying(rick(page))).toBe(true);
     expect(await isMuted(rick(page))).toBe(true);
     await expect(page.locator("#sound")).toHaveText("🔇"); // the button tells the truth
@@ -356,7 +357,7 @@ test.describe("phone", () => {
   test("a tap turns the sound on and the video keeps playing (it used to pause)", async ({ page }) => {
     await page.goto("/");
     await expect.poll(() => isPlaying(rick(page))).toBe(true);
-    await page.locator(".far").tap();
+    await page.locator(".far .note").first().tap();
     expect(await isMuted(rick(page))).toBe(false);
     await page.waitForTimeout(300);
     expect(await isPlaying(rick(page))).toBe(true);
