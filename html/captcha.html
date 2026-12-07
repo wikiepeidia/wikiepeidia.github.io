@@ -151,16 +151,22 @@
     h.textContent = text;
     h.classList.toggle("ok", ok);
   };
-  const store = { // storage can throw (blocked cookies, some private modes): then we just don't remember
-    get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
+  // Finishing every game is remembered for good (localStorage: every tab, after restarts). The "I'm boring" link only
+  // gets you in once (a one-visit ticket in this tab), so next time it's the captcha again.
+  // Storage can throw (blocked cookies, some private modes): then we just don't remember.
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
   };
 
   // Leaving for the profile *replaces* this page in history, so Back on the profile goes to the homepage
   // instead of dropping people into the middle of a captcha (or straight into another redirect).
-  // Passing or the "I'm boring" link both let this tab into the profile (it checks "let-in" and sends anyone else here).
-  const exit = () => { store.set("let-in", "1"); location.replace("profile.html"); };
-  document.querySelectorAll("[data-exit]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); exit(); }));
+  const exit = () => location.replace("profile.html");
+  document.querySelectorAll("[data-exit]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (a.classList.contains("escape")) try { sessionStorage.setItem("let-in-once", "1"); } catch {}
+    exit();
+  }));
 
   const start = {};
   let stage = null;

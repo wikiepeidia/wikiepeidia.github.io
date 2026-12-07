@@ -346,13 +346,18 @@ test.describe("leaving, coming back, and the Back button", () => {
     await expect(page).toHaveURL(/\/html\/profile\.html$/);
   });
 
-  test("a new tab has to play again", async ({ page, context }) => {
+  test("finishing is remembered for good: other tabs, and after closing the browser", async ({ page, context, browser }) => {
     await page.goto(URL);
     await playAll(page);
     await tick(page, 3500);
     const other = await context.newPage();
     await other.goto(URL);
-    await expect(other.locator('[data-stage="robot"]')).toBeVisible();
+    await expect(other.locator("#done-title")).toContainText("Welcome back");
+    const later = await browser.newContext({ storageState: await context.storageState() }); // same browser, another day
+    const again = await later.newPage();
+    await again.goto("/html/profile.html");
+    await expect(again).toHaveURL(/\/html\/profile\.html$/);
+    await later.close();
   });
 
   test("storage blocked (privacy settings): no crash, the games still work, just not remembered", async ({ page }) => {
@@ -361,6 +366,7 @@ test.describe("leaving, coming back, and the Back button", () => {
     await page.addInitScript(() => {
       const no = () => { throw new DOMException("blocked", "SecurityError"); };
       Object.defineProperty(window, "sessionStorage", { get: no });
+      Object.defineProperty(window, "localStorage", { get: no });
     });
     await page.goto(URL);
     await playAll(page);
@@ -489,9 +495,38 @@ test.describe("no sneaking into the profile", () => {
     await onProfile(page);
   });
 
-  test("the 'I'm boring' link lets you in too (no bouncing back to the captcha)", async ({ page }) => {
+  test("the 'I'm boring' link lets you in once: reload or come back and it's the captcha again", async ({ page }) => {
+    await page.goto(URL);
+    await passRobot(page);
+    await page.getByRole("link", { name: /I'm boring/ }).click();
+    await onProfile(page);
+    await expect(page.locator("#project-list .project").first()).toBeAttached(); // really in, no bounce
+    await page.reload();
+    await onCaptcha(page);
+    await expect(stage(page, "robot")).toBeVisible(); // not remembered as verified, not even "Welcome back"
+    await page.goto(PROFILE);
+    await onCaptcha(page);
+  });
+
+  test("'I'm boring' never counts as passing, even used over and over", async ({ page, context }) => {
+    for (let i = 0; i < 3; i++) {
+      await page.goto(URL);
+      await page.getByRole("link", { name: /I'm boring/ }).click();
+      await onProfile(page);
+    }
+    expect(await page.evaluate(() => localStorage.getItem("human"))).toBeNull();
+    const other = await context.newPage();
+    await other.goto(PROFILE);
+    await expect(other).toHaveURL(/\/html\/captcha\.html$/);
+  });
+
+  test("finishing after an earlier 'I'm boring' visit lets you in for good", async ({ page }) => {
     await page.goto(URL);
     await page.getByRole("link", { name: /I'm boring/ }).click();
+    await onProfile(page);
+    await page.goto(URL);
+    await playAll(page);
+    await tick(page, 3500);
     await onProfile(page);
     await page.reload();
     await onProfile(page);
@@ -505,31 +540,23 @@ test.describe("no sneaking into the profile", () => {
     await onCaptcha(page);
   });
 
-  test("a new tab has to get past the captcha again", async ({ page, context }) => {
+  test("a different browser (or cleared site data) has to get past the captcha again", async ({ page, browser }) => {
     await page.goto(URL);
     await playAll(page);
     await tick(page, 3500);
     await onProfile(page);
-    const other = await context.newPage();
+    const fresh = await browser.newContext();
+    const other = await fresh.newPage();
     await other.goto(PROFILE);
     await expect(other).toHaveURL(/\/html\/captcha\.html$/);
-  });
-
-  test("verified before this gate existed ('human' only): the captcha waves you through and the profile opens", async ({ page }) => {
-    await page.goto(URL);
-    await page.evaluate(() => sessionStorage.setItem("human", "1"));
-    await page.goto(PROFILE);
-    await onCaptcha(page);
-    await expect(page.locator("#done-title")).toContainText("Welcome back");
-    await tick(page, 3500);
-    await onProfile(page);
-    await page.reload();
-    await onProfile(page);
+    await fresh.close();
   });
 
   test("storage blocked (privacy settings): we can't remember a pass, so the profile just opens, no redirect loop", async ({ page }) => {
     await page.addInitScript(() => {
-      Object.defineProperty(window, "sessionStorage", { get: () => { throw new DOMException("blocked", "SecurityError"); } });
+      const no = () => { throw new DOMException("blocked", "SecurityError"); };
+      Object.defineProperty(window, "sessionStorage", { get: no });
+      Object.defineProperty(window, "localStorage", { get: no });
     });
     await page.goto(PROFILE);
     await onProfile(page);

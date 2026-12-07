@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <script>
   // No skipping the rickCAPTCHA: opened directly, this page sends you through it first (replace, so Back still works).
-  // Finishing it, or its "I'm boring" link, lets this tab in. Storage blocked: we can't remember, so let people in.
-  try { if (!sessionStorage.getItem("let-in")) location.replace("captcha.html"); } catch {}
+  // Finishing every game lets you in for good; its "I'm boring" link uses up a one-visit ticket.
+  // Storage blocked: we can't remember anything, so let people in rather than loop.
+  try {
+    if (localStorage.getItem("human") !== "1") {
+      if (sessionStorage.getItem("let-in-once")) sessionStorage.removeItem("let-in-once");
+      else location.replace("captcha.html");
+    }
+  } catch {}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wikiepeidia</title>

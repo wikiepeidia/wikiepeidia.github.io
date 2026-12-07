@@ -34,9 +34,9 @@ const rick = (page) => page.locator("#rick");
 const isPlaying = (loc) => loc.evaluate((el) => !el.paused);
 const isMuted = (loc) => loc.evaluate((el) => el.muted);
 
-// Act as if this tab already got past the rickCAPTCHA, so html/profile.html opens instead of redirecting.
+// Act as if this browser already finished the rickCAPTCHA, so html/profile.html opens instead of redirecting.
 // (try: init scripts also run in sandboxed/blocked iframes, where storage throws.)
-const letIn = (page) => page.addInitScript(() => { try { sessionStorage.setItem("let-in", "1"); } catch {} });
+const letIn = (page) => page.addInitScript(() => { try { localStorage.setItem("human", "1"); } catch {} });
 
 // A phone (touch, small screen, mobile user agent) that can run in the default Chromium worker.
 const { defaultBrowserType, ...PHONE } = devices["Pixel 7"];
