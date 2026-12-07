@@ -12,8 +12,9 @@ const activity = (theme) =>
 const quote = (theme) => `https://quotes-github-readme.vercel.app/api?type=horizontal&theme=${theme}`;
 
 const SITE = {
-  // Grouped like the README table. Item: [name, link, icon, plate?]. No icon = text-only chip.
-  // plate = the icon is drawn for light backgrounds, so it gets a light tile in dark mode.
+  // Grouped like the README table. Item: [name, link, icon, flags?]. No icon = text-only chip.
+  // flags (space-separated): "plate" = the icon is drawn for light backgrounds, so it gets a light tile in dark mode;
+  // "rare" = crossed out on the README: I know it, but rarely use it; "wide" = a wordmark, not a square icon.
   tools: [
     {
       group: "Frontend", items: [
@@ -30,6 +31,8 @@ const SITE = {
         ["Java", "https://dev.java/", dev("java/java-original.svg")],
         ["Kotlin", "https://kotlinlang.org/", dev("kotlin/kotlin-original.svg")],
         ["C#", "https://learn.microsoft.com/dotnet/csharp/", dev("csharp/csharp-original.svg")],
+        ["Rust", "https://www.rust-lang.org/", img("rust-rare-tile.svg"), "rare"],
+        ["Lua", "https://www.lua.org/", img("lua-rare-tile.svg"), "rare"],
       ],
     },
     {
@@ -45,22 +48,22 @@ const SITE = {
         ["JUnit 5", "https://junit.org/junit5/", dev("junit/junit-original.svg")],
         ["Gradle", "https://gradle.org/", img("gradle-tile.svg")],
         ["Vitest", "https://vitest.dev/", img("vitest-tile.svg")],
+        ["Playwright", "https://playwright.dev/", img("playwright-tile.svg")],
       ],
     },
     {
       group: "CI/CD & automation", items: [
         ["GitHub Actions", "https://github.com/features/actions", dev("githubactions/githubactions-original.svg")],
         ["YAML", "https://yaml.org/", img("yaml-tile.svg")],
-        ["n8n", "https://n8n.io/", img("n8n.svg"), true],
-        ["Make.com", "https://www.make.com/", img("make.svg")],
+        ["n8n", "https://n8n.io/", img("n8n.svg"), "plate"],
+        ["Make.com", "https://www.make.com/", img("make-rare-tile.svg"), "rare"],
       ],
     },
     {
       group: "Development tools", items: [
         ["VS Code", "https://code.visualstudio.com/", dev("vscode/vscode-original.svg")],
         ["Git", "https://git-scm.com/", dev("git/git-original.svg")],
-        ["Scratch", "https://scratch.mit.edu/users/phamtheminh/", img("scratch-cat.svg")],
-        ["Android Studio", "https://developer.android.com/studio", dev("androidstudio/androidstudio-original.svg")],
+        ["Android Studio", "https://developer.android.com/studio", img("android-studio-rare-tile.svg"), "rare"],
       ],
     },
     {
@@ -102,7 +105,7 @@ const SITE = {
     },
     {
       group: "Local AI tooling", items: [
-        ["Ollama", "https://ollama.com/", img("ollama-tile.svg")],
+        ["Ollama", "https://ollama.com/", img("ollama-rare-tile.svg"), "rare"],
         ["llama.cpp", "https://github.com/ggml-org/llama.cpp", img("llama-cpp-tile.svg")],
         ["GGUF", "https://huggingface.co/docs/hub/gguf", img("gguf-tile.svg")],
         ["Unsloth", "https://github.com/unslothai/unsloth", img("unsloth-sticker.png")],
@@ -121,7 +124,8 @@ const SITE = {
         ["Docker", "https://www.docker.com/", dev("docker/docker-original.svg")],
         ["Windows Subsystem for Linux (WSL)", "https://learn.microsoft.com/windows/wsl/", img("wsl-tile.svg")],
         ["VMware", "https://www.vmware.com/", img("vmware-tile.svg")],
-        ["VirtualBox", "https://www.virtualbox.org/", img("virtualbox-tile.svg")],
+        ["VirtualBox", "https://www.virtualbox.org/", img("virtualbox-rare-tile.svg"), "rare"],
+        ["QEMU", "https://www.qemu.org/", img("qemu-tile.svg")],
       ],
     },
     {
@@ -129,12 +133,14 @@ const SITE = {
         ["Windows", "https://www.microsoft.com/windows/", dev("windows11/windows11-original.svg")],
         ["Ubuntu", "https://ubuntu.com/", dev("ubuntu/ubuntu-original.svg")],
         ["Linux Mint", "https://linuxmint.com/", img("linux-mint-tile.svg")],
-        ["Nobara Linux", "https://nobaraproject.org/", img("nobara-tile.svg")],
+        ["Nobara Linux", "https://nobaraproject.org/", img("nobara-rare-tile.svg"), "rare"],
         ["Samsung One UI", "https://www.samsung.com/us/apps/one-ui/", img("one-ui.png")],
         ["Xiaomi HyperOS", "https://www.mi.com/global/hyperos/", img("hyperos.png")],
-        ["PixelExperience", "https://github.com/PixelExperience", img("pixel-experience.png")],
-        ["crDroid", "https://crdroid.net/", img("crdroid.png")],
-        ["LineageOS", "https://lineageos.org/", img("lineageos.png")],
+        ["PixelExperience", "https://github.com/PixelExperience", img("pixel-experience-rare.png"), "rare"],
+        ["crDroid", "https://crdroid.net/", img("crdroid-rare.png"), "rare"],
+        ["LineageOS", "https://lineageos.org/", img("lineageos-rare.png"), "rare"],
+        ["iOS", "https://www.apple.com/ios/", img("ios-rare-tile.svg"), "rare"],
+        ["iPadOS", "https://www.apple.com/ipados/", img("ipados-rare-tile.svg"), "rare"],
       ],
     },
     {
@@ -142,8 +148,8 @@ const SITE = {
       group: "Frameworks & libraries", items: [
         ["PyTorch", "https://pytorch.org/", cv("pytorch")], ["TensorFlow", "https://www.tensorflow.org/", cv("tensorflow")],
         ["Hugging Face", "https://huggingface.co/", cv("huggingface")], ["Spring Boot", "https://spring.io/projects/spring-boot", cv("springboot")],
-        ["Flask", "https://flask.palletsprojects.com/", cv("flask"), true], ["FastAPI", "https://fastapi.tiangolo.com/", cv("fastapi")],
-        ["Elasticsearch", "https://www.elastic.co/elasticsearch"], ["MySQL", "https://www.mysql.com/", cv("mysql"), true],
+        ["Flask", "https://flask.palletsprojects.com/", cv("flask"), "plate"], ["FastAPI", "https://fastapi.tiangolo.com/", cv("fastapi")],
+        ["Elasticsearch", "https://www.elastic.co/elasticsearch"], ["MySQL", "https://www.mysql.com/", cv("mysql"), "plate"],
         ["Node.js", "https://nodejs.org/", cv("nodejs")], ["MongoDB", "https://www.mongodb.com/", cv("mongodb")],
         ["C", "https://en.cppreference.com/w/c", cv("c")], ["Linux", "https://kernel.org/", cv("linux")], ["Vim", "https://www.vim.org/", cv("vim")],
       ],
@@ -257,6 +263,7 @@ const SITE = {
         ["Twitter", "https://www.x.com/wikiepeidia", img("social/twitter.svg")],
         ["X", "https://www.x.com/wikiepeidia", img("social/x.svg")],
         ["Discord", "https://discord.com/users/wikiepeidia", img("social/discord.svg")],
+        ["Roblox", "https://www.roblox.com/users/186311650/profile", img("games/roblox.svg")],
         ["Threads", "https://www.threads.net/@pham.theminh", img("social/threads.svg")],
         ["Instagram", "https://instagram.com/pham.theminh", img("social/instagram.svg")],
       ],
@@ -276,6 +283,49 @@ const SITE = {
       ],
     },
   ],
+
+  // The README "Games" table. I don't actually play anything, so "currently playing" is a widget that crashed.
+  games: {
+    // shown one at a time in the broken "Currently playing" widget; Retry shows the next one
+    errors: [
+      "TypeError: Cannot read properties of undefined (reading 'title')",
+      "ReferenceError: freeTime is not defined",
+      "Error: game.exe has stopped responding (it never started)",
+      "404: social life not found",
+      "RangeError: hours played must be greater than 0",
+      "ENOENT: no such file or directory, open 'C:\\Games\\'",
+      "NullPointerException: player2 is null",
+      "Warning: Steam library is empty. Did you mean: VS Code?",
+      "SyntaxError: Unexpected token '<' (it was homework)",
+      "Segmentation fault (core dumped) while loading 'fun'",
+    ],
+    groups: [
+      {
+        group: "Developing", items: [
+          ["Roblox Studio", "https://create.roblox.com/", img("games/roblox-studio.svg")],
+          ["Unity", "https://unity.com/", img("games/unity-rare.svg"), "rare"],
+          ["Godot", "https://godotengine.org/", img("games/godot-rare.svg"), "rare"],
+          ["Scratch", "https://scratch.mit.edu/users/phamtheminh/", img("games/scratch-rare.svg"), "rare"],
+        ],
+      },
+      {
+        group: "Sandbox playground", items: [
+          ["BeamNG.drive", "https://www.beamng.com/game/", img("games/beamng.png")],
+          ["Floating Sandbox", "https://floatingsandbox.com/", img("games/floating-sandbox.png")],
+          ["Google Search", "https://www.google.com/", img("games/google-search.svg")],
+          ["Google Images", "https://images.google.com/", img("games/google-images.svg"), "wide"],
+          ["Gboard", "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin", img("games/gboard.svg")],
+          ["Google Translate", "https://translate.google.com/", img("games/google-translate.svg")],
+          ["AI chatbots (all of them)", "https://en.wikipedia.org/wiki/Chatbot", img("games/ai-chatbot.svg")],
+        ],
+      },
+      {
+        group: "Nostalgic", items: [
+          ["Bee Swarm Simulator", "https://www.roblox.com/games/1537690962/Bee-Swarm-Simulator", img("games/bee-swarm.png")],
+        ],
+      },
+    ],
+  },
 
   // [label, url, badge image] (same badges as the README)
   support: [

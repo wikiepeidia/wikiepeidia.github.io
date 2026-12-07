@@ -3,13 +3,20 @@ const $ = (id) => document.getElementById(id);
 
 const link = (url, inner) => `<li><a href="${url}" target="_blank" rel="noreferrer">${inner}</a></li>`;
 
-// A titled group of linked chips (tools, socials), like the README tables
+// One chip: icon + name. flags (data.js): "plate", "wide" style the icon; "rare" = crossed out on the README
+const chip = ([name, url, icon, flags = ""]) => {
+  const has = (f) => flags.split(" ").includes(f);
+  const cls = ["plate", "wide"].filter(has).join(" ");
+  return link(url, `${icon ? `<img src="${icon}" alt=""${cls ? ` class="${cls}"` : ""} width="22" height="22" loading="lazy">` : ""}${name}`
+    + (has("rare") ? '<small class="rare">rarely used</small>' : ""));
+};
+
+// A titled group of linked chips (tools, socials, games), like the README tables
 const groups = (list, cls) => list
   .map(({ group, items }) => `
     <div class="group">
       <h3>${group}</h3>
-      <ul class="${cls}">${items.map(([name, url, icon, plate]) =>
-        link(url, `${icon ? `<img src="${icon}" alt=""${plate ? ' class="plate"' : ""} width="22" height="22" loading="lazy">` : ""}${name}`)).join("")}</ul>
+      <ul class="${cls}">${items.map(chip).join("")}</ul>
     </div>`)
   .join("");
 
@@ -74,6 +81,29 @@ $("site-list").innerHTML = SITE.oldSites
 $("quote").insertAdjacentHTML("beforeend", picture(SITE.quote.light, SITE.quote.dark, "Random programming quote")
   + `<img class="ai-quote" src="${SITE.quote.ai}" alt="Daily AI-generated programming quote" width="640" height="148" loading="lazy">`);
 $("social-list").innerHTML = groups(SITE.socials, "links");
+
+// Games. I don't play anything, so "Currently playing" is a widget that crashed (same joke as the README);
+// Retry just finds a new way to fail.
+const errors = SITE.games.errors;
+let errorAt = Math.floor(Math.random() * errors.length);
+$("game-list").innerHTML = `
+  <div class="group">
+    <h3>Currently playing</h3>
+    <div class="now-playing">
+      <pre aria-hidden="true"><code>&lt;div class="currently-playing"&gt;
+  &lt;img src="{{ game.cover }}" alt="undefined"
+  &lt;h3&gt;{{ game.title }}&lt;/h4&gt;
+  &lt;p&gt;Hours played: NaN&lt;/p
+&lt;/dvi</code></pre>
+      <p class="crash" role="status"><span aria-hidden="true">✖ </span><span id="game-error"></span></p>
+      <button class="btn" id="game-retry" type="button">Retry</button>
+    </div>
+  </div>${groups(SITE.games.groups, "chips")}`;
+$("game-error").textContent = errors[errorAt]; // plain text: some errors contain "<"
+$("game-retry").addEventListener("click", () => {
+  $("game-error").textContent = "Retrying…";
+  setTimeout(() => { errorAt = (errorAt + 1) % errors.length; $("game-error").textContent = errors[errorAt]; }, 600);
+});
 
 $("support-list").innerHTML = SITE.support
   .map(([name, url, badge]) => link(url, `<img src="${badge}" alt="${name}" height="44">`))

@@ -22,7 +22,7 @@ test("every list is rendered from data.js", async ({ page }) => {
     return {
       tools: items(SITE.tools), toolGroups: SITE.tools.length, projects: SITE.projects.length, stats: SITE.stats.length,
       videos: SITE.videos.length, sites: SITE.oldSites.length, socials: items(SITE.socials), socialGroups: SITE.socials.length,
-      support: SITE.support.length,
+      support: SITE.support.length, games: items(SITE.games.groups), gameGroups: SITE.games.groups.length,
     };
   });
   await expect(page.locator("#stack-list .group")).toHaveCount(n.toolGroups);
@@ -34,6 +34,8 @@ test("every list is rendered from data.js", async ({ page }) => {
   await expect(page.locator("#social-list .group")).toHaveCount(n.socialGroups);
   await expect(page.locator("#social-list li")).toHaveCount(n.socials);
   await expect(page.locator("#support-list li")).toHaveCount(n.support);
+  await expect(page.locator("#game-list .group")).toHaveCount(n.gameGroups + 1); // + the "currently playing" widget
+  await expect(page.locator("#game-list li")).toHaveCount(n.games);
   await expect(page.locator("#quote picture")).toHaveCount(1);
   await expect(page.locator("#quote .ai-quote")).toHaveCount(1);
   await expect(page.locator("#bank img")).toHaveCount(1);
@@ -131,6 +133,55 @@ test("the new README pieces are all here: graphs, AI quote, grouped tools and so
   await expect(page.locator("#bank a")).toHaveAttribute("href", /images\/bank\.jpg$/);
 });
 
+test("synced with the README of 7 Dec 2026: crossed-out tools say 'rarely used', new ones are in", async ({ page }) => {
+  await page.goto("/html/profile.html");
+  // exactly the crossed-out icons on the README
+  const RARE = ["Rust", "Lua", "Make.com", "Android Studio", "Ollama", "VirtualBox", "Nobara Linux", "PixelExperience",
+    "crDroid", "LineageOS", "iOS", "iPadOS"];
+  const rare = await page.locator("#stack-list li:has(.rare) a").evaluateAll((as) => as.map((a) => a.firstChild.nextSibling.textContent));
+  expect(rare).toEqual(RARE);
+  for (const name of RARE) {
+    await expect(page.locator("#stack-list a", { hasText: name }).first().locator("img")).toHaveAttribute("src", /-rare(-tile)?\.(svg|png)$/);
+  }
+  await expect(page.locator("#stack-list a", { hasText: "Rust" })).toHaveText("Rustrarely used"); // screen readers hear it too
+  await expect(page.locator("#stack .legend")).toContainText("I know it, but rarely use it");
+  for (const name of ["Playwright", "QEMU"]) await expect(page.locator("#stack-list a", { hasText: name })).toHaveCount(1);
+  // Scratch moved from "Development tools" to Games
+  const dev = page.locator("#stack-list .group", { has: page.locator("h3", { hasText: "Development tools" }) });
+  await expect(dev.locator("a")).toHaveText(["VS Code", "Git", "Android Studiorarely used"]);
+  await expect(page.locator("#social-list a", { hasText: "Roblox" })).toHaveAttribute("href", "https://www.roblox.com/users/186311650/profile");
+});
+
+test("Games: 'currently playing' is a crashed widget, and Retry just fails a different way", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/html/profile.html");
+  await expect(page.locator("#game-list h3")).toHaveText(["Currently playing", "Developing", "Sandbox playground", "Nostalgic"]);
+  await expect(page.locator(".now-playing pre")).toContainText("{{ game.title }}</h4>");
+  await expect(page.locator(".now-playing pre")).toContainText("</dvi");
+  const ERRORS = await page.evaluate(() => SITE.games.errors);
+  const first = await page.locator("#game-error").textContent();
+  expect(ERRORS).toContain(first);
+  await expect(page.locator(".crash")).toHaveAttribute("role", "status"); // screen readers hear each new error
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator("#game-error")).toHaveText("Retrying…");
+  await expect(page.locator("#game-error")).not.toHaveText("Retrying…");
+  const second = await page.locator("#game-error").textContent();
+  expect(ERRORS).toContain(second);
+  expect(second).not.toBe(first);
+  // the error text is plain text, never markup (one of them has '<' in it)
+  await expect(page.locator(".crash *:not(span)")).toHaveCount(0);
+  await expect(page.locator("#game-list a", { hasText: "Bee Swarm Simulator" })).toHaveCount(1);
+  await expect(page.locator("#game-list a", { hasText: "Scratch" })).toContainText("rarely used");
+  expect(errors).toEqual([]);
+});
+
+test("Games: Retry is thumb-sized on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/html/profile.html");
+  const b = await page.getByRole("button", { name: "Retry" }).boundingBox();
+  expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+});
+
 test("dark theme: icons drawn for light backgrounds get a light plate, the rest don't", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/html/profile.html");
@@ -143,7 +194,7 @@ test("dark theme: icons drawn for light backgrounds get a light plate, the rest 
 
 test("every tool and social is a real link that opens in a new tab", async ({ page }) => {
   await page.goto("/html/profile.html");
-  for (const a of await page.locator("#stack-list a, #social-list a").all()) {
+  for (const a of await page.locator("#stack-list a, #social-list a, #game-list a").all()) {
     await expect(a).toHaveAttribute("href", /^https:\/\//);
     await expect(a).toHaveAttribute("target", "_blank");
   }

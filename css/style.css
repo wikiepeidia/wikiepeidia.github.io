@@ -198,6 +198,22 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .chips li:hover { transform: translateY(-3px) rotate(-2deg); border-color: var(--accent); }
 .chips a { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; color: inherit; text-decoration: none; }
 .chips img { width: 22px; height: 22px; object-fit: contain; }
+.chips img.wide { width: 50px; } /* a wordmark (Google Images), not a square icon */
+/* rarely used: crossed out on the README, so a dashed chip with a small label here */
+.chips li:has(.rare) { border-style: dashed; }
+.rare { font: 500 11px var(--mono); color: var(--muted); }
+.legend { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.legend .rare { padding: 2px 6px; border: 1px dashed var(--line); border-radius: 6px; }
+
+/* "Currently playing": a widget that crashed (I don't play anything) */
+.now-playing {
+  display: grid; gap: 12px; justify-items: start; max-width: 560px; padding: 16px 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+}
+.now-playing pre { margin: 0; max-width: 100%; overflow-x: auto; font: 13px/1.6 var(--mono); color: var(--muted); }
+.crash { margin: 0; font: 500 13px/1.5 var(--mono); color: #b3261e; }
+.now-playing .btn { min-height: 44px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+@media (prefers-color-scheme: dark) { .crash { color: #ff8a80; } }
 
 /* titled groups of chips/links, like the README tables */
 .groups { display: grid; gap: 22px; }
