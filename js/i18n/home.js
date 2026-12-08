@@ -1,9 +1,10 @@
 // Homepage (index.html, js/ads.js, js/visits.js) in Vietnamese, French and Chinese. English is in the page itself.
-// The 100 ads themselves are in assets/ads.<lang>.json.
+// The ads themselves are in assets/ads.<lang>.json. The Wix banner (home.wix, home.wixGo) is Wix's own wording for a
+// site in that language (vi, fr; zh is Wix's Traditional Chinese text in Simplified characters), not ours.
 I18N.add({
   vi: {
     "home.title": "Trang chủ | Mysite",
-    "home.wix": "Trang web này được tạo bằng Wix. Tạo trang của bạn ngay hôm nay.",
+    "home.wix": "Trang web này được xây dựng trên Wix. Hãy tạo trang web của bạn ngay hôm nay!",
     "home.wixGo": "Bắt đầu",
     "home.social": "Mạng xã hội",
     "home.watch": "XEM TRÊN YOUTUBE",
@@ -41,7 +42,7 @@ I18N.add({
   },
   fr: {
     "home.title": "Accueil | Mysite",
-    "home.wix": "Ce site a été créé avec Wix. Créez le vôtre dès aujourd'hui.",
+    "home.wix": "Ce site a été créé sur Wix. Créez le vôtre dès aujourd'hui.",
     "home.wixGo": "Commencer",
     "home.social": "Réseaux sociaux",
     "home.watch": "REGARDER SUR YOUTUBE",
@@ -79,8 +80,8 @@ I18N.add({
   },
   zh: {
     "home.title": "首页 | Mysite",
-    "home.wix": "本网站使用 Wix 搭建。立即创建你自己的网站。",
-    "home.wixGo": "开始使用",
+    "home.wix": "本网站是在 Wix 建立。您也来建立网站吧！",
+    "home.wixGo": "立即开始",
     "home.social": "社交媒体",
     "home.watch": "在 YOUTUBE 上观看",
     "home.soundOn": "打开声音",
