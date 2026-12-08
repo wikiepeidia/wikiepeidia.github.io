@@ -59,4 +59,4 @@ Here are some ideas to get you started
 <br/>
 
 **TechComBank:**
-<img src="images/bank.jpg?v=1" width="300" alt="Friend's Image">
+<img src="https://raw.githubusercontent.com/wikiepeidia/wikiepeidia/main/images/bank.jpg" width="300" alt="Friend's Image">
