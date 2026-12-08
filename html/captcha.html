@@ -143,6 +143,7 @@
 </main>
 
 <script src="../js/i18n.js"></script>
+<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { lang: "en", add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="../js/i18n/captcha.js"></script>
 <script>
   const $ = (s) => document.querySelector(s);

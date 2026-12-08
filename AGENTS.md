@@ -85,7 +85,8 @@ npx playwright test tests/i18n.spec.js    # just the translations
 ```
 
 - One spec per area: `index`, `ads`, `visits`, `captcha`, `profile`, `back-forward`, `a11y` (axe WCAG 2.2 AA, light
-  and dark, desktop and phone), `i18n`, `network` (every page on throttled very slow 2G, 2G, 3G and 4G). Shared helpers
+  and dark, desktop and phone), `i18n`, `network` (every page on throttled very slow 2G, 2G, 3G and 4G, and on a flaky
+  phone network: late files, a lost file, a blackout). Shared helpers
   are in `tests/helpers.js`.
 - Tests never depend on the internet: third-party calls (YouTube, Wix video, image APIs, the counter, Scratch) are
   routed/aborted. Use `letIn(page)` to open the profile without playing the captcha.
