@@ -98,5 +98,15 @@
 {"id":97,"style":"retro","brand":"古老的Scratch项目","headline":"用Scratch制作，2020","body":"体验一个传奇的rickroll，用橙色积木手工编写。","cta":"运行项目","punch":"当绿旗被点击 → 重复执行 → never gonna give you up","img":"any","emoji":"🐱","rick":true},
 {"id":98,"style":"pastel","brand":"狗狗夸夸API","headline":"GET /compliment","body":"响应：200 OK {\"你\": \"好人类\", \"零食\": \"求求了\"}","cta":"捡回来","punch":"狗狗捡回来了一句夸奖：你超棒。","img":"dog","emoji":"🦴"},
 {"id":99,"style":"infomercial","brand":"Ad Blocker Blocker Blocker","headline":"用这条广告屏蔽这条广告","body":"我们的广告大到没地方放其他广告，从而屏蔽广告。","cta":"屏蔽广告","punch":"广告已屏蔽。被它自己。盗梦空间。","img":"any","emoji":"🚫"},
-{"id":100,"style":"saas","brand":"Scroll Simulator 2026","headline":"继续往下滑。就在下面。","body":"真正的个人主页就在这些广告下面。大概。肯定。也许。","cta":"继续","punch":"快到了。⬇️（9条广告之前我们也这么说。）","img":"photo","emoji":"⬇️"}
+{"id":100,"style":"saas","brand":"Scroll Simulator 2026","headline":"继续往下滑。就在下面。","body":"真正的个人主页就在这些广告下面。大概。肯定。也许。","cta":"继续","punch":"快到了。⬇️（9条广告之前我们也这么说。）","img":"photo","emoji":"⬇️"},
+{"id":101,"style":"retro","brand":"This Is Fine Insurance","headline":"屋里着火了？咖啡还热着。","body":"我们的保单淡定地什么都不保。","cta":"没事的","punch":"理赔被拒。试过更大声地说「没事的」吗？","img":"dog","emoji":"🔥"},
+{"id":102,"style":"corporate","brand":"Stonks Academy","headline":"曲线往上走。学学为什么。（我们也不知道。）","body":"整门课就是一个指向右上方的箭头。","cta":"Stonks","punch":"不 stonks。学费用网络积分退还。","img":"photo","emoji":"📈"},
+{"id":103,"style":"luxury","brand":"Sigma Grindset Seminar","headline":"凌晨 3 点起床。3 点 01 分接着睡。","body":"Sigma 早晨作息，现在附赠更多午睡。","cta":"开始奋斗","punch":"奋斗第 1 天：睡过头了。非常 sigma。","img":"fox","emoji":"🐺"},
+{"id":104,"style":"pastel","brand":"Rizz University","headline":"拿个 rizz 学位。零 rizz 也能读。","body":"授课的是一只从没被已读不回过的猫。","cta":"报名（零 rizz）","punch":"期末考试：说声嗨。通过率：0%。","img":"catsays","emoji":"😎","says":"W rizz"},
+{"id":105,"style":"pastel","brand":"Doge Bakery","headline":"好多面包。非常脆。哇。","body":"如此酸面包。好手工。多条面包。","cta":"哇，要面包","punch":"面包卖完了。如此伤心。非常抱歉。","img":"dog","emoji":"🐕"},
+{"id":106,"style":"infomercial","brand":"Bonk Dispatch","headline":"需要一记 BONK？当日送达！","body":"你刷手机刷太久的那一刻，温柔的一记 bonk 立刻送到。","cta":"叫一记 bonk","punch":"BONK！现在去找真正的个人主页吧。","img":"dog","emoji":"🔨"},
+{"id":107,"style":"corporate","brand":"Hide The Pain Smiles Ltd.","headline":"每个周一例会都微笑撑过去","body":"下午 4:59 构建失败时专用的职业微笑。","cta":"照样微笑","punch":"微笑已安装。痛苦仍在后台运行。","img":"photo","emoji":"🙂"},
+{"id":108,"style":"y2k","brand":"Is This A Pigeon? Labs","headline":"这是鸽子吗？给困惑人士的 AI 视觉。","body":"把每只蝴蝶都标成鸽子。置信度 99%。","cta":"这是按钮吗？","punch":"这是 rickroll 吗？是的。就是。","img":"duck","emoji":"🦋","rick":true},
+{"id":109,"style":"retro","brand":"Imma Head Out Taxi","headline":"行，我先撤了。要搭车吗？","body":"专载在最佳时机退出群聊的人。","cta":"撤了","punch":"你的司机也撤了。经典。","img":"any","emoji":"🚪"},
+{"id":110,"style":"y2k","brand":"Nyan Cat Airlines","headline":"每趟航班都附赠彩虹尾迹","body":"巡航高度：太空。机上餐食：一块草莓酥。","cta":"订个 nyan","punch":"你的航班永远循环。Nyan nyan nyan。","img":"cat","emoji":"🌈"}
 ]

@@ -74,7 +74,7 @@ test.describe("assets/ads.json", () => {
 test.describe("the ad wall", () => {
   test.beforeEach(async ({ page }) => page.route(AD_APIS, (r) => r.abort()));
 
-  test(`${SLOTS} different ads, each labelled as a parody with 'why' and close buttons`, async ({ page }) => {
+  test(`${SLOTS} different ads, each tagged "Ad" (and a parody for screen readers) with 'why' and close buttons`, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
@@ -85,7 +85,7 @@ test.describe("the ad wall", () => {
     expect(new Set(ids).size).toBe(SLOTS);
     for (const a of await ads.all()) {
       await expect(a).toHaveAttribute("aria-label", /^Parody ad: /);
-      await expect(a.locator(".ad-tag")).toHaveText("Ad · parody");
+      await expect(a.locator(".ad-tag")).toHaveText("Ad");
       await expect(a.getByRole("button", { name: "Close ad" })).toBeVisible();
       await expect(a.getByRole("button", { name: "Why am I seeing this ad?" })).toBeVisible();
     }

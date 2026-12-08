@@ -1,6 +1,6 @@
 // Parody ad wall on the homepage, between the rickroll and the "View my real profile" button.
 // Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos).
-// Nothing is sold and nothing is collected: every ad says "parody", buttons only reveal the joke (or rickroll you).
+// Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why" note says it's a parody, buttons only reveal the joke (or rickroll you).
 (() => {
   const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
   // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
@@ -52,7 +52,7 @@
     return IMAGES[kind](w, h, ad);
   };
 
-  // Shuffled deck: no ad shows twice until all 100 have been seen.
+  // Shuffled deck: no ad shows twice until every one has been seen.
   let all = [], deck = [];
   const next = () => {
     if (!deck.length) deck = [...all].sort(() => Math.random() - 0.5);
@@ -70,7 +70,7 @@
     slot.innerHTML = `
       <aside class="ad ad-${size} s-${esc(ad.style)}" aria-label="${esc(t("ads.label", "Parody ad: {brand}", { brand: ad.brand }))}" data-id="${Number(ad.id)}">
         <div class="ad-bar">
-          <span class="ad-tag">${esc(t("ads.tag", "Ad · parody"))}</span>
+          <span class="ad-tag">${esc(t("ads.tag", "Ad"))}</span>
           <button class="ad-i" type="button" aria-expanded="false" aria-label="${esc(t("ads.whyButton", "Why am I seeing this ad?"))}">${ICON_I}</button>
           <button class="ad-x" type="button" aria-label="${esc(t("ads.close", "Close ad"))}">${ICON_X}</button>
         </div>

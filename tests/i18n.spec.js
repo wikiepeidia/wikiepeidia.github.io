@@ -207,7 +207,7 @@ test("a language whose ad file is missing still gets ads (the English ones)", as
   await expect(page.locator("#ads .ad .ad-tag").first()).toHaveText(DICT.vi["ads.tag"]); // the frame is still Vietnamese
 });
 
-test("the translated ad files: same 100 ads, still short, still no links", () => {
+test("the translated ad files: the same ads, still short, still no links", () => {
   const en = require("../assets/ads.json");
   for (const l of LANGS) {
     const ads = require(`../assets/ads.${l}.json`);
