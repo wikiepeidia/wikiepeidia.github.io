@@ -1,7 +1,8 @@
 // Profile (html/profile.html, js/main.js, js/data.js) in Vietnamese, French and Chinese. English is in the page and data.js.
 // Tool, repo and social names stay as they are: they're names.
 (() => {
-const REPOS = ["Internship-project", "ANSER", "mindguard-project", "predict-future-import-for-Retail-store-products", "Mobile-dev-camstudy"];
+const REPOS = ["Internship-project", "ANSER-Logistics", "mindguard-project", "predict-future-import-for-Retail-store-products", "Mobile-dev-camstudy",
+  "files-shuffle-script"];
 const VIDEOS = ["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk"];
 const GROUPS = ["Frontend", "Backend", "Database", "Testing", "CI/CD & automation", "Development tools", "Productivity tools",
   "Shells & terminals", "AI tools", "Local AI models", "Local AI tooling", "Cloud GPU & compute", "Containers & virtualization",
@@ -43,13 +44,14 @@ I18N.add({
       "Công cụ năng suất", "Shell & terminal", "Công cụ AI", "Mô hình AI chạy local", "Công cụ AI chạy local", "GPU đám mây & tính toán",
       "Container & ảo hóa", "Hệ điều hành", "Framework & thư viện", "Mạng xã hội", "Video & livestream", "Hồ sơ lập trình viên",
       "Đang phát triển", "Sân chơi sandbox", "Hoài niệm"]),
-    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER", "MindGuard", "Dự đoán hàng nhập", "CamStudy"]),
+    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER Logistics", "MindGuard", "Dự đoán hàng nhập", "CamStudy", "Script xáo trộn file"]),
     ...keyed("proj.desc", REPOS, [
       "Phát hiện lừa đảo tiếng Việt chạy local. Bộ dữ liệu tự xây 2.097 tin nhắn, Qwen3-4B (QLoRA) và PhoBERT đều trên 0,98 macro-F1 trên tập kiểm tra riêng, CLI GGUF đã lượng tử hóa chạy hoàn toàn trên máy.",
-      "Nền tảng quản lý tồn kho bán lẻ tự động. Qwen2.5-7B đã tinh chỉnh đứng sau một engine RAG lai (ChromaDB + BM25 + xếp hạng lại), một agent quản lý định tuyến ngữ nghĩa và pipeline tác vụ FastAPI bất đồng bộ.",
+      "Sổ sách, kho và báo giá vận tải cho doanh nghiệp nhỏ ở Việt Nam. ANSER đã chuyển về tổ chức này: Body là ứng dụng Next.js dùng hằng ngày, Brain là dịch vụ Qwen tự vận hành mà Body gọi để đọc hóa đơn và giải thích số liệu.",
       "Nền tảng tình báo mối đe dọa do cộng đồng vận hành: backend Flask, chỉ mục SQLite các báo cáo lừa đảo địa phương và một bot AI phân loại sau các endpoint REST.",
       "Pipeline dự báo hàng tồn kho bán lẻ: CNN MobileNetV2 để nhập dữ liệu cùng LSTM dự đoán nhu cầu, phục vụ qua REST API Flask.",
       "Trợ lý học tập Android: nhận diện vật thể YOLOv5 (TensorFlow Lite) ngay trên máy, dịch bằng Azure Cognitive Services và lớp Room (SQLite) offline.",
+      "Script PowerShell xáo trộn mọi file trong một thư mục: 1.mp3 sẽ chứa nội dung của 2.mp4, cứ thế tiếp. Đổi asset của game trong vài giây; chỉ đừng chạy nó trong system32.",
     ]),
     ...keyed("stat", STATS, ["tổng quan github", "wakatime", "hạng & chuỗi ngày", "commit", "hoạt động"]),
     ...keyed("stat.alt", STATS, [
@@ -124,13 +126,14 @@ I18N.add({
       "Outils de productivité", "Shells & terminaux", "Outils d'IA", "Modèles d'IA locaux", "Outillage d'IA locale", "GPU cloud & calcul",
       "Conteneurs & virtualisation", "Systèmes d'exploitation", "Frameworks & bibliothèques", "Réseaux sociaux", "Vidéo & streaming",
       "Profils de développeur", "En développement", "Bac à sable", "Nostalgie"]),
-    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER", "MindGuard", "Prévoir les imports", "CamStudy"]),
+    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER Logistics", "MindGuard", "Prévoir les imports", "CamStudy", "Script de mélange de fichiers"]),
     ...keyed("proj.desc", REPOS, [
       "Détection d'hameçonnage vietnamien en local. Jeu de 2 097 messages construit soi-même, Qwen3-4B (QLoRA) et PhoBERT tous deux au-dessus de 0,98 de macro-F1 sur un jeu de test, CLI GGUF quantifiée qui tourne entièrement sur l'appareil.",
-      "Plateforme d'inventaire automatisée pour le commerce. Qwen2.5-7B affiné derrière un moteur RAG hybride (ChromaDB + BM25 + reclassement), un agent gestionnaire à routage sémantique et un pipeline de tâches FastAPI asynchrone.",
+      "Comptabilité, stocks et devis de fret pour les petites entreprises vietnamiennes. ANSER a déménagé dans cette organisation : Body est l'appli Next.js du quotidien, Brain le service Qwen auto-hébergé qu'elle appelle pour lire les factures et expliquer les chiffres.",
       "Plateforme communautaire de renseignement sur les menaces : backend Flask, index SQLite de signalements de fraudes locales et un bot de tri IA derrière des endpoints REST.",
       "Pipeline de prévision des stocks : CNN MobileNetV2 pour la saisie des données et un LSTM pour prédire la demande, servis par une API REST Flask.",
       "Compagnon d'études Android : détection d'objets YOLOv5 (TensorFlow Lite) sur l'appareil, traduction Azure Cognitive Services et une couche Room (SQLite) hors ligne.",
+      "Script PowerShell qui mélange tous les fichiers d'un dossier : 1.mp3 reçoit le contenu de 2.mp4, et ainsi de suite. Brouille les assets d'un jeu en quelques secondes ; évitez juste system32.",
     ]),
     ...keyed("stat", STATS, ["aperçu github", "wakatime", "rang & séries", "commits", "activité"]),
     ...keyed("stat.alt", STATS, [
@@ -204,13 +207,14 @@ I18N.add({
     ...keyed("group", GROUPS, ["前端", "后端", "数据库", "测试", "CI/CD 与自动化", "开发工具", "效率工具", "Shell 与终端", "AI 工具",
       "本地 AI 模型", "本地 AI 工具链", "云 GPU 与算力", "容器与虚拟化", "操作系统", "框架与库", "社交媒体", "视频与直播",
       "开发者主页", "开发中", "沙盒游乐场", "怀旧"]),
-    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER", "MindGuard", "预测未来进货", "CamStudy"]),
+    ...keyed("proj.title", REPOS, ["VNPhish", "ANSER Logistics", "MindGuard", "预测未来进货", "CamStudy", "文件打乱脚本"]),
     ...keyed("proj.desc", REPOS, [
       "本地优先的越南语钓鱼检测。自建 2,097 条消息数据集，Qwen3-4B（QLoRA）和 PhoBERT 在独立测试集上的 macro-F1 均超过 0.98，量化后的 GGUF 命令行工具可完全在设备上运行。",
-      "自动化零售库存平台。微调的 Qwen2.5-7B 搭配混合 RAG 引擎（ChromaDB + BM25 + 重排序）、语义路由管理智能体和异步 FastAPI 任务流水线。",
+      "面向越南小企业的记账、库存与货运报价。ANSER 已迁入这个组织：Body 是日常使用的 Next.js 应用，Brain 是它调用的自托管 Qwen 服务，用来读取发票并解释数据。",
       "社区驱动的威胁情报平台：Flask 后端、本地化诈骗报告的 SQLite 索引，以及部署在 REST 接口后的 AI 分诊机器人。",
       "零售库存预测流水线：用 MobileNetV2 CNN 录入数据，用 LSTM 预测需求，通过 Flask REST API 提供服务。",
       "Android 学习助手：设备端 YOLOv5（TensorFlow Lite）物体检测、Azure 认知服务翻译和离线 Room（SQLite）数据层。",
+      "打乱文件夹中所有文件的 PowerShell 脚本：1.mp3 会装着 2.mp4 的内容，依此类推。几秒钟就能打乱游戏素材；千万别在 system32 里运行。",
     ]),
     ...keyed("stat", STATS, ["github 概览", "wakatime", "排名与连续天数", "提交", "动态"]),
     ...keyed("stat.alt", STATS, [

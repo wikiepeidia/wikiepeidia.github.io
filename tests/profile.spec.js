@@ -42,6 +42,16 @@ test("every list is rendered from data.js", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("ANSER lives in the ANSER-Logistics org; personal repos still point at github.com/wikiepeidia", async ({ page }) => {
+  await page.goto("/html/profile.html");
+  const anser = page.locator("#project-list .project", { hasText: "ANSER Logistics" });
+  await expect(anser).toHaveAttribute("href", "https://github.com/ANSER-Logistics");
+  await expect(anser.locator(".repo")).toHaveText("ANSER-Logistics");
+  const shuffle = page.locator("#project-list .project", { hasText: "Files Shuffle Script" });
+  await expect(shuffle).toHaveAttribute("href", "https://github.com/wikiepeidia/files-shuffle-script");
+  await expect(page.locator('#project-list a[href="https://github.com/wikiepeidia/ANSER"]')).toHaveCount(0);
+});
+
 test("every nav link points at a section that exists", async ({ page }) => {
   await page.goto("/html/profile.html");
   for (const hash of await page.locator(".nav ul a").evaluateAll((as) => as.map((a) => a.hash))) {

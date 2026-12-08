@@ -179,7 +179,7 @@ const SITE = {
     light: quote("light"), dark: quote("dark"),
     ai: `${README}/ai-quote-output/images/ai-quote.svg`, // a new AI-written programming joke every day
   },
-  // `repo` is the repo name under github.com/USER
+  // `repo` is the repo name under github.com/USER; with `org: true` it's a GitHub organisation (github.com/<repo>)
   projects: [
     {
       repo: "Internship-project",
@@ -188,10 +188,11 @@ const SITE = {
       tags: ["Python", "QLoRA", "PhoBERT", "GGUF"],
     },
     {
-      repo: "ANSER",
-      title: "ANSER",
-      desc: "Automated retail inventory platform. Fine-tuned Qwen2.5-7B behind a hybrid RAG engine (ChromaDB + BM25 + reranking), a semantic-routing manager agent and an async FastAPI task pipeline.",
-      tags: ["Python", "FastAPI", "RAG", "QLoRA"],
+      repo: "ANSER-Logistics",
+      org: true,
+      title: "ANSER Logistics",
+      desc: "Bookkeeping, inventory and freight quotes for Vietnamese small businesses. ANSER moved into this org: Body is the Next.js app people use every day, Brain is the self-hosted Qwen service it calls to read invoices and explain the numbers.",
+      tags: ["Next.js", "TypeScript", "Python", "FastAPI", "Qwen3", "n8n"],
     },
     {
       repo: "mindguard-project",
@@ -210,6 +211,12 @@ const SITE = {
       title: "CamStudy",
       desc: "Android study companion: on-device YOLOv5 (TensorFlow Lite) object detection, Azure Cognitive Services translation and an offline Room (SQLite) layer.",
       tags: ["Java", "Android", "TFLite"],
+    },
+    {
+      repo: "files-shuffle-script",
+      title: "Files Shuffle Script",
+      desc: "PowerShell script that shuffles every file in a folder: 1.mp3 ends up holding 2.mp4's content, and so on. Scrambles a game's assets in seconds; just don't point it at system32.",
+      tags: ["PowerShell", "Windows"],
     },
   ],
 

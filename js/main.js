@@ -31,12 +31,13 @@ const picture = (src, dark, alt, size) => `
 $("stack-list").innerHTML = groups(SITE.tools, "chips");
 
 $("project-list").innerHTML = SITE.projects
-  .map((p) => `
-    <a class="project glow" href="https://github.com/${USER}/${p.repo}" target="_blank" rel="noreferrer">
+  .map((p) => [p, p.org ? p.repo : `${USER}/${p.repo}`])
+  .map(([p, path]) => `
+    <a class="project glow" href="https://github.com/${path}" target="_blank" rel="noreferrer">
       <h3>${t(`proj.title.${p.repo}`, p.title)}</h3>
       <p>${t(`proj.desc.${p.repo}`, p.desc)}</p>
       <ul>${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
-      <span class="repo">${USER}/${p.repo}</span>
+      <span class="repo">${path}</span>
     </a>`)
   .join("");
 
