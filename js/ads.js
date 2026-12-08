@@ -1,8 +1,10 @@
 // Parody ad wall on the homepage, between the rickroll and the "View my real profile" button.
 // Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos).
-// Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why" note says it's a parody, buttons only reveal the joke (or rickroll you).
+// Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why" note says it's a parody, buttons only reveal the joke (or rickroll you,
+// or open the original 2020 Wix site this page copies).
 (() => {
   const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  const WIX = "https://phamtheminh2409.wixsite.com/mysite"; // the 2020 original of this homepage
   // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
   const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
   const { t, lang } = I18N;
@@ -64,8 +66,9 @@
 
   const render = (slot, ad) => {
     const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
-    const cta = ad.rick
-      ? `<a class="ad-cta" href="${RICK}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
+    const link = ad.rick ? RICK : ad.wix ? WIX : "";
+    const cta = link
+      ? `<a class="ad-cta" href="${link}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
       : `<button class="ad-cta" type="button">${esc(ad.cta)}</button>`;
     slot.innerHTML = `
       <aside class="ad ad-${size} s-${esc(ad.style)}" aria-label="${esc(t("ads.label", "Parody ad: {brand}", { brand: ad.brand }))}" data-id="${Number(ad.id)}">

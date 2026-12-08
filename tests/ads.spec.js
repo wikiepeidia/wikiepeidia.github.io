@@ -6,6 +6,7 @@ const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./hel
 
 const PIXEL = path.join(__dirname, "fixtures", "pixel.png");
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+const WIX = "https://phamtheminh2409.wixsite.com/mysite";
 const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
 const KINDS = ["cat", "catsays", "dog", "fox", "duck", "photo", "meme", "any"];
 const SLOTS = 13;
@@ -93,11 +94,11 @@ test.describe("the ad wall", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the only place an ad can take you is the rickroll, and nothing asks you to type anything", async ({ page }) => {
+  test("the only places an ad can take you are the rickroll and the original Wix site, and nothing asks you to type anything", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     for (const a of await page.locator("#ads a").all()) {
-      await expect(a).toHaveAttribute("href", RICK);
+      expect([RICK, WIX]).toContain(await a.getAttribute("href"));
       await expect(a).toHaveAttribute("target", "_blank");
       await expect(a).toHaveAttribute("rel", "noreferrer");
     }
@@ -113,6 +114,20 @@ test.describe("the ad wall", () => {
     await first.getByRole("button", { name: "Do it" }).click();
     await expect(first.locator(".ad-punch")).toHaveText("There is no product.");
     await expect(page).toHaveURL(/\/$/); // still here
+  });
+
+  test("the Wix museum ad opens the original 2020 Wix site in a new tab, and still tells the joke", async ({ page, context }) => {
+    await context.route(/wixsite\.com/, (r) => r.fulfill({ contentType: "text/html", body: "<title>Mysite</title>" }));
+    const museum = ADS.find((a) => a.wix);
+    expect(museum.headline).toMatch(/ORIGINAL WIX SITE/);
+    await serveAds(page, [museum]);
+    await page.goto("/");
+    await ready(page);
+    const first = page.locator("#ads .ad").first();
+    const [tab] = await Promise.all([context.waitForEvent("page"), first.getByRole("link", { name: /Visit the original/ }).click()]);
+    await expect(tab).toHaveURL(WIX);
+    await expect(first.locator(".ad-punch")).toHaveText(museum.punch);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("rickroll ads link to the song in a new tab, and still tell the joke", async ({ page, context }) => {

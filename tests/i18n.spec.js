@@ -213,7 +213,7 @@ test("the translated ad files: the same ads, still short, still no links", () =>
     const ads = require(`../assets/ads.${l}.json`);
     expect(ads.length, l).toBe(en.length);
     ads.forEach((a, i) => {
-      for (const k of ["id", "style", "img", "emoji", "rick", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);
+      for (const k of ["id", "style", "img", "emoji", "rick", "wix", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);
       for (const k of ["brand", "headline", "body", "cta", "punch"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(expect.any(String));
       expect(a.headline.length, `${l} ${a.id}.headline`).toBeLessThanOrEqual(70);
       expect(a.body.length, `${l} ${a.id}.body`).toBeLessThanOrEqual(110);

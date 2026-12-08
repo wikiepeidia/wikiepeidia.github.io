@@ -23,7 +23,8 @@ Key behaviours you must not break:
 - **Visitor counter** (`js/visits.js`): Abacus (`abacus.jasoncameron.dev`). Only the real host `wikiepeidia.github.io`
   calls `/hit` (adds a visit); everywhere else (local copies, tests) calls `/get`. After the first read it opens the
   `/stream` server-sent events feed, so the number rolls up live. If the service fails, the counter stays hidden.
-- **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video.
+- **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video
+  (`"rick": true`) or the original 2020 Wix site (`"wix": true`, https://phamtheminh2409.wixsite.com/mysite).
   Never add scammy wording (passwords, cards, bank, "you won", urgency, log in, etc.). Tests enforce this.
 - **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
   When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.
