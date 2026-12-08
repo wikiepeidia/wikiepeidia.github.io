@@ -63,7 +63,8 @@ test.describe("the dictionaries", () => {
       if (typeof v !== "string") continue;
       const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
       const en = { "cap.step": "{n}{total}", "cap.grid.square": "{n}", "cap.scratch.wait": "{n}", "visits.sr": "{n}", "ads.label": "{brand}",
-        "ads.alt.catsays": "{says}", "ads.alt.meme": "{title}", "pro.play": "{title}" }[k];
+        "ads.alt.catsays": "{says}", "ads.alt.meme": "{title}", "pro.play": "{title}",
+        "ads.alt.imgflip": "{name}", "ads.alt.memegen": "{says}", "ads.alt.httpcat": "{code}", "ads.alt.httpdog": "{code}" }[k];
       if (en) expect(holes(v).join(""), `${l} ${k}`).toBe(en.match(/\{\w+\}/g).sort().join(""));
       else expect(holes(v), `${l} ${k}`).toEqual([]);
     }
@@ -213,7 +214,7 @@ test("the translated ad files: the same ads, still short, still no links", () =>
     const ads = require(`../assets/ads.${l}.json`);
     expect(ads.length, l).toBe(en.length);
     ads.forEach((a, i) => {
-      for (const k of ["id", "style", "img", "emoji", "rick", "wix", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);
+      for (const k of ["id", "style", "img", "emoji", "rick", "go", "meme", "code", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);
       for (const k of ["brand", "headline", "body", "cta", "punch"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(expect.any(String));
       expect(a.headline.length, `${l} ${a.id}.headline`).toBeLessThanOrEqual(70);
       expect(a.body.length, `${l} ${a.id}.body`).toBeLessThanOrEqual(110);

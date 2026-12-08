@@ -1,10 +1,24 @@
 // Parody ad wall on the homepage, between the rickroll and the "View my real profile" button.
-// Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos).
-// Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why" note says it's a parody, buttons only reveal the joke (or rickroll you,
-// or open the original 2020 Wix site this page copies).
+// Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos,
+// HTTP-status pets, video thumbnails). Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why"
+// note says it's a parody. Buttons only reveal the joke, rickroll you, or open one of wikiepeidia's own places (GO).
 (() => {
   const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-  const WIX = "https://phamtheminh2409.wixsite.com/mysite"; // the 2020 original of this homepage
+  // The only places an ad may link to ("go": "<key>" in ads.json): wikiepeidia's own channels, games and old sites.
+  // An unknown key just gets the joke button. Keeping URLs here means ads.json never holds a link.
+  const YT = "https://www.youtube.com/";
+  const VIDEOS = ["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ"]; // the profile's videos and friends
+  const GO = {
+    wix: "https://phamtheminh2409.wixsite.com/mysite", // the 2020 original of this homepage, archived 31/8/2020 11:56 AM
+    website: "https://phamtheminh2409.wixsite.com/website", // where that Wix site lives on, updated
+    xp: "https://dtichoai.wixsite.com/windowsxp",
+    robloxsite: "https://dtichoai.wixsite.com/roblox",
+    shop: "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
+    scratch: "https://scratch.mit.edu/users/phamtheminh/",
+    roblox: "https://www.roblox.com/users/186311650/profile",
+    ...Object.fromEntries(["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS"].map((c) => [c, `${YT}@${c}`])),
+    ...Object.fromEntries(VIDEOS.map((id) => [id, `${YT}watch?v=${id}`])),
+  };
   // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
   const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
   const { t, lang } = I18N;
@@ -28,6 +42,16 @@
       return await r.json();
     } finally { clearTimeout(t); }
   };
+  // memegen.link's escapes for text in a URL path (space is _, and _ - ? / etc. have their own codes)
+  const memeText = (s) => encodeURIComponent(s.replace(/[_-]/g, "$&$&").replace(/ /g, "_")
+    .replace(/[?&%#/\\<>"]/g, (c) => ({ "?": "~q", "&": "~a", "%": "~p", "#": "~h", "/": "~s", "\\": "~b", "<": "~l", ">": "~g", '"': "''" })[c]));
+  const MEMEGEN = ["drake", "rollsafe", "fine", "fry", "both", "harold", "stonks", "gru", "pigeon", "buzz", "spongebob", "success"];
+  const CODES = [200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 408, 409, 410, 418, 420, 429, 451, 500, 502, 503, 504, 508];
+  const reddit = (sub) => async () => {
+    const m = await json(`https://meme-api.com/gimme/${sub}`);
+    if (m.nsfw || m.spoiler) throw new Error("not that meme");
+    return { src: https(m.url), alt: t("ads.alt.meme", "Meme: {title}", { title: m.title }) };
+  };
   const https = (src) => { if (!/^https:\/\//.test(src)) throw new Error("not an https picture"); return src; }; // API answers are not ours
 
   // Each source gives {src, alt}. The JSON ones all send Access-Control-Allow-Origin: *.
@@ -41,15 +65,31 @@
     fox: async () => ({ src: https((await json("https://randomfox.ca/floof/")).image), alt: t("ads.alt.fox", "A random fox") }),
     duck: () => ({ src: `https://random-d.uk/api/randomimg?r=${rnd()}`, alt: t("ads.alt.duck", "A random duck") }),
     photo: (w, h) => ({ src: `https://picsum.photos/seed/${rnd()}/${w}/${h}`, alt: t("ads.alt.photo", "A random photo") }),
-    meme: async () => {
-      const m = await json("https://meme-api.com/gimme/wholesomememes");
-      if (m.nsfw || m.spoiler) throw new Error("not that meme");
-      return { src: https(m.url), alt: t("ads.alt.meme", "Meme: {title}", { title: m.title }) };
+    meme: reddit("wholesomememes"),
+    devmeme: reddit("ProgrammerHumor"),
+    robloxmeme: reddit("ROBLOXmemes"),
+    // one of the 100 most-captioned meme templates, blank: the ad is the caption
+    imgflip: async () => {
+      const m = pick((await json("https://api.imgflip.com/get_memes")).data.memes);
+      return { src: https(m.url), alt: t("ads.alt.imgflip", "Meme template: {name}", { name: m.name }) };
     },
+    // the ad's own "top / bottom" lines drawn on a classic template (meme: "drake" etc.)
+    memegen: (w, h, ad) => ({
+      src: `https://api.memegen.link/images/${MEMEGEN.includes(ad.meme) ? ad.meme : "rollsafe"}/${ad.says.split(" / ").map(memeText).join("/")}.png?width=${w}`,
+      alt: t("ads.alt.memegen", 'Meme: "{says}"', { says: ad.says }),
+    }),
+    // an HTTP status code explained by a cat (http.cat) or a dog (http.dog); the ad may pick its code ("code": 301)
+    status: (w, h, ad) => {
+      const code = CODES.includes(ad.code) ? ad.code : pick(CODES), pet = pick(["cat", "dog"]);
+      return { src: `https://http.${pet}/${code}.jpg`, alt: t(`ads.alt.http${pet}`, `HTTP {code}, explained by a ${pet}`, { code }) };
+    },
+    // the thumbnail of the video the ad links to
+    thumb: (w, h, ad) => ({ src: `https://i.ytimg.com/vi/${ad.go}/mqdefault.jpg`, alt: t("ads.alt.thumb", "Video thumbnail") }),
   };
-  const ANY = ["cat", "dog", "fox", "duck", "photo", "meme"];
+  const ANY = ["cat", "dog", "fox", "duck", "photo", "meme", "imgflip", "status"];
   const imageFor = async (kind, w, h, ad = {}) => {
     if (kind === "catsays" && !ad.says) kind = "cat";
+    if ((kind === "memegen" && !ad.says) || (kind === "thumb" && !VIDEOS.includes(ad.go))) kind = "any";
     if (!IMAGES[kind]) kind = pick(ANY); // "any", or a kind this page doesn't know
     return IMAGES[kind](w, h, ad);
   };
@@ -66,7 +106,7 @@
 
   const render = (slot, ad) => {
     const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
-    const link = ad.rick ? RICK : ad.wix ? WIX : "";
+    const link = ad.rick ? RICK : Object.hasOwn(GO, ad.go) ? GO[ad.go] : "";
     const cta = link
       ? `<a class="ad-cta" href="${link}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
       : `<button class="ad-cta" type="button">${esc(ad.cta)}</button>`;
@@ -143,5 +183,5 @@
     })
     .catch(() => wall.querySelectorAll(".ad-slot").forEach((s) => s.remove())); // no ads file: just the jokes in between
 
-  window.ADS = { imageFor, IMAGES }; // for the tests
+  window.ADS = { imageFor, IMAGES, GO }; // for the tests
 })();

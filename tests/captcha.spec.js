@@ -10,7 +10,8 @@ const stage = (page, name) => page.locator(`[data-stage="${name}"]`);
 const hint = (page, name) => stage(page, name).locator(".hint");
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/wixstatic\.com|wix\.com|youtube\.com|ytimg\.com|scratch\.mit\.edu/, (r) => r.abort()); // offline: the page must not need them
+  // offline: the page must not need anything from outside (and the homepage some tests start on must not fetch ads or the counter)
+  await page.route((url) => url.hostname !== "localhost", (r) => r.abort());
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY }));
   await page.clock.install({ time: T0 });
   await page.clock.pauseAt(T0 + 1000);

@@ -7,8 +7,13 @@ const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./hel
 const PIXEL = path.join(__dirname, "fixtures", "pixel.png");
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const WIX = "https://phamtheminh2409.wixsite.com/mysite";
+// wikiepeidia's own places: the only links an ad may have besides the rickroll (js/ads.js GO)
+const OWN = [WIX, "https://phamtheminh2409.wixsite.com/website", "https://dtichoai.wixsite.com/windowsxp", "https://dtichoai.wixsite.com/roblox", "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
+  "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile",
+  ...["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS"].map((c) => `https://www.youtube.com/@${c}`),
+  ...["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ"].map((id) => `https://www.youtube.com/watch?v=${id}`)];
 const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
-const KINDS = ["cat", "catsays", "dog", "fox", "duck", "photo", "meme", "any"];
+const KINDS = ["cat", "catsays", "dog", "fox", "duck", "photo", "meme", "devmeme", "robloxmeme", "imgflip", "memegen", "status", "thumb", "any"];
 const SLOTS = 13;
 
 const ad = (over = {}) => ({ id: 1, style: "saas", brand: "Test Co", headline: "Buy nothing", body: "It's free.",
@@ -19,6 +24,7 @@ const fakeApis = (page, { meme = {} } = {}) => page.route(AD_APIS, (r) => {
   const url = r.request().url();
   if (url.startsWith("https://dog.ceo/api/")) return r.fulfill({ json: { message: "https://images.dog.ceo/breeds/test.jpg", status: "success" } });
   if (url.startsWith("https://randomfox.ca/floof")) return r.fulfill({ json: { image: "https://randomfox.ca/images/1.jpg" } });
+  if (url.startsWith("https://api.imgflip.com/")) return r.fulfill({ json: { success: true, data: { memes: [{ name: "Drake Hotline Bling", url: "https://i.imgflip.com/30b1gx.jpg" }] } } });
   if (url.startsWith("https://meme-api.com/")) return r.fulfill({ json: { title: "Zero drama", url: "https://i.redd.it/test.png", nsfw: false, spoiler: false, ...meme } });
   return r.fulfill({ path: PIXEL, contentType: "image/png" });
 });
@@ -48,7 +54,9 @@ test.describe("assets/ads.json", () => {
       for (const k of ["brand", "headline", "body", "cta", "punch", "emoji"]) expect(a[k], `${a.id}.${k}`).toEqual(expect.any(String));
       expect(STYLES, `${a.id}.style`).toContain(a.style);
       expect(KINDS, `${a.id}.img`).toContain(a.img);
-      if (a.img === "catsays") expect(a.says, `${a.id}.says`).toBeTruthy();
+      if (a.img === "catsays" || a.img === "memegen") expect(a.says, `${a.id}.says`).toBeTruthy();
+      if (a.img === "memegen") expect(a.says.split(" / ").length, `${a.id}.says: top / bottom`).toBe(2);
+      if (a.img === "thumb") expect(a.go, `${a.id}.go: a video to show`).toMatch(/^[\w-]{11}$/);
       // short enough to fit a 320x100 banner without spilling
       expect(a.headline.length, `${a.id}.headline`).toBeLessThanOrEqual(70);
       expect(a.body.length, `${a.id}.body`).toBeLessThanOrEqual(110);
@@ -94,11 +102,42 @@ test.describe("the ad wall", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the only places an ad can take you are the rickroll and the original Wix site, and nothing asks you to type anything", async ({ page }) => {
+  test("every ad that links somewhere goes to one of wikiepeidia's own places", async ({ page }) => {
+    await page.goto("/");
+    const GO = await page.evaluate(() => ADS.GO);
+    expect(Object.values(GO).sort()).toEqual([...OWN].sort());
+    for (const a of ADS.filter((a) => "go" in a)) expect(Object.keys(GO), `${a.id}.go`).toContain(a.go);
+    // each of the places the user asked for has at least one ad
+    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM"])
+      expect(ADS.some((a) => a.go === go), go).toBe(true);
+  });
+
+  test("ads about the channels, games and old sites open them in a new tab, and still tell the joke", async ({ page, context }) => {
+    await context.route(/scratch\.mit\.edu|youtube\.com|roblox\.com/, (r) => r.fulfill({ contentType: "text/html", body: "<title>elsewhere</title>" }));
+    await serveAds(page, [ad({ go: "scratch", cta: "Play on Scratch", punch: "Opens Scratch." })]);
+    await page.goto("/");
+    await ready(page);
+    const first = page.locator("#ads .ad").first();
+    const [tab] = await Promise.all([context.waitForEvent("page"), first.getByRole("link", { name: /Play on Scratch/ }).click()]);
+    await expect(tab).toHaveURL("https://scratch.mit.edu/users/phamtheminh/");
+    await expect(first.locator(".ad-punch")).toHaveText("Opens Scratch.");
+  });
+
+  for (const go of ["toString", "__proto__", "https://example.com/", "javascript:alert(1)", "nowhere"]) {
+    test(`an ad with go: ${JSON.stringify(go)} gets no link, just the joke button`, async ({ page }) => {
+      await serveAds(page, [ad({ go })]);
+      await page.goto("/");
+      await ready(page);
+      await expect(page.locator("#ads a")).toHaveCount(0);
+      await expect(page.locator("#ads .ad").first().getByRole("button", { name: "Do it" })).toBeVisible();
+    });
+  }
+
+  test("the only places an ad can take you are the rickroll and wikiepeidia's own places, and nothing asks you to type anything", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     for (const a of await page.locator("#ads a").all()) {
-      expect([RICK, WIX]).toContain(await a.getAttribute("href"));
+      expect([RICK, ...OWN]).toContain(await a.getAttribute("href"));
       await expect(a).toHaveAttribute("target", "_blank");
       await expect(a).toHaveAttribute("rel", "noreferrer");
     }
@@ -118,8 +157,9 @@ test.describe("the ad wall", () => {
 
   test("the Wix museum ad opens the original 2020 Wix site in a new tab, and still tells the joke", async ({ page, context }) => {
     await context.route(/wixsite\.com/, (r) => r.fulfill({ contentType: "text/html", body: "<title>Mysite</title>" }));
-    const museum = ADS.find((a) => a.wix);
-    expect(museum.headline).toMatch(/ORIGINAL WIX SITE/);
+    const museum = ADS.find((a) => a.go === "wix");
+    expect(museum.headline).toMatch(/ORIGINAL RICKROLL SITE \(ARCHIVE, 2020\)/);
+    expect(museum.body).toMatch(/Archived 31\/8\/2020 at 11:56 AM/);
     await serveAds(page, [museum]);
     await page.goto("/");
     await ready(page);
@@ -231,7 +271,7 @@ test.describe("random pictures", () => {
     await scrollAll(page);
     await expect(page.locator("#ads .ad-img img.in")).toHaveCount(SLOTS);
     for (const img of await page.locator("#ads .ad-img img").all()) {
-      await expect(img).toHaveAttribute("alt", /^(A random|Meme: )/);
+      await expect(img).toHaveAttribute("alt", /^(A random|Meme|HTTP \d{3}, explained by a (cat|dog)$|Video thumbnail$)/);
       await expect(img).toHaveAttribute("src", /^https:\/\//);
     }
   });
@@ -274,6 +314,19 @@ test.describe("random pictures", () => {
     expect(await src("dog")).toBe("https://images.dog.ceo/breeds/test.jpg");
     expect(await src("fox")).toBe("https://randomfox.ca/images/1.jpg");
     expect(await src("meme")).toBe("https://i.redd.it/test.png");
+    expect(await src("devmeme")).toBe("https://i.redd.it/test.png");
+    expect(await src("robloxmeme")).toBe("https://i.redd.it/test.png");
+    expect(await src("imgflip")).toBe("https://i.imgflip.com/30b1gx.jpg");
+    // memegen: the ad's own two lines, in memegen's escapes (space _, _ __, - --, ? ~q, / ~s, " '')
+    expect(await src("memegen", { meme: "drake", says: 'one song / 30 songs? at_once - "a/b"' }))
+      .toBe("https://api.memegen.link/images/drake/one_song/30_songs~q_at__once_--_''a~sb''.png?width=600");
+    expect(await src("memegen", { meme: "not-a-template", says: "a / b" })).toMatch(/^https:\/\/api\.memegen\.link\/images\/rollsafe\/a\/b\.png/);
+    expect(await src("memegen", { meme: "drake" })).not.toMatch(/memegen/); // nothing to say: any other picture
+    expect(await src("status")).toMatch(/^https:\/\/http\.(cat|dog)\/\d{3}\.jpg$/);
+    expect(await src("status", { code: 301 })).toMatch(/^https:\/\/http\.(cat|dog)\/301\.jpg$/); // "Moved Permanently", for the site that moved
+    expect(await src("status", { code: 999 })).toMatch(/\/\d{3}\.jpg$/);
+    expect(await src("thumb", { go: "e4S8x04DYkg" })).toBe("https://i.ytimg.com/vi/e4S8x04DYkg/mqdefault.jpg");
+    expect(await src("thumb", { go: "scratch" })).not.toMatch(/ytimg/); // not a video: any other picture
     expect(await src("nonsense")).toMatch(/^https:\/\//); // unknown kind: any source
     // every call is a new picture (a new random URL), so the same ad never shows the same image twice
     expect(await src("cat")).not.toBe(await src("cat"));

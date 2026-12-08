@@ -52,6 +52,15 @@
   .marquee:hover .unit, .marquee:focus-within .unit { animation-play-state: paused; }
   @keyframes marquee { to { transform: translateX(-100%); } }
   @media (prefers-reduced-motion: reduce) { .marquee .unit { animation: none; } }
+  /* Wix "text mask" from the updated site (/website): Avenir (Wix's own file), filled with an 80° gradient,
+     dark green into grey. The links take the same fill. */
+  @font-face { font-family: Avenir-Wix; font-display: swap; font-weight: 400;
+    src: url(https://static.parastorage.com/fonts/v2/af36905f-3c92-4ef9-b0c1-f91432f16ac1/v1/avenir-lt-w01_35-light1475496.woff2) format("woff2"); }
+  .moved { position: absolute; top: 530px; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center; overflow-wrap: anywhere;
+    font: 36px/1.25 Avenir-Wix, Avenir, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(80deg, #004d26, #808080 75%, #8c8c8c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .moved a { color: inherit; text-decoration: none; }
+  .moved a:hover, .moved a:focus-visible { text-decoration: underline; text-decoration-color: #808080; }
   .sound { position: absolute; right: 19px; bottom: 19px; width: 32px; height: 32px; border: 0; border-radius: 50%;
     background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer; }
 
@@ -91,6 +100,7 @@
     .social { justify-content: center; padding: 16px; }
     .box { position: relative; left: 0; height: 70vh; height: 70svh; } /* svh: no jumping when the address bar hides */
     .box h1 { position: relative; inset: auto; padding: 24px; font-size: 26px; }
+    .moved { position: relative; top: auto; padding: 0 12px 24px; font-size: 15px; } /* relative: drawn above the video; 15px keeps each URL on one line */
     .sound { width: 48px; height: 48px; font-size: 22px; } /* thumb-sized */
     .marquee { top: 40px; height: 44px; font-size: 30px; line-height: 44px; }
     .social { gap: 4px; }
@@ -146,6 +156,8 @@
       <source src="https://video.wixstatic.com/video/481820_ca1bceebbaa64c23a988ee2a33e0e956/720p/mp4/file.mp4">
     </video>
     <h1><a href="https://www.youtube.com/watch?v=WIfiOK6murs&amp;t=46s" target="_blank" rel="noreferrer"><span data-i18n="home.watch">WATCH ON YOUTUBE</span><br>https://www.youtube.com/watch?v=WIfiOK6murs&amp;t=46s</a></h1>
+    <!-- the 2020 Wix site was archived and the Wix copy moved on; this is the notice from the new one, in its own look -->
+    <p class="moved"><span data-i18n="home.moved">SITE MOVED to</span> <a href="https://phamtheminh2409.wixsite.com/website" target="_blank" rel="noreferrer">https://phamtheminh2409.wixsite.com/website</a><br><span data-i18n="home.movedAnd">and</span> <a href="https://phamtheminh2409.wixsite.com/mysite" target="_blank" rel="noreferrer">https://phamtheminh2409.wixsite.com/mysite</a> <span data-i18n="home.archived">is the archive on Aug 31 2020 at 11h56am</span></p>
     <button class="sound" id="sound" type="button" aria-label="Turn sound on" data-i18n-attr="aria-label:home.soundOn">🔇</button>
   </div>
   <!-- Wix "text marquee": one line looping right to left; copies 2-4 only fill the gap, so screen readers and Tab skip them -->
@@ -171,7 +183,7 @@
 <div class="real"><a href="html/captcha.html" data-i18n="home.real">View my real profile</a></div>
 
 <!-- global visitor counter (js/visits.js); stays hidden if the counter service can't be reached -->
-<p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true" data-i18n="home.visits">HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
+<p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true" data-i18n="home.visits">HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020, 11:56 AM</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
 
 <!-- translations: the browser's language picks English, Vietnamese, French or Chinese (js/i18n.js) -->
 <script src="js/i18n.js"></script>

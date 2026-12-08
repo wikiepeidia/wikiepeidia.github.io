@@ -106,6 +106,31 @@ test("the whole WATCH ON YOUTUBE block is one link to the video", async ({ page,
   await expect(tab).toHaveTitle("yt");
 });
 
+test("SITE MOVED: the updated Wix site and the 2020 archive, in the new site's text-mask look", async ({ page, context }) => {
+  await page.goto("/");
+  const moved = page.locator(".box .moved");
+  await expect(moved).toBeVisible();
+  await expect(moved).toHaveText(/^SITE MOVED to https:\/\/phamtheminh2409\.wixsite\.com\/website\s*and https:\/\/phamtheminh2409\.wixsite\.com\/mysite is the archive on Aug 31 2020 at 11h56am$/);
+  const links = moved.locator("a");
+  await expect(links).toHaveCount(2);
+  await expect(links.nth(0)).toHaveAttribute("href", "https://phamtheminh2409.wixsite.com/website");
+  await expect(links.nth(1)).toHaveAttribute("href", "https://phamtheminh2409.wixsite.com/mysite");
+  for (const a of await links.all()) await expect(a).toHaveAttribute("target", "_blank");
+  // Avenir, an 80° gradient from dark green to grey showing through the letters
+  const look = await moved.evaluate((el) => { const s = getComputedStyle(el); return { font: s.fontFamily, bg: s.backgroundImage, clip: s.backgroundClip || s.webkitBackgroundClip, color: s.color }; });
+  expect(look.font).toMatch(/^Avenir-Wix/);
+  expect(look.bg).toBe("linear-gradient(80deg, rgb(0, 77, 38), rgb(128, 128, 128) 75%, rgb(140, 140, 140))");
+  expect(look.clip).toBe("text");
+  expect(look.color).toBe("rgba(0, 0, 0, 0)");
+  // below WATCH ON YOUTUBE, inside the video box
+  const [h1, box, notice] = await Promise.all([".box h1", ".box", ".box .moved"].map((s) => page.locator(s).boundingBox()));
+  expect(notice.y).toBeGreaterThan(h1.y + h1.height - 1);
+  expect(notice.y + notice.height).toBeLessThanOrEqual(box.y + box.height);
+  await context.route(/wixsite\.com/, (r) => r.fulfill({ contentType: "text/html", body: "<title>wix</title>" }));
+  const [tab] = await Promise.all([context.waitForEvent("page"), links.nth(0).click()]);
+  await expect(tab).toHaveURL("https://phamtheminh2409.wixsite.com/website");
+});
+
 test.describe("background video source", () => {
   const videoRequests = (page) => {
     const asked = [];
@@ -348,7 +373,7 @@ test.describe("phone", () => {
   test("nothing sticks out sideways", async ({ page }) => {
     await page.goto("/");
     const width = page.viewportSize().width;
-    for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".real a", ".marquee"]) {
+    for (const sel of [".wix-ad", "#yt", ".social", ".box", ".box h1", ".moved", ".real a", ".marquee"]) {
       const box = await page.locator(sel).boundingBox();
       expect(box.x, sel).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, sel).toBeLessThanOrEqual(width);

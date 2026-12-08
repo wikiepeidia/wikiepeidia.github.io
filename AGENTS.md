@@ -24,7 +24,9 @@ Key behaviours you must not break:
   calls `/hit` (adds a visit); everywhere else (local copies, tests) calls `/get`. After the first read it opens the
   `/stream` server-sent events feed, so the number rolls up live. If the service fails, the counter stays hidden.
 - **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video
-  (`"rick": true`) or the original 2020 Wix site (`"wix": true`, https://phamtheminh2409.wixsite.com/mysite).
+  (`"rick": true`) or one of wikiepeidia's own places (`"go": "<key>"`, keys and URLs in the `GO` list in
+  `js/ads.js`: the YouTube channels, the profile's videos, Scratch, Roblox and the old Wix sites, `"wix"` being the
+  2020 original). URLs live only in `GO`, never in the ad files; `tests/ads.spec.js` holds the same list.
   Never add scammy wording (passwords, cards, bank, "you won", urgency, log in, etc.). Tests enforce this.
 - **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
   When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.
@@ -59,7 +61,7 @@ How it works (`js/i18n.js`):
 - Text made in JS: `I18N.t("key", "English text", { n: 3 })`. `{n}`-style placeholders must appear in every
   language. A value may also be an array (e.g. a list of random jokes); keep the same length in every language.
 - The parody ads: `assets/ads.json` is English; `assets/ads.vi.json`, `ads.fr.json`, `ads.zh.json` are the same ads
-  (same ids, order, `style`, `img`, `emoji`, `rick`, and `says` kept in English) with translated
+  (same ids, order, `style`, `img`, `emoji`, `rick`, `go`, `meme`, and `says` kept in English) with translated
   `brand/headline/body/cta/punch`. Add, remove or edit an ad in **all four files**. Limits: headline ≤ 70,
   body ≤ 110, cta ≤ 24 characters.
 - Script order on each page: `js/i18n.js`, then the page's dictionary, then the page's own scripts.

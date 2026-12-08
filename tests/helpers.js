@@ -6,7 +6,7 @@ const WIX_VIDEO = /video\.wixstatic\.com/;
 const YT_EMBED = /youtube\.com\/embed\//;
 const YT_ANY = /youtube\.com|ytimg\.com|googlevideo\.com|ggpht\.com/;
 // the random-picture APIs the parody ads use (js/ads.js)
-const AD_APIS = /cataas\.com|dog\.ceo|randomfox\.ca|random-d\.uk|picsum\.photos|meme-api\.com|redd\.it/;
+const AD_APIS = /cataas\.com|dog\.ceo|randomfox\.ca|random-d\.uk|picsum\.photos|meme-api\.com|redd\.it|imgflip\.com|memegen\.link|http\.cat|http\.dog|ytimg\.com/;
 // the global visitor counter (js/visits.js)
 const COUNTER = /abacus\.jasoncameron\.dev/;
 const TINY = path.join(__dirname, "fixtures", "tiny.mp4"); // 3 s test clip standing in for the 40 MB rickroll

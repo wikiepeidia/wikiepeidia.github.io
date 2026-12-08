@@ -16,8 +16,8 @@
   const draw = () => {
     const digits = [...String(value).padStart(6, "0")];
     if (odo.children.length !== digits.length) odo.innerHTML = STRIP.repeat(digits.length); // a new digit: start from 0
-    // the site went up on 31 August 2020
-    text.textContent = I18N.t("visits.sr", "How many people got rickrolled since 31/8/2020: {n}", { n: value.toLocaleString(I18N.lang) });
+    // the site went up on 31 August 2020 at 11:56 AM
+    text.textContent = I18N.t("visits.sr", "How many people got rickrolled since 31/8/2020, 11:56 AM: {n}", { n: value.toLocaleString(I18N.lang) });
     if (!inView) return; // it rolls once people can see it
     const opening = !box.hasAttribute("data-rolled");
     void odo.offsetWidth; // let the browser see the old position, so it animates to the new one
