@@ -7,6 +7,7 @@ const link = (url, inner) => `<li><a href="${url}" target="_blank" rel="noreferr
 // One chip: icon + name. flags (data.js): "plate", "wide" style the icon; "rare" = crossed out on the README
 const chip = ([name, url, icon, flags = ""]) => {
   const has = (f) => flags.split(" ").includes(f);
+  if (has("say")) name = t(`name.${name}`, name);
   const cls = ["plate", "wide"].filter(has).join(" ");
   return link(url, `${icon ? `<img src="${icon}" alt=""${cls ? ` class="${cls}"` : ""} width="22" height="22" loading="lazy">` : ""}${name}`
     + (has("rare") ? `<small class="rare">${t("pro.rare", "rarely used")}</small>` : ""));

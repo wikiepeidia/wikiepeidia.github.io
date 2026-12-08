@@ -7,3 +7,6 @@ Everything about this repo (structure, the captcha gate, the live counter, tests
 The rule that's easiest to miss: **every user-facing string ships in English, Vietnamese, French and Chinese in the
 same change** (`data-i18n*` attributes or `I18N.t()`, plus `js/i18n/<page>.js`; ads in all four `assets/ads*.json`).
 The language comes only from the browser settings; never add a language switcher. Run `npx playwright test tests/i18n.spec.js`.
+
+The profile's tools, socials and games come **only** from the GitHub profile README, copied exactly (names, links,
+icons, order). Never invent or "fill in" items; the `@live` test in `tests/profile.spec.js` checks it.

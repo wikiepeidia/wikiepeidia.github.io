@@ -327,6 +327,7 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .links a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
 #social-list a { display: flex; align-items: center; gap: 8px; padding-left: 12px; }
 #social-list img { width: 20px; height: 20px; transition: transform .3s var(--ease); }
+#social-list img.wide { width: 46px; } /* the Scratch wordmark */
 #social-list a:hover img { transform: scale(1.2) rotate(-8deg); }
 #support-list a { padding: 0; border: 0; background: none; } /* the badge image is the button */
 #support-list img { display: block; height: 44px; width: auto; border-radius: 8px; }

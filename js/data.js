@@ -4,7 +4,6 @@ const USER = "wikiepeidia";
 const README = `https://raw.githubusercontent.com/${USER}/${USER}`; // the README repo; its branches hold the generated graphs
 const img = (file) => `${README}/main/images/${file}`; // the README's own icons
 const dev = (file) => `https://raw.githubusercontent.com/devicons/devicon/v2.18.0/icons/${file}`;
-const cv = (name) => `https://raw.githubusercontent.com/danielcranney/readme-generator/main/public/icons/skills/${name}-colored.svg`;
 
 const metrics = (file) => `${README}/metrics-output/images/${file}`;
 const activity = (theme) =>
@@ -12,9 +11,11 @@ const activity = (theme) =>
 const quote = (theme) => `https://quotes-github-readme.vercel.app/api?type=horizontal&theme=${theme}`;
 
 const SITE = {
-  // Grouped like the README table. Item: [name, link, icon, flags?]. No icon = text-only chip.
+  // tools, socials and games are copied from the README tables (github.com/wikiepeidia/wikiepeidia): same groups, same
+  // items, same icons, nothing added. Item: [name, link, icon, flags?]. No icon = text-only chip.
   // flags (space-separated): "plate" = the icon is drawn for light backgrounds, so it gets a light tile in dark mode;
-  // "rare" = crossed out on the README: I know it, but rarely use it; "wide" = a wordmark, not a square icon.
+  // "rare" = crossed out on the README: I know it, but rarely use it; "wide" = a wordmark, not a square icon;
+  // "say" = the name has words in it, translated in js/i18n/profile.js ("name.<name>").
   tools: [
     {
       group: "Frontend", items: [
@@ -36,10 +37,22 @@ const SITE = {
       ],
     },
     {
+      group: "Frameworks & libraries", items: [
+        ["PyTorch", "https://pytorch.org/", dev("pytorch/pytorch-original.svg")],
+        ["TensorFlow", "https://www.tensorflow.org/", dev("tensorflow/tensorflow-original.svg")],
+        ["Hugging Face Transformers", "https://huggingface.co/docs/transformers", img("robo-bear.png")],
+        ["Spring Boot", "https://spring.io/projects/spring-boot", dev("spring/spring-original.svg")],
+        ["Node.js", "https://nodejs.org/", img("nodejs.svg")],
+        ["npm", "https://www.npmjs.com/", dev("npm/npm-original-wordmark.svg")],
+        ["Flask", "https://flask.palletsprojects.com/", img("flask-tile.svg")],
+        ["Elasticsearch", "https://www.elastic.co/elasticsearch", dev("elasticsearch/elasticsearch-original.svg")],
+      ],
+    },
+    {
       group: "Database", items: [
         ["PostgreSQL", "https://www.postgresql.org/", dev("postgresql/postgresql-original.svg")],
         ["Neon Postgres", "https://neon.com/", img("neon.svg")],
-        ["SQLite", "https://www.sqlite.org/", dev("sqlite/sqlite-original.svg")],
+        ["SQLite", "https://www.sqlite.org/", img("sqlite-tile.svg")],
       ],
     },
     {
@@ -99,7 +112,7 @@ const SITE = {
       group: "Local AI models", items: [
         ["Qwen", "https://huggingface.co/Qwen", img("qwen-tile.svg")],
         ["Meta Llama", "https://www.llama.com/", img("llama-tile.svg")],
-        ["Florence-2 (vision)", "https://huggingface.co/microsoft/Florence-2-base", img("florence-2-tile.svg")],
+        ["Florence-2 (vision)", "https://huggingface.co/microsoft/Florence-2-base", img("florence-2-tile.svg"), "say"],
         ["Phi-3", "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct", img("phi-3-tile.svg")],
       ],
     },
@@ -110,7 +123,7 @@ const SITE = {
         ["GGUF", "https://huggingface.co/docs/hub/gguf", img("gguf-tile.svg")],
         ["Unsloth", "https://github.com/unslothai/unsloth", img("unsloth-sticker.png")],
         ["LoRA / QLoRA (PEFT)", "https://github.com/huggingface/peft", img("lora-tile.svg")],
-        ["AdamW optimizer", "https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html", img("adamw-tile.svg")],
+        ["AdamW optimizer", "https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html", img("adamw-tile.svg"), "say"],
       ],
     },
     {
@@ -141,17 +154,6 @@ const SITE = {
         ["LineageOS", "https://lineageos.org/", img("lineageos-rare.png"), "rare"],
         ["iOS", "https://www.apple.com/ios/", img("ios-rare-tile.svg"), "rare"],
         ["iPadOS", "https://www.apple.com/ipados/", img("ipados-rare-tile.svg"), "rare"],
-      ],
-    },
-    {
-      // Not on the README, but on my CV and in the projects below
-      group: "Frameworks & libraries", items: [
-        ["PyTorch", "https://pytorch.org/", cv("pytorch")], ["TensorFlow", "https://www.tensorflow.org/", cv("tensorflow")],
-        ["Hugging Face", "https://huggingface.co/", cv("huggingface")], ["Spring Boot", "https://spring.io/projects/spring-boot", cv("springboot")],
-        ["Flask", "https://flask.palletsprojects.com/", cv("flask"), "plate"], ["FastAPI", "https://fastapi.tiangolo.com/", cv("fastapi")],
-        ["Elasticsearch", "https://www.elastic.co/elasticsearch"], ["MySQL", "https://www.mysql.com/", cv("mysql"), "plate"],
-        ["Node.js", "https://nodejs.org/", cv("nodejs")], ["MongoDB", "https://www.mongodb.com/", cv("mongodb")],
-        ["C", "https://en.cppreference.com/w/c", cv("c")], ["Linux", "https://kernel.org/", cv("linux")], ["Vim", "https://www.vim.org/", cv("vim")],
       ],
     },
   ],
@@ -278,7 +280,7 @@ const SITE = {
       group: "Developer profiles", items: [
         ["GitHub", "https://www.github.com/wikiepeidia", img("social/github.svg")],
         ["GitLab", "https://www.gitlab.com/wikiepeidia", img("social/gitlab.svg")],
-        ["Scratch", "https://scratch.mit.edu/users/phamtheminh/", img("social/scratch.svg")],
+        ["Scratch", "https://scratch.mit.edu/users/phamtheminh/", img("social/scratch.svg"), "wide"],
         ["Hugging Face", "https://huggingface.co/wikiepeidia", img("hugging-face-tile.svg")],
       ],
     },
@@ -310,18 +312,24 @@ const SITE = {
       },
       {
         group: "Sandbox playground", items: [
+          ["Roblox Studio", "https://create.roblox.com/", img("games/roblox-studio.svg")],
           ["BeamNG.drive", "https://www.beamng.com/game/", img("games/beamng.png")],
           ["Floating Sandbox", "https://floatingsandbox.com/", img("games/floating-sandbox.png")],
           ["Google Search", "https://www.google.com/", img("games/google-search.svg")],
           ["Google Images", "https://images.google.com/", img("games/google-images.svg"), "wide"],
           ["Gboard", "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin", img("games/gboard.svg")],
           ["Google Translate", "https://translate.google.com/", img("games/google-translate.svg")],
-          ["AI chatbots (all of them)", "https://en.wikipedia.org/wiki/Chatbot", img("games/ai-chatbot.svg")],
+          ["AI chatbots (all of them)", "https://en.wikipedia.org/wiki/Chatbot", img("games/ai-chatbot.svg"), "say"],
         ],
       },
       {
         group: "Nostalgic", items: [
           ["Bee Swarm Simulator", "https://www.roblox.com/games/1537690962/Bee-Swarm-Simulator", img("games/bee-swarm.png")],
+          ["BeamNG.drive", "https://www.beamng.com/game/", img("games/beamng.png")],
+          ["Game 24h (2,574 Flash games saved)", "https://web.archive.org/web/2011/http://game.24h.com.vn/", img("games/game-24h.svg"), "say"],
+          ["Algodoo", "https://www.algodoo.com/", img("games/algodoo-rare.svg"), "rare wide"],
+          ["Garry's Mod", "https://gmod.facepunch.com/", img("games/garrys-mod-rare.svg"), "rare"],
+          ["Pet Rescue Saga", "https://www.king.com/game/petrescue", img("games/pet-rescue-saga-rare.svg"), "rare"],
         ],
       },
     ],

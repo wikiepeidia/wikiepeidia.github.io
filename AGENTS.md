@@ -28,6 +28,14 @@ Key behaviours you must not break:
 - **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
   When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.
 
+> [!IMPORTANT]
+> **The README is the only source for `tools`, `socials` and `games.groups`. Invent nothing.**
+> Copy every group, item, link and icon URL exactly as the README has them, in the same order. Don't add a tool,
+> language, OS, social or game the README doesn't list (no "obvious" extras like C, Linux, Vim or MySQL), don't
+> swap an icon for one you like better, and don't drop items. If the README changes, regenerate these lists from it;
+> don't hand-merge. The `@live` test in `tests/profile.spec.js` fetches the README and fails on any difference.
+> Group names and worded item names (flag `"say"`) are translated: add them to `js/i18n/profile.js` in vi, fr and zh.
+
 ## Languages: English, Vietnamese, French, Chinese (every change, every time)
 
 The site speaks **English (en), Vietnamese (vi), French (fr) and Simplified Chinese (zh)**. The language is picked

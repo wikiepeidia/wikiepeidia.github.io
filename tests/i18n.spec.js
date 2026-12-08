@@ -154,7 +154,8 @@ for (const lang of LANGS) {
       await expect(page.locator("#about h2")).toHaveText(d["h2.about"]);
       await expect(page.locator(".nav ul a").first()).toHaveText(d["nav.about"]);
       await expect(page.locator("dd").first()).toHaveText(d["dd.profession"]);
-      await expect(page.locator("#stack-list h3").nth(2)).toHaveText(d["group.Database"]);
+      await expect(page.locator("#stack-list h3", { hasText: d["group.Database"] })).toHaveCount(1);
+      await expect(page.locator("#game-list a", { hasText: d["name.AI chatbots (all of them)"] })).toHaveCount(1); // worded names too
       await expect(page.locator("#stack-list a", { hasText: "Python" })).toHaveCount(1); // names stay names
       await expect(page.locator("#stack-list .rare").first()).toHaveText(d["pro.rare"]);
       await expect(page.locator("#project-list .project p").first()).toHaveText(d["proj.desc.Internship-project"]);

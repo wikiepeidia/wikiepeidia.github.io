@@ -8,6 +8,7 @@ const GROUPS = ["Frontend", "Backend", "Database", "Testing", "CI/CD & automatio
   "Operating systems", "Frameworks & libraries", "Social media", "Video & streaming", "Developer profiles", "Developing",
   "Sandbox playground", "Nostalgic"];
 const STATS = ["github overview", "wakatime", "rank & streaks", "commits", "activity"];
+const NAMES = ["AI chatbots (all of them)", "Game 24h (2,574 Flash games saved)", "Florence-2 (vision)", "AdamW optimizer"]; // chips flagged "say" in data.js
 const SITES = ["Windows XP fan site", "Roblox site", "mysite", "wikiepeidia shop"];
 // lists in the same order as the English names above
 const keyed = (prefix, names, values) => Object.fromEntries(names.map((n, i) => [`${prefix}.${n}`, values[i]]));
@@ -37,6 +38,7 @@ I18N.add({
     "pro.rare": "ít dùng",
     "pro.legend": "<small class=\"rare\">ít dùng</small> = bị gạch chéo trên README của tôi: tôi biết, nhưng hiếm khi dùng.",
     "pro.top": "lên đầu trang ↑",
+    ...keyed("name", NAMES, ["Chatbot AI (tất cả luôn)", "Game 24h (đã lưu 2.574 game Flash)", "Florence-2 (thị giác)", "Bộ tối ưu AdamW"]),
     ...keyed("group", GROUPS, ["Frontend", "Backend", "Cơ sở dữ liệu", "Kiểm thử", "CI/CD & tự động hóa", "Công cụ phát triển",
       "Công cụ năng suất", "Shell & terminal", "Công cụ AI", "Mô hình AI chạy local", "Công cụ AI chạy local", "GPU đám mây & tính toán",
       "Container & ảo hóa", "Hệ điều hành", "Framework & thư viện", "Mạng xã hội", "Video & livestream", "Hồ sơ lập trình viên",
@@ -117,6 +119,7 @@ I18N.add({
     "pro.rare": "rarement utilisé",
     "pro.legend": "<small class=\"rare\">rarement utilisé</small> = barré sur mon README : je connais, mais je m'en sers rarement.",
     "pro.top": "retour en haut ↑",
+    ...keyed("name", NAMES, ["Chatbots IA (tous)", "Game 24h (2 574 jeux Flash sauvegardés)", "Florence-2 (vision)", "Optimiseur AdamW"]),
     ...keyed("group", GROUPS, ["Frontend", "Backend", "Bases de données", "Tests", "CI/CD & automatisation", "Outils de développement",
       "Outils de productivité", "Shells & terminaux", "Outils d'IA", "Modèles d'IA locaux", "Outillage d'IA locale", "GPU cloud & calcul",
       "Conteneurs & virtualisation", "Systèmes d'exploitation", "Frameworks & bibliothèques", "Réseaux sociaux", "Vidéo & streaming",
@@ -197,6 +200,7 @@ I18N.add({
     "pro.rare": "很少用",
     "pro.legend": "<small class=\"rare\">很少用</small> = 在我的 README 上被划掉：我会，但很少用。",
     "pro.top": "回到顶部 ↑",
+    ...keyed("name", NAMES, ["AI 聊天机器人（全部）", "Game 24h（保存了 2,574 个 Flash 游戏）", "Florence-2（视觉）", "AdamW 优化器"]),
     ...keyed("group", GROUPS, ["前端", "后端", "数据库", "测试", "CI/CD 与自动化", "开发工具", "效率工具", "Shell 与终端", "AI 工具",
       "本地 AI 模型", "本地 AI 工具链", "云 GPU 与算力", "容器与虚拟化", "操作系统", "框架与库", "社交媒体", "视频与直播",
       "开发者主页", "开发中", "沙盒游乐场", "怀旧"]),

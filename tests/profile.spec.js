@@ -152,6 +152,38 @@ test("synced with the README of 7 Dec 2026: crossed-out tools say 'rarely used',
   await expect(page.locator("#social-list a", { hasText: "Roblox" })).toHaveAttribute("href", "https://www.roblox.com/users/186311650/profile");
 });
 
+// Needs the internet. The tools, socials and games must be exactly the README's tables: same groups, same items in
+// the same order, same links and icons. Nothing invented, nothing left out. Fails as soon as the README changes.
+test("@live tools, socials and games match the GitHub profile README exactly", async ({ page }) => {
+  const res = await page.request.get("https://raw.githubusercontent.com/wikiepeidia/wikiepeidia/main/README.md").catch(() => null);
+  test.skip(!res || !res.ok(), "GitHub is not reachable from here");
+  const md = (await res.text()).replace(/\r\n/g, "\n");
+  const unescape = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+  const table = (title) => {
+    const section = md.split("\n## ").find((x) => x.startsWith(title));
+    return [...section.matchAll(/<tr><th[^>]*>(.*?)<\/th><td>(.*?)<\/td><\/tr>/gs)]
+      .map(([, th, td]) => ({
+        group: unescape(th),
+        items: [...td.matchAll(/<a href="([^"]+)"><img ([^>]*)><\/a>/g)].map(([, href, attrs]) => {
+          const a = Object.fromEntries([...attrs.matchAll(/(\w+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
+          const src = a.src.startsWith("http") ? a.src : `https://raw.githubusercontent.com/wikiepeidia/wikiepeidia/main/${a.src}`;
+          return [unescape(a.alt).replace(/ \(rarely used\)$/, ""), unescape(href), src, / \(rarely used\)$/.test(a.alt)];
+        }),
+      }))
+      .filter((g) => g.items.length);
+  };
+  await page.goto("/html/profile.html");
+  const ours = await page.evaluate(() => {
+    const flat = (groups) => groups.map(({ group, items }) => ({
+      group, items: items.map(([name, url, icon, flags = ""]) => [name, url, icon, flags.split(" ").includes("rare")]),
+    }));
+    return { tools: flat(SITE.tools), socials: flat(SITE.socials), games: flat(SITE.games.groups) };
+  });
+  expect(ours.tools).toEqual(table("Languages and tools"));
+  expect(ours.socials).toEqual(table("Socials"));
+  expect(ours.games).toEqual(table("Games"));
+});
+
 test("Games: 'currently playing' is a crashed widget, and Retry just fails a different way", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/html/profile.html");
