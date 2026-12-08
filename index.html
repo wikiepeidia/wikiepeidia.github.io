@@ -72,7 +72,11 @@
     box-shadow: 0 0 0 2px #0b3a82, inset 0 2px 1px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.25);
     color: #fff; font: 900 30px/36px "Arial Black", Arial, sans-serif; font-variant-numeric: tabular-nums;
     text-shadow: 0 2px 0 #0b3a82, 0 0 3px #0b3a82, 0 0 1px #0b3a82; }
-  .odo-d { height: 36px; overflow: hidden; }
+  .odo-d { height: 36px; overflow: hidden; padding: 0 4px; }
+  /* car-odometer drums: a groove between digits, and the last drum in red like a trip meter's tenths */
+  .odo-d + .odo-d { border-left: 2px solid #0b3a82; box-shadow: inset 1px 0 rgba(255,255,255,.4); }
+  .odo-d:last-child { border-radius: 0 10px 10px 0; background: linear-gradient(#ff8a7a, #e0243a 46%, #b3122a 54%, #8f0d20);
+    text-shadow: 0 2px 0 #5c0814, 0 0 3px #5c0814, 0 0 1px #5c0814; }
   .odo-s { display: block; white-space: pre; transform: translateY(calc(var(--n, 0) * -5%)); /* 20 rows, 5% each */
     transition: transform var(--t, 1.4s) cubic-bezier(.15, .75, .25, 1); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

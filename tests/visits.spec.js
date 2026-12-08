@@ -78,6 +78,18 @@ test("ends on the right digits, read off the screen", async ({ page }) => {
   expect(seen).toBe("908172");
 });
 
+test("looks like a car odometer: a groove between digits, the last drum in another colour", async ({ page }) => {
+  await fakeCounter(page, 1337);
+  await page.goto("/");
+  const d = page.locator("#visits .odo-d");
+  await expect(d).toHaveCount(6);
+  await expect(d.first()).toHaveCSS("border-left-width", "0px");
+  for (const i of [1, 2, 3, 4, 5]) await expect(d.nth(i)).toHaveCSS("border-left-style", "solid");
+  const bg = (i) => d.nth(i).evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(await bg(4)).toBe("none");
+  expect(await bg(5)).toContain("gradient");
+});
+
 test("more than a million visitors just grows a digit", async ({ page }) => {
   await fakeCounter(page, 12345678);
   await page.goto("/");
