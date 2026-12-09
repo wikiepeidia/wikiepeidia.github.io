@@ -191,13 +191,13 @@
   <!-- parody ads (js/ads.js + assets/ads.json): every one is labelled, nothing is sold, buttons only tell the joke -->
   <div class="ads" id="ads" data-slots="13">
     <p class="note" data-i18n="home.note1">keep scrolling...</p>
-    <div class="ad-slot" data-size="leaderboard" tabindex="-1"></div>
+    <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
     <p class="note" data-i18n="home.note2">still scrolling...</p>
     <div class="ad-row"><div class="ad-slot" data-size="mobile" tabindex="-1"></div><div class="ad-slot" data-size="mobile" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
     <p class="note" data-i18n="home.note3">almost there. probably.</p>
-    <div class="ad-slot" data-size="leaderboard" tabindex="-1"></div>
+    <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div></div>
     <p class="note" data-i18n="home.note4">ok it's right below. for real this time.</p>
   </div>
@@ -288,8 +288,8 @@
     if (!el || !el.isConnected) return true;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || cs.contentVisibility === "hidden") return true;
-    // only check opacity after the 250ms ad-in fade completes so fresh cards don't false-trigger
-    if (parseFloat(cs.opacity) < 0.05 && (!el._t || Date.now() - el._t > 350)) return true;
+    // only check opacity after entrance/stagger animations settle so fresh cards never false-trigger
+    if (parseFloat(cs.opacity) < 0.05 && (!el._t || Date.now() - el._t > 700)) return true;
     const r = el.getBoundingClientRect();
     return r.width < 2 || r.height < 2;
   };
@@ -311,10 +311,10 @@
     if (adsWall.dataset.blocked === "1") return true; // assets/ads*.json or css/ads.css blocked/neutered
     if (adsWall.hasAttribute("data-ready")) {
       const expected = Number(adsWall.dataset.slots) || 1;
-      const slots = adsWall.querySelectorAll(".ad-slot");
-      if (slots.length < expected) return true; // slots stripped by a :remove() filter (at parse time or later)
+      const baseSlots = adsWall.querySelectorAll(".ad-slot:not([data-extra]):not([data-leaving])");
+      if (baseSlots.length < expected) return true; // base slots stripped by a :remove() filter (at parse time or later)
       for (const row of adsWall.querySelectorAll(".ad-row")) if (isHidden(row)) return true;
-      for (const slot of slots) {
+      for (const slot of adsWall.querySelectorAll(".ad-slot:not([data-leaving])")) {
         if (isHidden(slot)) return true;
         const card = slot.querySelector(".ad, .ad-gone");
         if (!card || isHidden(card)) return true;
@@ -330,11 +330,11 @@
       watched = true;
       const ro = new ResizeObserver(() => checkAds());
       ro.observe(adsWall);
-      adsWall.querySelectorAll(".ad-slot").forEach((s) => ro.observe(s));
+      adsWall.querySelectorAll(".ad-slot:not([data-extra])").forEach((s) => ro.observe(s));
       observers.push(ro);
-      // re-check after the 250ms ad-in fade completes (catches opacity: 0 filters and late document_idle rules)
-      setTimeout(checkAds, 400);
-      setTimeout(checkAds, 1500);
+      // re-check after entrance animations settle (catches opacity: 0 filters and late document_idle rules)
+      setTimeout(checkAds, 800);
+      setTimeout(checkAds, 1600);
     }
   };
   window.__checkAds = checkAds;

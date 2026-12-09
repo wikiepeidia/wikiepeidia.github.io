@@ -48,8 +48,10 @@ test.describe("no false positives when ads work", () => {
   test("normal load (even with external image APIs blocked) keeps the notice hidden", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
-    await expect(page.locator("#ads .ad")).toHaveCount(13);
-    await page.waitForTimeout(600); // past the 250ms ad-in fade and 400ms re-check
+    const count = await page.locator("#ads .ad-slot").count();
+    expect(count).toBeGreaterThanOrEqual(13);
+    await expect(page.locator("#ads .ad")).toHaveCount(count);
+    await page.waitForTimeout(900); // past entrance animations and 800ms re-check
     await expect(page.locator("#pro-note")).toBeHidden();
   });
 
@@ -61,9 +63,11 @@ test.describe("no false positives when ads work", () => {
     await page.goto("/");
     await expect(page.locator("#pro-note")).toBeHidden();
     await expect(page.locator("#ads[data-ready]")).toBeAttached({ timeout: 10_000 });
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(900);
     await expect(page.locator("#pro-note")).toBeHidden();
-    await expect(page.locator("#ads .ad")).toHaveCount(13);
+    const count = await page.locator("#ads .ad-slot").count();
+    expect(count).toBeGreaterThanOrEqual(13);
+    await expect(page.locator("#ads .ad")).toHaveCount(count);
   });
 
   for (const [why, reply] of [["404 missing", { status: 404 }], ["invalid JSON", { body: "<html>oops" }], ["empty array", { json: [] }]]) {

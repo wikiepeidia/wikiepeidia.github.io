@@ -21,6 +21,8 @@
   };
   // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
   const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
+  const WIDTHS = { square: 300, leaderboard: 728, skyscraper: 160, mobile: 320 };
+  const GAP = 24, MAX_EXTRAS = 16;
   const { t, lang } = I18N;
   const WHY = t("ads.why", [
     "You're seeing this because you have eyes.",
@@ -62,11 +64,12 @@
   ];
   const EMOTICONS = [":3", ">:3", "UwU", "OwO", "xD", "o_O", "T_T", ";_;", "^.^", ">:(", "B)", "=^._.^=", "<('.'<)",
     "(>'.')>", "o7", ">:D", ":-P", "(-_-)", "(*_*)", "8-)", "^o^", ">w<", "._.", ":D"];
+  const SHORT_KAOMOJI = KAOMOJI.filter((k) => k.length <= 7);
   const ART_KINDS = ["emoji", "kaomoji", "emoticon"];
-  const pickArt = (ad = {}) => {
+  const pickArt = (ad = {}, compact = false) => {
     const kind = pick(ART_KINDS);
     if (kind === "emoji") return { kind, text: ad.emoji && rand() < 0.4 ? ad.emoji : pick(EMOJIS) };
-    if (kind === "kaomoji") return { kind, text: pick(KAOMOJI) };
+    if (kind === "kaomoji") return { kind, text: pick(compact ? SHORT_KAOMOJI : KAOMOJI) };
     return { kind, text: pick(EMOTICONS) };
   };
   // Chaos captions for when ANY ad randomly rolls a talking cat or memegen template (e.g. a duck ad rolling a dog/drake meme)
@@ -152,7 +155,10 @@
   let all = [], deck = [];
   const next = (avoid) => {
     if (!deck.length) deck = shuffle(all);
-    if (avoid !== undefined && deck.length > 1 && deck[deck.length - 1].id === avoid) deck.unshift(deck.pop());
+    if (avoid !== undefined && all.length > 1 && deck[deck.length - 1].id === avoid) {
+      if (deck.length === 1) deck.push(...shuffle(all.filter((a) => a.id !== avoid)));
+      else deck.unshift(deck.pop());
+    }
     return deck.pop();
   };
 
@@ -163,8 +169,9 @@
     const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
     const link = ad.rick ? RICK : Object.hasOwn(GO, ad.go) ? GO[ad.go] : "";
     const style = STYLES.includes(ad.style) ? pick(STYLES) : ad.style; // valid styles randomize on every draw; unknown ones stay escaped
+    const compact = size === "leaderboard" || size === "mobile";
     const art = pickArt(ad);
-    const flair = pickArt(ad);
+    const flair = pickArt(ad, compact);
     const cta = link
       ? `<a class="ad-cta" href="${link}" target="_blank" rel="noreferrer">${esc(ad.cta)} <span aria-hidden="true">↗</span></a>`
       : `<button class="ad-cta" type="button">${esc(ad.cta)}</button>`;
@@ -213,7 +220,134 @@
     } catch { /* API blocked or down: the emoji/kaomoji/emoticon is the picture */ }
   }), { rootMargin: "400px 0px" });
 
-  window.ADS = { imageFor, randomImage, pickArt, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES }; // for tests & index.html check
+  // Responsive row filler: measures blank horizontal space (wide screens or zoomed-out viewports) and plans
+  // height-matched extra ads so rows pack edge-to-edge without orphan wraps; retracts cleanly when narrowed.
+  const planExtras = (baseSizes, availWidth) => {
+    const avail = Math.floor(availWidth) - 4; // small buffer prevents fractional zoom (67%, 110%, 125%) from wrapping
+    const baseWidth = baseSizes.reduce((sum, s) => sum + (WIDTHS[s] || 300), 0) + Math.max(0, baseSizes.length - 1) * GAP;
+    let rem = avail - baseWidth;
+    if (rem <= 0) return [];
+
+    const hasLead = baseSizes.includes("leaderboard");
+    const hasSky = baseSizes.includes("skyscraper");
+    const allMobile = baseSizes.every((s) => s === "mobile");
+    const extras = [];
+    let last = baseSizes[baseSizes.length - 1];
+
+    while (extras.length < MAX_EXTRAS) {
+      let nextSize = null;
+      if (hasLead) {
+        if (rem >= WIDTHS.leaderboard + GAP) nextSize = "leaderboard";
+        else if (rem >= WIDTHS.mobile + GAP) nextSize = "mobile";
+      } else if (allMobile) {
+        if (rem >= WIDTHS.mobile + GAP) nextSize = "mobile";
+      } else if (hasSky) {
+        const prefer = last === "skyscraper" ? "square" : "skyscraper";
+        const alt = prefer === "square" ? "skyscraper" : "square";
+        if (rem >= WIDTHS[prefer] + GAP) nextSize = prefer;
+        else if (rem >= WIDTHS[alt] + GAP) nextSize = alt;
+      } else {
+        if (rem >= WIDTHS.square + GAP) nextSize = "square";
+      }
+      if (!nextSize) break;
+      extras.push(nextSize);
+      rem -= WIDTHS[nextSize] + GAP;
+      last = nextSize;
+    }
+    return extras;
+  };
+
+  const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const syncRow = (row, animate) => {
+    const base = [...row.querySelectorAll(".ad-slot:not([data-extra])")];
+    if (!base.length) return;
+    // clear any half-finished exit ghosts before measuring so rapid resize/zoom stays exact
+    row.querySelectorAll(".ad-slot[data-leaving]").forEach((el) => el.remove());
+
+    const baseSizes = base.map((s) => s.dataset.size || "square");
+    const want = planExtras(baseSizes, row.clientWidth);
+    const have = [...row.querySelectorAll(".ad-slot[data-extra]")];
+    if (have.length === want.length && have.every((s, i) => s.dataset.size === want[i])) return;
+
+    const doMotion = animate && !reducedMotion();
+    const rowRect = doMotion ? row.getBoundingClientRect() : null;
+    const oldRects = new Map();
+    if (doMotion) {
+      for (const s of [...base, ...have]) oldRects.set(s, s.getBoundingClientRect());
+    }
+
+    let keep = 0;
+    while (keep < have.length && keep < want.length && have[keep].dataset.size === want[keep]) keep++;
+    const leaving = have.slice(keep);
+    const toAdd = want.slice(keep);
+
+    // Pin leaving extras out of flex flow so surviving cards FLIP-glide smoothly while extras exit faster (200ms)
+    for (const s of leaving) {
+      if (doMotion && typeof s.animate === "function") {
+        const r = oldRects.get(s);
+        s.dataset.leaving = "1";
+        s.style.cssText = `position:absolute;left:${r.left - rowRect.left}px;top:${r.top - rowRect.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;`;
+        const anim = s.animate(
+          [
+            { opacity: 1, transform: "scale(1) translateY(0)", filter: "blur(0px)" },
+            { opacity: 0, transform: "scale(0.86) translateY(10px)", filter: "blur(4px)" },
+          ],
+          { duration: 200, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+        );
+        anim.onfinish = () => s.remove();
+        anim.oncancel = () => s.remove();
+      } else {
+        s.remove();
+      }
+    }
+
+    const added = [];
+    for (const size of toAdd) {
+      const slot = document.createElement("div");
+      slot.className = "ad-slot";
+      slot.dataset.size = size;
+      slot.dataset.extra = "1";
+      slot.tabIndex = -1;
+      row.append(slot);
+      render(slot, next());
+      added.push(slot);
+    }
+
+    if (doMotion) {
+      const survivors = [...base, ...have.slice(0, keep)];
+      for (const s of survivors) {
+        const prev = oldRects.get(s);
+        if (!prev) continue;
+        const curr = s.getBoundingClientRect();
+        const dx = prev.left - curr.left, dy = prev.top - curr.top;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          s.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }],
+            { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+          );
+        }
+      }
+      added.forEach((slot, idx) => {
+        const card = slot.firstElementChild;
+        if (!card || typeof card.animate !== "function") return;
+        card.animate(
+          [
+            { opacity: 0, transform: "translateY(14px) scale(0.92)", filter: "blur(4px)" },
+            { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0px)" },
+          ],
+          { duration: 360, delay: Math.min(idx * 45, 220), easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }
+        );
+      });
+    }
+  };
+
+  const syncRows = (animate = true) => {
+    if (!wall || !all.length || !wall.hasAttribute("data-ready")) return;
+    wall.querySelectorAll(".ad-row").forEach((row) => syncRow(row, animate));
+  };
+
+  window.ADS = { imageFor, randomImage, pickArt, planExtras, syncRows, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES }; // for tests & index.html check
 
   const wall = document.getElementById("ads");
   if (!wall) return;
@@ -239,13 +373,26 @@
     } else if (e.target.closest(".ad-x")) {
       // closing an ad just gets you a different one, like the real thing
       const slot = ad.closest(".ad-slot");
-      if (!slot) return;
+      if (!slot || slot.dataset.leaving) return;
       const closedId = ad.ad?.id;
       slot.innerHTML = `<p class="ad-gone" role="status">${esc(t("ads.closed", "Ad closed. Finding you a worse one…"))}</p>`;
       slot.focus(); // the button is gone; keep keyboard users in the same spot
-      setTimeout(() => { if (slot.isConnected) { render(slot, next(closedId)); window.__checkAds?.(); } }, 900);
+      setTimeout(() => { if (slot.isConnected && !slot.dataset.leaving) { render(slot, next(closedId)); window.__checkAds?.(); } }, 900);
     }
   });
+
+  // React to window resize and browser zoom (Ctrl+-/Ctrl++ changes wall.clientWidth & visualViewport)
+  let resizeTimer = 0, lastWidth = -1;
+  const onResize = () => {
+    const w = Math.round(wall.clientWidth);
+    if (w === lastWidth) return;
+    lastWidth = w;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => syncRows(true), 80);
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(onResize).observe(wall);
+  addEventListener("resize", onResize);
+  window.visualViewport?.addEventListener("resize", onResize);
 
   // the ads in the visitor's language (assets/ads.<lang>.json), or the English ones if that file is missing
   const load = (url) => fetch(url).then((r) => {
@@ -271,6 +418,8 @@
       }
       slots.forEach((slot) => render(slot, next()));
       wall.dataset.ready = "";
+      lastWidth = Math.round(wall.clientWidth);
+      syncRows(false); // immediately fill blank horizontal space for the initial viewport/zoom
       window.__checkAds?.();
     })
     .catch((err) => {
