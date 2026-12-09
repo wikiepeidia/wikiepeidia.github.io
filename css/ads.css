@@ -27,10 +27,20 @@
 .ad-i[aria-expanded="true"] { color: var(--fg); }
 .ad :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
-/* picture: the emoji is always there underneath, the random picture fades in over it when (if) it arrives */
+/* picture: random emoji/kaomoji/emoticon art sits underneath, random picture fades in over it, and a mini flair sticker stays visible */
 .ad-img { position: relative; flex: none; display: grid; place-items: center; overflow: hidden;
   background: linear-gradient(135deg, color-mix(in srgb, var(--cta-bg) 35%, var(--bg)), color-mix(in srgb, var(--fg) 12%, var(--bg))); }
-.ad-emoji { font-size: 44px; line-height: 1; }
+.ad-emoji { font-size: 44px; line-height: 1; text-align: center; user-select: none; }
+.ad-emoji.art-kaomoji, .ad-emoji.art-emoticon { max-width: calc(100% - 12px); padding: 4px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent); color: var(--fg);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, system-ui, sans-serif; font-weight: 700; line-height: 1.2;
+  overflow-wrap: anywhere; }
+.ad-emoji.art-kaomoji { font-size: 18px; }
+.ad-emoji.art-emoticon { font-size: 26px; letter-spacing: .04em; }
+.ad-flair { position: absolute; right: 6px; bottom: 6px; z-index: 1; max-width: calc(100% - 12px); padding: 2px 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, .74); color: #fff; font: 700 12px/1.25 ui-monospace, "Cascadia Mono", Consolas, system-ui, sans-serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; user-select: none; }
+.ad-flair.art-emoji { font-size: 14px; padding: 2px 5px; }
 .ad-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
 .ad-img img.in { opacity: 1; }
 
@@ -52,6 +62,8 @@
 .ad-square .ad-img { height: 150px; }
 .ad-skyscraper { width: 160px; min-height: 600px; }
 .ad-skyscraper .ad-img { height: 200px; }
+.ad-skyscraper .ad-emoji.art-kaomoji { font-size: 15px; }
+.ad-skyscraper .ad-emoji.art-emoticon { font-size: 22px; }
 .ad-skyscraper .ad-h { font-size: 19px; }
 .ad-skyscraper .ad-b { -webkit-line-clamp: 8; }
 .ad-skyscraper .ad-copy { flex: 1; }
@@ -59,6 +71,9 @@
 .ad-leaderboard { width: 728px; display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr; }
 .ad-leaderboard .ad-bar { grid-column: 1 / -1; }
 .ad-leaderboard .ad-img { width: 96px; height: 100%; min-height: 96px; }
+.ad-leaderboard .ad-emoji.art-kaomoji, .ad-mobile .ad-emoji.art-kaomoji { font-size: 12px; padding: 3px 5px; }
+.ad-leaderboard .ad-emoji.art-emoticon, .ad-mobile .ad-emoji.art-emoticon { font-size: 18px; padding: 3px 6px; }
+.ad-leaderboard .ad-flair, .ad-mobile .ad-flair { right: 4px; bottom: 4px; max-width: calc(100% - 8px); font-size: 10px; padding: 1px 5px; }
 .ad-leaderboard .ad-copy { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-content: center; }
 .ad-leaderboard .ad-copy > :not(.ad-cta) { grid-column: 1; }
 .ad-leaderboard .ad-cta { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }

@@ -1,6 +1,7 @@
 // The parody ad wall on the homepage (js/ads.js + assets/ads.json): funny, random, clearly fake, never a scam.
 const { test, expect } = require("@playwright/test");
 const path = require("path");
+const AxeBuilder = require("@axe-core/playwright").default;
 const ADS = require("../assets/ads.json");
 const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./helpers");
 
@@ -10,8 +11,8 @@ const WIX = "https://phamtheminh2409.wixsite.com/mysite";
 // wikiepeidia's own places: the only links an ad may have besides the rickroll (js/ads.js GO)
 const OWN = [WIX, "https://phamtheminh2409.wixsite.com/website", "https://dtichoai.wixsite.com/windowsxp", "https://dtichoai.wixsite.com/roblox", "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
   "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile",
-  ...["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS"].map((c) => `https://www.youtube.com/@${c}`),
-  ...["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ"].map((id) => `https://www.youtube.com/watch?v=${id}`)];
+  ...["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868"].map((c) => `https://www.youtube.com/@${c}`),
+  ...["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ", "Nqevme5sKzY", "FEdH8OJEzDo"].map((id) => `https://www.youtube.com/watch?v=${id}`)];
 const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
 const KINDS = ["cat", "catsays", "dog", "fox", "duck", "photo", "meme", "devmeme", "robloxmeme", "imgflip", "memegen", "status", "thumb", "any"];
 const SLOTS = 13;
@@ -108,8 +109,21 @@ test.describe("the ad wall", () => {
     expect(Object.values(GO).sort()).toEqual([...OWN].sort());
     for (const a of ADS.filter((a) => "go" in a)) expect(Object.keys(GO), `${a.id}.go`).toContain(a.go);
     // each of the places the user asked for has at least one ad
-    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM"])
+    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM", "Nqevme5sKzY", "FEdH8OJEzDo"])
       expect(ADS.some((a) => a.go === go), go).toBe(true);
+  });
+
+  test("uncle's account (@chinhang868) and 2018 Roblox ads link to YouTube in a new tab and tell the joke", async ({ page, context }) => {
+    await context.route(/youtube\.com/, (r) => r.fulfill({ contentType: "text/html", body: "<title>uncle</title>" }));
+    const uncleAds = ADS.filter((a) => ["chinhang868", "Nqevme5sKzY", "FEdH8OJEzDo"].includes(a.go));
+    expect(uncleAds.length).toBeGreaterThanOrEqual(3);
+    await serveAds(page, [uncleAds[0]]);
+    await page.goto("/");
+    await ready(page);
+    const first = page.locator("#ads .ad").first();
+    const [tab] = await Promise.all([context.waitForEvent("page"), first.locator(".ad-cta").click()]);
+    await expect(tab).toHaveURL("https://www.youtube.com/@chinhang868");
+    await expect(first.locator(".ad-punch")).toHaveText(uncleAds[0].punch);
   });
 
   test("ads about the channels, games and old sites open them in a new tab, and still tell the joke", async ({ page, context }) => {
@@ -394,4 +408,149 @@ test("reduced motion: ads appear without animating", async ({ page }) => {
   await page.goto("/");
   await ready(page);
   await expect(page.locator("#ads .ad").first()).toHaveCSS("animation-name", "none");
+});
+
+test.describe("full randomness overhaul & stress tests", () => {
+  test("art randomness: Emoji, Kaomoji and retro emoticons all roll evenly with high variety", async ({ page }) => {
+    await page.route(AD_APIS, (r) => r.abort());
+    await page.goto("/");
+    await ready(page);
+
+    const stats = await page.evaluate(() => {
+      const counts = { emoji: 0, kaomoji: 0, emoticon: 0 };
+      const unique = { emoji: new Set(), kaomoji: new Set(), emoticon: new Set() };
+      for (let i = 0; i < 600; i++) {
+        const a = ADS.pickArt({ emoji: "🦆" });
+        counts[a.kind]++;
+        unique[a.kind].add(a.text);
+      }
+      return {
+        counts,
+        uniqueSizes: { emoji: unique.emoji.size, kaomoji: unique.kaomoji.size, emoticon: unique.emoticon.size },
+        pools: { emojis: ADS.EMOJIS.length, kaomoji: ADS.KAOMOJI.length, emoticons: ADS.EMOTICONS.length },
+      };
+    });
+
+    // ~1/3 each across 600 draws (generous statistical bounds so it never flakes)
+    for (const k of ["emoji", "kaomoji", "emoticon"]) {
+      expect(stats.counts[k], k).toBeGreaterThan(130);
+      expect(stats.counts[k], k).toBeLessThan(270);
+      expect(stats.uniqueSizes[k], `${k} variety`).toBeGreaterThanOrEqual(15);
+    }
+    // live DOM renders both main art (.ad-emoji) and persistent corner sticker (.ad-flair) with aria-hidden
+    await expect(page.locator("#ads .ad-emoji[data-art]")).toHaveCount(SLOTS);
+    await expect(page.locator("#ads .ad-flair[data-art]")).toHaveCount(SLOTS);
+    for (const el of await page.locator("#ads .ad-emoji, #ads .ad-flair").all()) {
+      await expect(el).toHaveAttribute("aria-hidden", "true");
+      await expect(el).toHaveAttribute("data-art", /^(emoji|kaomoji|emoticon)$/);
+      expect((await el.textContent()).trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  test("image chaos: a duck ad rolls across every image source (dog, cat, meme, memegen, HTTP status, video thumb, etc.)", async ({ page }) => {
+    await fakeApis(page);
+    await serveAds(page, [ad({ id: 999, img: "duck", headline: "Just a duck ad" })]);
+    await page.goto("/");
+    await ready(page);
+
+    // statistical proof across 300 draws for the exact same duck ad
+    const report = await page.evaluate(async () => {
+      const counts = {};
+      const urls = new Set();
+      for (let i = 0; i < 300; i++) {
+        const res = await ADS.randomImage(600, 300, { id: 999, img: "duck", emoji: "🦆" });
+        counts[res.kind] = (counts[res.kind] || 0) + 1;
+        urls.add(res.src);
+        if (!/^https:\/\//.test(res.src) || !res.alt) throw new Error(`bad image result: ${JSON.stringify(res)}`);
+      }
+      return { counts, uniqueUrls: urls.size, allKinds: ADS.CHAOS };
+    });
+
+    for (const kind of report.allKinds) {
+      expect(report.counts[kind], `duck ad should roll ${kind}`).toBeGreaterThan(0);
+    }
+    expect(report.counts.dog).toBeGreaterThan(0);
+    expect(report.counts.meme + report.counts.devmeme + report.counts.robloxmeme).toBeGreaterThan(0);
+    expect(report.counts.memegen).toBeGreaterThan(0);
+    expect(report.uniqueUrls).toBeGreaterThan(40);
+
+    // live wall: scrolling 13 copies of the same duck ad loads multiple distinct image sources + keeps flair stickers visible
+    await scrollAll(page);
+    await expect(page.locator("#ads .ad-img img.in")).toHaveCount(SLOTS);
+    const liveKinds = new Set(await page.locator("#ads .ad-img img").evaluateAll((els) => els.map((e) => e.dataset.kind)));
+    expect(liveKinds.size).toBeGreaterThanOrEqual(4);
+    for (const f of await page.locator("#ads .ad-flair").all()) await expect(f).toBeVisible();
+  });
+
+  test("visual theme randomness: a single saas ad rolls across multiple styles across the wall", async ({ page }) => {
+    await page.route(AD_APIS, (r) => r.abort());
+    await serveAds(page, [ad({ style: "saas" })]);
+    const seenStyles = new Set();
+    for (let run = 0; run < 3; run++) {
+      await page.goto("/");
+      await ready(page);
+      const classes = await page.locator("#ads .ad").evaluateAll((els) =>
+        els.map((e) => [...e.classList].find((c) => c.startsWith("s-")))
+      );
+      classes.forEach((c) => seenStyles.add(c));
+    }
+    expect(seenStyles.size).toBeGreaterThanOrEqual(5);
+  });
+
+  test("longest kaomoji across all 4 sizes & 7 styles on a 320px phone: zero overflow and WCAG 2.2 AA passes", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route(AD_APIS, (r) => r.abort());
+    await page.goto("/");
+    await ready(page);
+
+    // stress-inject the longest kaomoji into every ad and cycle all 7 styles
+    await page.evaluate(() => {
+      const styles = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
+      document.querySelectorAll("#ads .ad").forEach((ad, i) => {
+        ad.className = ad.className.replace(/\bs-\w+/g, `s-${styles[i % styles.length]}`);
+        const main = ad.querySelector(".ad-emoji");
+        const flair = ad.querySelector(".ad-flair");
+        main.className = "ad-emoji art-kaomoji";
+        main.textContent = "(ノಠ益ಠ)ノ彡┻━┻";
+        flair.className = "ad-flair art-kaomoji";
+        flair.textContent = "(ノಠ益ಠ)ノ彡┻━┻";
+      });
+    });
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    for (const a of await page.locator("#ads .ad").all()) {
+      const b = await a.boundingBox();
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(320.5);
+    }
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .exclude("iframe")
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  });
+
+  test("deck-wrap chaos stress: closing the same slot 6 times on a tiny 3-ad deck never repeats immediately or throws", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route(AD_APIS, (r) => r.abort());
+    await serveAds(page, [
+      ad({ id: 1, headline: "Alpha" }),
+      ad({ id: 2, headline: "Beta" }),
+      ad({ id: 3, headline: "Gamma" }),
+    ]);
+    await page.goto("/");
+    await ready(page);
+
+    const slot = page.locator(".ad-slot").first();
+    for (let i = 0; i < 6; i++) {
+      const before = await slot.locator(".ad").getAttribute("data-id");
+      await slot.locator(".ad-x").click();
+      await expect(slot.locator(".ad")).toHaveCount(1, { timeout: 3000 });
+      const after = await slot.locator(".ad").getAttribute("data-id");
+      expect(after, `close #${i + 1}`).not.toBe(before);
+    }
+    expect(errors).toEqual([]);
+  });
 });
