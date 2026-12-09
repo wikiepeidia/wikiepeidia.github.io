@@ -56,7 +56,13 @@
 .ad-cta:active { transform: scale(.96); }
 .ad-punch:empty { display: none; }
 .ad-punch { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); font-weight: 600; }
-.ad-why { position: absolute; inset: 31px 0 0; z-index: 1; padding: 16px; overflow: auto; background: var(--bg); color: var(--fg); font-size: 14px; }
+.ad-why { position: absolute; inset: 31px 0 0; z-index: 2; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; overflow: auto;
+  background: var(--bg); color: var(--fg); font-size: 13px; line-height: 1.4; }
+.ad-why[hidden] { display: none; }
+.ad-why-reason { font-size: 14px; font-weight: 700; color: var(--fg); }
+.ad-why-meta { padding: 5px 8px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); color: var(--muted);
+  font: 600 12px/1.35 ui-monospace, "Cascadia Mono", Consolas, system-ui, sans-serif; }
+.ad-why-note { color: var(--muted); font-size: 12px; }
 
 /* sizes */
 .ad-square { width: 300px; }

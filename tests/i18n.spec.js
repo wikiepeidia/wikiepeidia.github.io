@@ -126,7 +126,7 @@ for (const lang of LANGS) {
       const own = require(`../assets/ads.${lang}.json`);
       expect(own.map((a) => a.headline)).toContain(await ad.locator(".ad-h").textContent());
       await ad.locator(".ad-x").click(); // also the first click on the page, which turns the sound on
-      await expect(page.locator(".ad-gone").first()).toHaveText(d["ads.closed"]);
+      expect(d["ads.closed"]).toContain(await page.locator(".ad-gone").first().textContent());
       await expect(page.locator("#sound")).toHaveAttribute("aria-label", d["home.soundOff"]);
       expect(await missing(page)).toEqual([]);
     });

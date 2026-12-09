@@ -31,7 +31,115 @@
     "Rick told us to show you this.",
     "You looked at a cat once in 2019.",
     "Because the real profile is further down and we're stalling.",
+    "A rubber duck reviewed your browsing vibes and approved this ad.",
+    "You clicked the info button. Bold of you to expect real info.",
+    "Our AI flipped a coin and the coin landed sideways.",
+    "Based on your recent activity of: opening 400 browser tabs.",
+    "You once said \"you too\" to a waiter. The internet never forgets.",
+    "Matched by our proprietary algorithm: Math.random() with extra chaos.",
+    "Someone pushed directly to main on a Friday, so here you are.",
+    "Your Wi-Fi packets looked lonely and needed a meme.",
+    "Chosen by a senior golden retriever sitting on the keyboard.",
+    "Because an ad blocker didn't stop us — certified pro move.",
+    "You exist on Earth (probably), which puts you in our target market.",
+    "Our neural network thinks you are a duck. Quack if true.",
+    "Targeted using 0 cookies, 0 trackers, and 100% guesswork.",
+    "Based on your preference for: not reading terms and conditions.",
+    "We asked a fox what you might like. It just screamed.",
+    "Selected because you haven't drunk water in 20 minutes.",
+    "Because your posture currently resembles a shrimp.",
+    "A 2018 Roblox script on an uncle's YouTube channel summoned this.",
+    "Matched to your exact location: somewhere in front of a screen.",
+    "You survived the rickroll at the top. Consider this a bonus round.",
+    "Our ad auction ended in a tie between a cat and a teapot (HTTP 418).",
+    "Shown because you still haven't exited Vim since 2014.",
+    "Recommended by 9 out of 10 imaginary doctors.",
+    "Because closing the previous ad clearly meant you wanted a weirder one.",
+    "You blinked 3 seconds ago. Our completely fake sensors felt it.",
+    "Assigned by cosmic ray bit-flip in our server's 2 GB of RAM.",
+    "Based on your search history of: how to center a div.",
+    "Because it is currently some time of day where you live.",
+    "Picked out of a hat by a very confused pigeon.",
+    "Our intern tripped over the Ethernet cable and this ad fell out.",
+    "You are visitor #∞ to wonder why this button actually works.",
+    "Because real ads spy on you and we'd rather just waste 3 seconds.",
+    "Targeted by horoscope: Mercury is in retrograde, enjoy a fake ad.",
+    "Our database is a 400 MB Excel file and this was row 42.",
+    "Shown because you didn't press Ctrl+Shift+N fast enough.",
+    "Based on your deep emotional bond with your snooze button.",
+    "Because a tiny kaomoji (╯°□°)╯︵ ┻━┻ insisted you see this.",
+    "You plugged a USB-A cable in wrong twice today. We know.",
+    "Matched because you definitely meant to close those old tabs later.",
+    "Sponsored by literally nobody with a budget of zero dollars.",
+    "Our recommendation engine is just three hamsters on a wheel.",
+    "Because scrolling past empty white space would have been boring.",
+    "Chosen because you're curious enough to click tiny info icons.",
+    "No reason at all. Pure, unfiltered, ethically sourced randomness.",
   ]);
+  const SIGNALS = t("ads.signals", [
+    "Data collected: 0 bytes · Vibes detected: immaculate",
+    "Cookies eaten: all of them · Trackers: 0",
+    "Algorithm IQ: room temperature · Accuracy: 0.00%",
+    "Sponsor budget: $0.00 · Effort level: questionable",
+    "Target audience: humans with eyes · Confidence: 999%",
+    "Neural network: two ducks in a trench coat",
+    "Ad auction bid: 1 imaginary internet point",
+    "Personalization engine: crypto.getRandomValues()",
+    "Privacy score: A++++ · For sale: literally nothing",
+    "Served from: a potato running at 2 GB RAM",
+    "Impression value: one (1) giggle",
+    "Click-through rate: Rick Astley%",
+    "Tracking pixels: 0 · Kaomoji pixels: plenty",
+    "Targeted by: pure chaos and a coin flip",
+    "Ad quality: certified artisanal nonsense",
+    "Browser fingerprint: declined, we don't care",
+    "Compliance: 100% meme · 0% scam",
+    "Latency: 0 ms · Confusion: 100%",
+    "Category: definitely not a real product",
+    "Audit log: uncle still hasn't noticed @chinhang868",
+  ]);
+  const CLOSED = t("ads.closed", [
+    "Ad closed. Finding you a worse one…",
+    "Nice try. Summoning another fake ad…",
+    "Ad banished to /dev/null. Spawning replacement…",
+    "That one didn't spark joy. Rolling a weirder one…",
+    "Cut off one parody ad, another takes its place…",
+    "Closing ad… jk, loading a fresh meme…",
+    "Gone! Here comes an even sillier one…",
+    "Ad dismissed. Consulting the chaos engine…",
+    "Poof! Pulling another nonsense ad from the hat…",
+    "Fair enough. Fetching a duck (or a dog)…",
+    "Ad deleted. Restoring backup joke…",
+    "You closed it. Rick is drafting a replacement…",
+    "Yeeted! Spinning the meme roulette…",
+    "That ad has left the chat. Inviting another…",
+    "Closed! 0% fewer ads, 100% fresher chaos…",
+    "Ad archived in 2018. Loading a new one…",
+    "Okay, okay, swapping it for something dumber…",
+    "HTTP 410 Gone. Re-rolling your destiny…",
+    "Ad closed. Our hamsters are fetching the next one…",
+    "Dismissed! Please hold for worse marketing…",
+    "Bye bye ad. Hello next random disaster…",
+    "Slot cleared. Refilling with artisanal nonsense…",
+    "Closed with style. Rolling next kaomoji combo…",
+    "Ad evaporated. Condensing a new meme cloud…",
+    "Thanks for the feedback! Ignoring it completely…",
+  ]);
+  let lastClosed = "";
+  const pickOther = (list, prev) => {
+    if (list.length < 2) return list[0];
+    let v;
+    do v = pick(list); while (v === prev);
+    return v;
+  };
+  const fillWhy = (el) => {
+    const reason = pickOther(WHY, el.dataset.why);
+    const signal = pickOther(SIGNALS, el.dataset.sig);
+    const icon = pickArt().text;
+    el.dataset.why = reason;
+    el.dataset.sig = signal;
+    el.innerHTML = `<span class="ad-why-reason"><span aria-hidden="true">${esc(icon)}</span> ${esc(reason)}</span><span class="ad-why-meta">${esc(signal)}</span><span class="ad-why-note">${esc(t("ads.disclaimer", "Parody ad: nothing here is for sale and nothing about you is collected."))}</span>`;
+  };
 
   // Cryptographic RNG when available for genuinely unbiased randomness across ads, styles, art and image sources.
   const rand = () => (typeof crypto !== "undefined" && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 : Math.random());
@@ -190,11 +298,12 @@
           ${cta}
           <p class="ad-punch" aria-live="polite"></p>
         </div>
-        <p class="ad-why" hidden>${esc(pick(WHY))} ${esc(t("ads.disclaimer", "Parody ad: nothing here is for sale and nothing about you is collected."))}</p>
+        <div class="ad-why" hidden></div>
       </aside>`;
     const el = slot.firstElementChild;
     el.ad = ad;
     el._t = Date.now(); // lets index.html tell the 250ms ad-in fade apart from an adblocker forcing opacity: 0
+    fillWhy(el.querySelector(".ad-why"));
     seen.observe(el);
   };
 
@@ -347,7 +456,7 @@
     wall.querySelectorAll(".ad-row").forEach((row) => syncRow(row, animate));
   };
 
-  window.ADS = { imageFor, randomImage, pickArt, planExtras, syncRows, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES }; // for tests & index.html check
+  window.ADS = { imageFor, randomImage, pickArt, planExtras, syncRows, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES, WHY, SIGNALS, CLOSED }; // for tests & index.html check
 
   const wall = document.getElementById("ads");
   if (!wall) return;
@@ -368,6 +477,7 @@
       ad.classList.add("told");
     } else if (e.target.closest(".ad-i")) {
       const b = e.target.closest(".ad-i"), why = ad.querySelector(".ad-why");
+      if (why.hidden) fillWhy(why); // fresh random excuse + fake signal every time you open it
       why.hidden = !why.hidden;
       b.setAttribute("aria-expanded", String(!why.hidden));
     } else if (e.target.closest(".ad-x")) {
@@ -375,7 +485,9 @@
       const slot = ad.closest(".ad-slot");
       if (!slot || slot.dataset.leaving) return;
       const closedId = ad.ad?.id;
-      slot.innerHTML = `<p class="ad-gone" role="status">${esc(t("ads.closed", "Ad closed. Finding you a worse one…"))}</p>`;
+      const msg = pickOther(Array.isArray(CLOSED) ? CLOSED : [CLOSED], lastClosed);
+      lastClosed = msg;
+      slot.innerHTML = `<p class="ad-gone" role="status">${esc(msg)}</p>`;
       slot.focus(); // the button is gone; keep keyboard users in the same spot
       setTimeout(() => { if (slot.isConnected && !slot.dataset.leaving) { render(slot, next(closedId)); window.__checkAds?.(); } }, 900);
     }

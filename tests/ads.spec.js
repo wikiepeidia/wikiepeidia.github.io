@@ -197,33 +197,62 @@ test.describe("the ad wall", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("'why this ad' opens and closes, and says it's a parody", async ({ page }) => {
+  test("'why this ad' opens and closes, says it's a parody, and re-rolls fresh random excuses & fake signals every time", async ({ page }) => {
     await page.goto("/");
     await ready(page);
+    const pool = await page.evaluate(() => ({ why: new Set(ADS.WHY).size, signals: new Set(ADS.SIGNALS).size }));
+    expect(pool.why).toBeGreaterThanOrEqual(50);
+    expect(pool.signals).toBeGreaterThanOrEqual(20);
+
     const first = page.locator("#ads .ad").first();
-    const why = first.getByRole("button", { name: "Why am I seeing this ad?" });
-    await expect(why).toHaveAttribute("aria-expanded", "false");
-    await why.click();
-    await expect(why).toHaveAttribute("aria-expanded", "true");
+    const whyBtn = first.getByRole("button", { name: "Why am I seeing this ad?" });
+    await expect(whyBtn).toHaveAttribute("aria-expanded", "false");
+    await whyBtn.click();
+    await expect(whyBtn).toHaveAttribute("aria-expanded", "true");
     await expect(first.locator(".ad-why")).toContainText("nothing here is for sale");
-    await why.click();
+    await expect(first.locator(".ad-why-reason")).toBeVisible();
+    await expect(first.locator(".ad-why-meta")).toBeVisible();
+    const reason1 = await first.locator(".ad-why").getAttribute("data-why");
+    const sig1 = await first.locator(".ad-why").getAttribute("data-sig");
+
+    // close and re-open: must roll a fresh excuse and fresh fake signal
+    await whyBtn.click();
     await expect(first.locator(".ad-why")).toBeHidden();
+    await whyBtn.click();
+    await expect(first.locator(".ad-why")).toBeVisible();
+    expect(await first.locator(".ad-why").getAttribute("data-why")).not.toBe(reason1);
+    expect(await first.locator(".ad-why").getAttribute("data-sig")).not.toBe(sig1);
+
+    // contrast check with the info overlay open
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .include("#ads")
+      .analyze();
+    expect(violations).toEqual([]);
   });
 
-  test("closing an ad gets you a different one, and keyboard focus stays put", async ({ page }) => {
+  test("closing an ad gets you a different one with randomized close messages, and keyboard focus stays put", async ({ page }) => {
     await page.goto("/");
     await ready(page);
+    const closedPool = await page.evaluate(() => ADS.CLOSED);
+    expect(new Set(closedPool).size).toBeGreaterThanOrEqual(25);
     const slot = page.locator(".ad-slot").first();
     const before = await slot.locator(".ad").getAttribute("data-id");
     const shown = await page.locator("#ads .ad").evaluateAll((els) => els.map((e) => e.dataset.id));
     await slot.getByRole("button", { name: "Close ad" }).focus();
     await page.keyboard.press("Enter");
-    await expect(slot.getByRole("status")).toHaveText(/Ad closed/);
+    const msg1 = await slot.getByRole("status").textContent();
+    expect(closedPool).toContain(msg1);
     await expect(slot).toBeFocused();
     await expect(slot.locator(".ad")).toBeVisible();
     const after = await slot.locator(".ad").getAttribute("data-id");
     expect(after).not.toBe(before);
     expect(shown).not.toContain(after); // a fresh one from the deck, not a repeat
+    // closing again picks a different randomized close message (no immediate repeat)
+    await slot.getByRole("button", { name: "Close ad" }).click();
+    const msg2 = await slot.getByRole("status").textContent();
+    expect(closedPool).toContain(msg2);
+    expect(msg2).not.toBe(msg1);
   });
 
   test("closing the same slot again and again never breaks it", async ({ page }) => {
