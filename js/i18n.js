@@ -1,13 +1,13 @@
 // Translations. The language comes from the browser's own settings (navigator.languages): the first of
-// English, Vietnamese, French or Chinese the visitor lists wins; anything else gets English. No switch on the page.
+// English, Vietnamese, French, Chinese or Portuguese the visitor lists wins; anything else gets English. No switch on the page.
 // English is the text already in the HTML/JS; the other languages live in js/i18n/<page>.js and assets/ads.<lang>.json.
 // Mark text with data-i18n="key" (text), data-i18n-html="key" (our own markup) or data-i18n-attr="aria-label:key;title:key2".
 (() => {
-  const LANGS = ["en", "vi", "fr", "zh"];
+  const LANGS = ["en", "vi", "fr", "zh", "pt"];
   const lang = (navigator.languages?.length ? navigator.languages : [navigator.language || "en"])
     .map((l) => String(l).toLowerCase().split("-")[0])
     .find((l) => LANGS.includes(l)) || "en";
-  document.documentElement.lang = { zh: "zh-Hans" }[lang] || lang;
+  document.documentElement.lang = { zh: "zh-Hans", pt: "pt-PT" }[lang] || lang;
 
   const dict = {}, missing = new Set(); // missing: keys asked for that this language lacks (tests check it stays empty)
   const has = (key) => key in dict || (lang !== "en" && missing.add(key) && false);

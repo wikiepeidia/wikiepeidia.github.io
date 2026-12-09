@@ -1,4 +1,4 @@
-// Translations (js/i18n.js): the browser's language picks English, Vietnamese, French or Chinese on every page.
+// Translations (js/i18n.js): the browser's language picks English, Vietnamese, French, Chinese or Portuguese on every page.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
@@ -6,7 +6,7 @@ const AxeBuilder = require("@axe-core/playwright").default;
 const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube, letIn } = require("./helpers");
 
 const ROOT = path.join(__dirname, "..");
-const LANGS = ["vi", "fr", "zh"];
+const LANGS = ["vi", "fr", "zh", "pt"];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 // every dictionary, loaded the way the pages do it
@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("the dictionaries", () => {
-  test("Vietnamese, French and Chinese have exactly the same keys, none empty", () => {
+  test("Vietnamese, French, Chinese and Portuguese have exactly the same keys, none empty", () => {
     const keys = (l) => Object.keys(DICT[l]).sort();
     for (const l of LANGS) {
       expect(keys(l), l).toEqual(keys("vi"));
@@ -76,6 +76,8 @@ test.describe("picking the language from the browser", () => {
     [["vi-VN"], "vi", "Xem hồ sơ thật của tôi"],
     [["fr-CA", "en"], "fr", "Voir mon vrai profil"],
     [["zh-TW"], "zh-Hans", "查看我的真实主页"], // one Chinese: simplified
+    [["pt-PT"], "pt-PT", "Ver o meu perfil real"],
+    [["pt-BR"], "pt-PT", "Ver o meu perfil real"], // one Portuguese: European (Portugal)
     [["de-DE", "fr-FR"], "fr", "Voir mon vrai profil"], // no German, so the next language they listed
     [["en-GB", "vi"], "en", "View my real profile"], // English first wins
     [["ja-JP", "ko"], "en", "View my real profile"], // nothing we have: English
@@ -184,19 +186,21 @@ for (const lang of LANGS) {
   });
 }
 
-test.describe("phone, French (the longest words)", () => {
-  test.use(PHONE);
-  test.beforeEach(async ({ page }) => { await speak(page, ["fr"]); await letIn(page); });
+for (const [label, code] of [["French (the longest words)", "fr"], ["Portuguese", "pt"]]) {
+  test.describe(`phone, ${label}`, () => {
+    test.use(PHONE);
+    test.beforeEach(async ({ page }) => { await speak(page, [code]); await letIn(page); });
 
-  for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
-    test(`${url}: nothing scrolls sideways`, async ({ page }) => {
-      await page.goto(url);
-      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(300);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    });
-  }
-});
+    for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
+      test(`${url}: nothing scrolls sideways`, async ({ page }) => {
+        await page.goto(url);
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(300);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      });
+    }
+  });
+}
 
 test("a language whose ad file is missing still gets ads (the English ones)", async ({ page }) => {
   await speak(page, ["vi"]);

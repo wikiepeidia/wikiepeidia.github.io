@@ -127,5 +127,15 @@
 {"id":126,"style":"pastel","brand":"Scratch 游戏工作室（创立于 2020/8/15）","headline":"Flappy Bird，但飞越越南","body":"另有：第 240 版的陨石射击、猫抓老鼠，以及会抓星星的蛇。","cta":"在 Scratch 上玩","punch":"打开 Scratch 主页。每个游戏都是 2020 年级别的难度。祝你好运。","img":"duck","emoji":"🐦","go":"scratch"},
 {"id":127,"style":"corporate","brand":"Scratch 蓝屏服务","headline":"我们的 Scratch 简介从 2020 年起就是蓝屏","body":"IRQL_NOT_LESS_OR_EQUAL，全手工输入。最早的作品之一名叫 RICKROLL。","cta":"查看错误","punch":"打开 Scratch 主页。已完成 0%。并将永远停在 0%。","img":"status","emoji":"🟦","go":"scratch"},
 {"id":128,"style":"luxury","brand":"floppa（2016 年至今）","headline":"这个 Roblox 简介全是关于换行符的 Git 警告","body":"“LF will be replaced by CRLF the next time Git touches it.” 粉丝们照样在看。","cta":"阅读简介","punch":"打开 Roblox 主页。是的，简介真的就是这样。","img":"robloxmeme","emoji":"🐈","go":"roblox"},
-{"id":129,"style":"saas","brand":"Mysite 2.0（更多 rickroll）","headline":"Wix 网站搬家了，rickroll 也跟着搬了","body":"还是那个 Rick，新刷了漆，加了渐变文字。2020 版留在博物馆里。","cta":"看看新版","punch":"打开新版 Wix 网站。剧透：它又指回这里。","img":"status","emoji":"🚚","code":301,"go":"website"}
+{"id":129,"style":"saas","brand":"Mysite 2.0（更多 rickroll）","headline":"Wix 网站搬家了，rickroll 也跟着搬了","body":"还是那个 Rick，新刷了漆，加了渐变文字。2020 版留在博物馆里。","cta":"看看新版","punch":"打开新版 Wix 网站。剧透：它又指回这里。","img":"status","emoji":"🚚","code":301,"go":"website"},
+{"id":130,"style":"retro","brand":"零 Cookie 烘焙坊","headline":"我们吃光了你的 Cookie，谁也别想追踪你","body":"全部接受？全部拒绝？晚了，巧克力豆味太香了。","cta":"看看饼干渣","punch":"检测到 0 个追踪器，100% 饼干渣。隐私真好吃。","img":"memegen","meme":"rollsafe","says":"can't track your cookies / if we ate them all","emoji":"🍪"},
+{"id":131,"style":"saas","brand":"梗图高手认证™","headline":"你能看到这条假广告，说明你是真高手","body":"恭喜解锁 100% 纯恶搞广告。里面真的一个追踪器都没有。","cta":"领取徽章","punch":"徽章已解锁：专业梗图鉴赏家（纯属虚构）。","img":"status","code":418,"emoji":"🛡️"},
+{"id":132,"style":"infomercial","brand":"隐身帽专卖店","headline":"一顶帽子让你在算法面前彻底隐身","body":"穿上风衣戴上墨镜，现在全网都以为你是一只猫。","cta":"戴上帽子","punch":"潜行模式已开启。没人起疑心。喵。","img":"catsays","says":"no trackers","emoji":"🕵️"},
+{"id":133,"style":"luxury","brand":"优雅坐姿屋","headline":"别再像只大虾一样弓着背了","body":"你的脊柱打来电话，说它想找你的主管谈谈。","cta":"挺直腰板","punch":"很好。坚持 4 秒后你又会变回大虾。","img":"photo","emoji":"🪑"},
+{"id":134,"style":"y2k","brand":"过于诚实广告社","headline":"分不清这是恶搞广告还是行为艺术","body":"营销预算 0 元，但我们还是成功出现在了你的屏幕上。","cta":"眯起眼睛看","punch":"已确认：绝对不是行为艺术。继续往下滑吧。","img":"memegen","meme":"fry","says":"not sure if fake ad / or peak comedy","emoji":"🤔"},
+{"id":135,"style":"corporate","brand":"线上直发™ 云","headline":"生产环境有真实用户，干嘛还在测试环境测？","body":"毫秒级实现 100% 真实世界 QA 覆盖率。","cta":"直接上线","punch":"构建全绿！等等，Slack 怎么响个不停？","img":"devmeme","emoji":"⚡"},
+{"id":136,"style":"pastel","brand":"补水检查站","headline":"滑了这么久，喝口水吧","body":"冰咖啡不算，功能饮料更不算。","cta":"喝一口","punch":"水分 +10。一只小鸭子为你感到骄傲。🦆","img":"duck","emoji":"💧"},
+{"id":137,"style":"retro","brand":"USB-A 朝向实验室","headline":"一次插对 USB-A 接口（不可能的任务）","body":"第一次：反了。翻面。第二次：还是反的。再翻回来：插进去了。","cta":"尝试第三次翻面","punch":"已证实 USB 的四维量子叠加态：永远要插三次。","img":"status","code":404,"emoji":"🔌"},
+{"id":138,"style":"saas","brand":"小狐狸粉丝团（非官方）","headline":"这是一只真狐狸，不是浏览器","body":"内存占用 0 MB，因为它只是一张可爱的狐狸照片。","cta":"摸摸狐狸","punch":"*狐狸开心叫声* 内存占用依然为 0 MB。","img":"fox","emoji":"🦊"},
+{"id":139,"style":"infomercial","brand":"VIP 梗图金库","headline":"解锁秘密 VIP 梗图（绝对不是 Rick）","body":"精选 1987 年复古视听杰作。100% 保真。","cta":"打开金库","punch":"旁白：当然还是 Rick Astley。","img":"memegen","meme":"stonks","says":"blocking real ads / seeing fake memes","emoji":"😎","rick":true}
 ]

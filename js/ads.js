@@ -94,15 +94,24 @@
     return IMAGES[kind](w, h, ad);
   };
 
-  // Shuffled deck: no ad shows twice until every one has been seen.
+  // Shuffled deck (Fisher-Yates): no ad shows twice until every one has been seen, and closing an ad won't immediately repeat it.
+  const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
   let all = [], deck = [];
-  const next = () => {
-    if (!deck.length) deck = [...all].sort(() => Math.random() - 0.5);
+  const next = (avoid) => {
+    if (!deck.length) deck = shuffle(all);
+    if (avoid !== undefined && deck.length > 1 && deck[deck.length - 1].id === avoid) deck.unshift(deck.pop());
     return deck.pop();
   };
 
-  const ICON_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ICON_I = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ICON_X = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   const render = (slot, ad) => {
     const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
@@ -129,16 +138,20 @@
       </aside>`;
     const el = slot.firstElementChild;
     el.ad = ad;
+    el._t = Date.now(); // lets index.html tell the 250ms ad-in fade apart from an adblocker forcing opacity: 0
     seen.observe(el);
   };
 
   // Pictures load only when an ad scrolls near the screen: no API calls for ads nobody looks at.
   const seen = new IntersectionObserver((entries) => entries.forEach(async ({ isIntersecting, target: el }) => {
-    if (!isIntersecting) return;
+    if (!isIntersecting || !el.isConnected) return;
     seen.unobserve(el);
-    const [w, h] = SIZES[el.closest(".ad-slot").dataset.size] || SIZES.square;
+    const slot = el.closest(".ad-slot");
+    if (!slot) return;
+    const [w, h] = SIZES[slot.dataset.size] || SIZES.square;
     try {
       const { src, alt } = await imageFor(el.ad.img, w * 2, h * 2, el.ad);
+      if (!el.isConnected) return; // closed or removed while the image API was answering
       const img = new Image(w, h);
       img.alt = alt;
       img.decoding = "async";
@@ -146,12 +159,22 @@
       img.onload = () => img.classList.add("in");
       img.onerror = () => img.remove(); // blocked or broken: the emoji underneath stays
       img.src = src;
-      el.querySelector(".ad-img").append(img);
+      el.querySelector(".ad-img")?.append(img);
     } catch { /* API blocked or down: the emoji is the picture */ }
   }), { rootMargin: "400px 0px" });
 
+  window.ADS = { imageFor, IMAGES, GO }; // for the tests, and so index.html knows js/ads.js ran (not replaced by a noop)
+
   const wall = document.getElementById("ads");
   if (!wall) return;
+
+  // If css/ads.css was blocked or replaced with an empty stylesheet, don't render unstyled broken cards.
+  if (getComputedStyle(document.documentElement).getPropertyValue("--ads-css").trim() !== "1") {
+    wall.querySelectorAll(".ad-slot").forEach((s) => s.remove());
+    wall.dataset.blocked = "1";
+    window.__checkAds?.();
+    return;
+  }
 
   wall.addEventListener("click", (e) => {
     const ad = e.target.closest(".ad");
@@ -166,22 +189,43 @@
     } else if (e.target.closest(".ad-x")) {
       // closing an ad just gets you a different one, like the real thing
       const slot = ad.closest(".ad-slot");
+      if (!slot) return;
+      const closedId = ad.ad?.id;
       slot.innerHTML = `<p class="ad-gone" role="status">${esc(t("ads.closed", "Ad closed. Finding you a worse one…"))}</p>`;
       slot.focus(); // the button is gone; keep keyboard users in the same spot
-      setTimeout(() => render(slot, next()), 900);
+      setTimeout(() => { if (slot.isConnected) { render(slot, next(closedId)); window.__checkAds?.(); } }, 900);
     }
   });
 
   // the ads in the visitor's language (assets/ads.<lang>.json), or the English ones if that file is missing
-  const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = (url) => fetch(url).then((r) => {
+    if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+    return r.text().then((txt) => {
+      const body = txt.trim();
+      if (!body) { const e = new Error("empty"); e.blocked = true; throw e; } // adblocker empty/nooptext reply
+      let data;
+      try { data = JSON.parse(body); } catch { throw new Error("bad-json"); }
+      if (!Array.isArray(data)) { const e = new Error("not-array"); e.blocked = body === "{}"; throw e; } // adblocker noopjson
+      return data;
+    });
+  });
   (lang === "en" ? load("assets/ads.json") : load(`assets/ads.${lang}.json`).catch(() => load("assets/ads.json")))
     .then((list) => {
       all = list.filter((ad) => ad && ad.headline && ad.cta && ad.punch);
       if (!all.length) throw new Error("no ads");
-      wall.querySelectorAll(".ad-slot").forEach((slot) => render(slot, next()));
+      const slots = wall.querySelectorAll(".ad-slot");
+      if (!slots.length) {
+        wall.dataset.blocked = "1"; // all slots were already stripped from the DOM by an adblocker before ads.js ran
+        window.__checkAds?.();
+        return;
+      }
+      slots.forEach((slot) => render(slot, next()));
       wall.dataset.ready = "";
+      window.__checkAds?.();
     })
-    .catch(() => wall.querySelectorAll(".ad-slot").forEach((s) => s.remove())); // no ads file: just the jokes in between
-
-  window.ADS = { imageFor, IMAGES, GO }; // for the tests
+    .catch((err) => {
+      wall.querySelectorAll(".ad-slot").forEach((s) => s.remove()); // no ads file: just the jokes in between
+      if (err instanceof TypeError || err?.blocked) wall.dataset.blocked = "1"; // blocked by adblocker/network
+      window.__checkAds?.();
+    });
 })();

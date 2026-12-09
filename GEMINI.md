@@ -4,8 +4,8 @@ Everything about this repo (structure, the captcha gate, the live counter, tests
 
 @./AGENTS.md
 
-The rule that's easiest to miss: **every user-facing string ships in English, Vietnamese, French and Chinese in the
-same change** (`data-i18n*` attributes or `I18N.t()`, plus `js/i18n/<page>.js`; ads in all four `assets/ads*.json`).
+The rule that's easiest to miss: **every user-facing string ships in English, Vietnamese, French, Chinese and Portuguese in the
+same change** (`data-i18n*` attributes or `I18N.t()`, plus `js/i18n/<page>.js`; ads in all five `assets/ads*.json`).
 The language comes only from the browser settings; never add a language switcher. Run `npx playwright test tests/i18n.spec.js`.
 
 The profile's tools, socials and games come **only** from the GitHub profile README, copied exactly (names, links,

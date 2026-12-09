@@ -9,7 +9,7 @@
 <title data-i18n="home.title">Home | Mysite</title>
 <link rel="icon" href="https://www.wix.com/favicon.ico" type="image/x-icon">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/ads.css">
+<link rel="stylesheet" href="css/ads.css" id="ads-css" onerror="this.dataset.err=1;window.__checkAds&&window.__checkAds()">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; font-family: Helvetica, Arial, sans-serif; overflow-x: hidden; }
@@ -65,7 +65,19 @@
     background: rgba(0,0,0,.5); color: #fff; font-size: 16px; cursor: pointer; }
 
   /* the joke: you have to scroll a long way (past a wall of parody ads) to find the real site */
-  .far { min-height: 200vh; min-height: 200svh; display: flex; align-items: center; justify-content: center; color: #767676; font-size: 13px; }
+  .far { min-height: 200vh; min-height: 200svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #767676; font-size: 13px; }
+  :where(.far .note) { margin: 12px 0; text-align: center; } /* fallback if css/ads.css is blocked; css/ads.css wins when loaded */
+  /* shown only if an ad blocker blocks or hides the parody ads (styled here with neutral names so blockers don't hide/unstyle it) */
+  .pro-note { width: min(460px, calc(100% - 32px)); max-width: 100%; margin: 24px 16px; padding: 24px 22px; border: 1.5px dashed #b5bcc3; border-radius: 14px;
+    background: #f6f8fa; color: #1f2937; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .06); animation: pro-in .25s ease-out; }
+  .pro-note[hidden] { display: none; }
+  @keyframes pro-in { from { opacity: 0; transform: translateY(8px); } }
+  .pro-note .pro-icon { margin: 0 0 8px; font-size: 36px; line-height: 1; }
+  .pro-note h2 { margin: 0 0 10px; font-size: 19px; font-weight: 800; line-height: 1.25; color: #111827; text-wrap: balance; }
+  .pro-note p { margin: 0; color: #374151; }
+  .pro-note .pro-tip { margin-top: 12px; padding-top: 12px; border-top: 1px solid #d8dee4; color: #4b5563; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .pro-note { animation: none; } }
   .real { display: flex; justify-content: center; padding: 0 24px 40px; }
   .real a { padding: 14px 28px; border-radius: 4px; background: #116dff; color: #fff; font-size: 16px; text-decoration: none; }
   .real a:hover { background: #166aea; }
@@ -126,6 +138,10 @@
     .wix-ad:hover .go { color: #0b0d10; background: #8ab8ff; }
     .social img { filter: invert(1); } /* Wix's icons are black */
     .far { color: #a4abb2; }
+    .pro-note { background: #1d2024; border-color: #4a5058; color: #e6e9eb; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+    .pro-note h2 { color: #f3f4f6; }
+    .pro-note p { color: #d1d5db; }
+    .pro-note .pro-tip { border-top-color: #32373e; color: #b9bfc6; }
     .visits-label { color: #8ab8ff; }
     .odo { border-color: #e6e9eb; box-shadow: 0 0 0 2px #5b9bff, inset 0 2px 1px rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.5); }
   }
@@ -165,8 +181,15 @@
 </section>
 
 <div class="far">
+  <!-- shown only when an ad blocker blocks or hides the parody ads (privacy-friendly: no bait requests, no nagging) -->
+  <aside class="pro-note" id="pro-note" aria-labelledby="pro-note-h" hidden>
+    <p class="pro-icon" aria-hidden="true">🕶️</p>
+    <h2 id="pro-note-h" data-i18n="home.pro.title">Only pros can see the memes</h2>
+    <p data-i18n="home.pro.body">Your ad blocker caught our parody meme ads — respect, we value your privacy too. Nothing here tracks you or sells anything, just dumb jokes stalling before the real profile.</p>
+    <p class="pro-tip" data-i18n="home.pro.tip">Keep your shield up (totally fine!), or allow this site if you want to unlock the meme wall. The real profile is still right below.</p>
+  </aside>
   <!-- parody ads (js/ads.js + assets/ads.json): every one is labelled, nothing is sold, buttons only tell the joke -->
-  <div class="ads" id="ads">
+  <div class="ads" id="ads" data-slots="13">
     <p class="note" data-i18n="home.note1">keep scrolling...</p>
     <div class="ad-slot" data-size="leaderboard" tabindex="-1"></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
@@ -185,7 +208,7 @@
 <!-- global visitor counter (js/visits.js); stays hidden if the counter service can't be reached -->
 <p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true" data-i18n="home.visits">HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020, 11:56 AM</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
 
-<!-- translations: the browser's language picks English, Vietnamese, French or Chinese (js/i18n.js) -->
+<!-- translations: the browser's language picks English, Vietnamese, French, Chinese or Portuguese (js/i18n.js) -->
 <script src="js/i18n.js"></script>
 <script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { lang: "en", add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="js/i18n/home.js"></script>
@@ -251,8 +274,90 @@
     scrollTo(0, 0);
     if (yt.tagName === "VIDEO") resume(yt); else ytCmd("playVideo");
   });
+
+  // Privacy-friendly adblock notice: never bypasses blockers and makes zero third-party requests.
+  // Only checks whether our own parody ad wall was blocked, neutered (noop) or cosmetically hidden.
+  const proNote = document.getElementById("pro-note");
+  const far = document.querySelector(".far");
+  const adsWall = document.getElementById("ads");
+  const adsCss = document.getElementById("ads-css");
+  let dcl = false, loaded = false, watched = false;
+  const observers = [];
+
+  const isHidden = (el) => {
+    if (!el || !el.isConnected) return true;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || cs.contentVisibility === "hidden") return true;
+    // only check opacity after the 250ms ad-in fade completes so fresh cards don't false-trigger
+    if (parseFloat(cs.opacity) < 0.05 && (!el._t || Date.now() - el._t > 350)) return true;
+    const r = el.getBoundingClientRect();
+    return r.width < 2 || r.height < 2;
+  };
+
+  const revealProNote = () => {
+    if (!proNote || !proNote.hidden) return;
+    proNote.hidden = false;
+    // if js/ads.js never ran, clear empty placeholder slots so they don't leave empty flex gaps
+    if (!window.ADS && adsWall) adsWall.querySelectorAll(".ad-slot:empty").forEach((s) => s.remove());
+    while (observers.length) observers.pop().disconnect();
+  };
+
+  const isAdWallBlocked = () => {
+    const adsJs = document.getElementById("ads-js");
+    if (adsCss?.dataset.err === "1" || adsJs?.dataset.err === "1") return true;
+    if (dcl && !window.ADS) return true; // js/ads.js blocked or swapped for a noop script
+    if ((dcl || loaded) && getComputedStyle(document.documentElement).getPropertyValue("--ads-css").trim() !== "1") return true;
+    if (!adsWall || !adsWall.isConnected || isHidden(adsWall)) return true; // #ads removed or hidden (###ads / ##.ads)
+    if (adsWall.dataset.blocked === "1") return true; // assets/ads*.json or css/ads.css blocked/neutered
+    if (adsWall.hasAttribute("data-ready")) {
+      const expected = Number(adsWall.dataset.slots) || 1;
+      const slots = adsWall.querySelectorAll(".ad-slot");
+      if (slots.length < expected) return true; // slots stripped by a :remove() filter (at parse time or later)
+      for (const row of adsWall.querySelectorAll(".ad-row")) if (isHidden(row)) return true;
+      for (const slot of slots) {
+        if (isHidden(slot)) return true;
+        const card = slot.querySelector(".ad, .ad-gone");
+        if (!card || isHidden(card)) return true;
+      }
+    }
+    return false;
+  };
+
+  const checkAds = () => {
+    if (!proNote || !proNote.hidden) return;
+    if (isAdWallBlocked()) { revealProNote(); return; }
+    if (!watched && adsWall?.hasAttribute("data-ready") && typeof ResizeObserver === "function") {
+      watched = true;
+      const ro = new ResizeObserver(() => checkAds());
+      ro.observe(adsWall);
+      adsWall.querySelectorAll(".ad-slot").forEach((s) => ro.observe(s));
+      observers.push(ro);
+      // re-check after the 250ms ad-in fade completes (catches opacity: 0 filters and late document_idle rules)
+      setTimeout(checkAds, 400);
+      setTimeout(checkAds, 1500);
+    }
+  };
+  window.__checkAds = checkAds;
+
+  adsCss?.addEventListener("error", checkAds);
+  document.addEventListener("DOMContentLoaded", () => { dcl = true; checkAds(); });
+  addEventListener("load", () => { loaded = true; checkAds(); });
+
+  // catch dynamic cosmetic filters: DOM removal/hiding in .far or late <style> injection into <head>
+  if (typeof MutationObserver === "function") {
+    let pending = false;
+    const soon = () => { if (pending || !proNote?.hidden) return; pending = true; requestAnimationFrame(() => { pending = false; checkAds(); }); };
+    if (far) {
+      const moFar = new MutationObserver(soon);
+      moFar.observe(far, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      observers.push(moFar);
+    }
+    const moHead = new MutationObserver(soon);
+    moHead.observe(document.head, { childList: true });
+    observers.push(moHead);
+  }
 </script>
-<script src="js/ads.js" defer></script>
+<script src="js/ads.js" id="ads-js" defer onerror="this.dataset.err=1;window.__checkAds&&window.__checkAds()"></script>
 <script src="js/visits.js" defer></script>
 </body>
 </html>

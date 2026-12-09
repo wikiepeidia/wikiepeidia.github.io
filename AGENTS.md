@@ -37,39 +37,39 @@ Key behaviours you must not break:
 > language, OS, social or game the README doesn't list (no "obvious" extras like C, Linux, Vim or MySQL), don't
 > swap an icon for one you like better, and don't drop items. If the README changes, regenerate these lists from it;
 > don't hand-merge. The `@live` test in `tests/profile.spec.js` fetches the README and fails on any difference.
-> Group names and worded item names (flag `"say"`) are translated: add them to `js/i18n/profile.js` in vi, fr and zh.
+> Group names and worded item names (flag `"say"`) are translated: add them to `js/i18n/profile.js` in vi, fr, zh and pt.
 
-## Languages: English, Vietnamese, French, Chinese (every change, every time)
+## Languages: English, Vietnamese, French, Chinese, Portuguese (every change, every time)
 
-The site speaks **English (en), Vietnamese (vi), French (fr) and Simplified Chinese (zh)**. The language is picked
-only from the browser's own settings (`navigator.languages`: the first of en/vi/fr/zh the visitor lists wins,
-anything else gets English). **There is no language switcher, and don't add one.**
+The site speaks **English (en), Vietnamese (vi), French (fr), Simplified Chinese (zh) and Portuguese — Portugal (pt)**.
+The language is picked only from the browser's own settings (`navigator.languages`: the first of en/vi/fr/zh/pt the
+visitor lists wins, anything else gets English). **There is no language switcher, and don't add one.**
 
-**Any user-facing text you add or change must exist in all four languages in the same change.** That includes
+**Any user-facing text you add or change must exist in all five languages in the same change.** That includes
 visible text, `aria-label`, `title`, `alt`, `<title>`, hint/error messages built in JS, and button labels that JS
 changes later. Names stay as they are (tool names, repo names, "Rick Astley", "rickroll", "wikiepeidia").
 
 How it works (`js/i18n.js`):
 
-- English is the text already written in the HTML or as the fallback in JS. vi/fr/zh live in one dictionary file
+- English is the text already written in the HTML or as the fallback in JS. vi/fr/zh/pt live in one dictionary file
   per page: `js/i18n/home.js`, `js/i18n/captcha.js`, `js/i18n/profile.js`. Each calls
-  `I18N.add({ vi: {...}, fr: {...}, zh: {...} })` and then `I18N.apply()`.
+  `I18N.add({ vi: {...}, fr: {...}, zh: {...}, pt: {...} })` and then `I18N.apply()`.
 - Static text in HTML: add an attribute and the English text stays in place:
   - `data-i18n="key"` → replaces the element's text
   - `data-i18n-html="key"` → replaces its inner HTML (only for our own markup, e.g. `<b>`, `<em>`)
   - `data-i18n-attr="aria-label:key;title:key2"` → replaces attributes
 - Text made in JS: `I18N.t("key", "English text", { n: 3 })`. `{n}`-style placeholders must appear in every
   language. A value may also be an array (e.g. a list of random jokes); keep the same length in every language.
-- The parody ads: `assets/ads.json` is English; `assets/ads.vi.json`, `ads.fr.json`, `ads.zh.json` are the same ads
-  (same ids, order, `style`, `img`, `emoji`, `rick`, `go`, `meme`, and `says` kept in English) with translated
-  `brand/headline/body/cta/punch`. Add, remove or edit an ad in **all four files**. Limits: headline ≤ 70,
+- The parody ads: `assets/ads.json` is English; `assets/ads.vi.json`, `ads.fr.json`, `ads.zh.json`, `ads.pt.json` are
+  the same ads (same ids, order, `style`, `img`, `emoji`, `rick`, `go`, `meme`, and `says` kept in English) with
+  translated `brand/headline/body/cta/punch`. Add, remove or edit an ad in **all five files**. Limits: headline ≤ 70,
   body ≤ 110, cta ≤ 24 characters.
 - Script order on each page: `js/i18n.js`, then the page's dictionary, then the page's own scripts.
 
 Checklist for every new string:
 
 1. Write the English in the HTML (with a `data-i18n*` attribute) or in JS (`I18N.t("key", "English")`).
-2. Add the key to the page's `js/i18n/<page>.js` under **vi, fr and zh**. Keep the same keys in all three.
+2. Add the key to the page's `js/i18n/<page>.js` under **vi, fr, zh and pt**. Keep the same keys in all four.
 3. Check the text fits: French is the longest, Chinese the shortest. Phones must not scroll sideways.
 4. Run `npx playwright test tests/i18n.spec.js`. It fails on any key missing in any language, on placeholder
    mismatches, on untranslated text found at runtime (`I18N.missing`), and on WCAG problems in each language.
@@ -86,7 +86,7 @@ npm test                                  # everything (starts python -m http.se
 npx playwright test tests/i18n.spec.js    # just the translations
 ```
 
-- One spec per area: `index`, `ads`, `visits`, `captcha`, `profile`, `back-forward`, `a11y` (axe WCAG 2.2 AA, light
+- One spec per area: `index`, `ads`, `adblock`, `visits`, `captcha`, `profile`, `back-forward`, `a11y` (axe WCAG 2.2 AA, light
   and dark, desktop and phone), `i18n`, `network` (every page on throttled very slow 2G, 2G, 3G and 4G, and on a flaky
   phone network: late files, a lost file, a blackout). Shared helpers
   are in `tests/helpers.js`.

@@ -1,5 +1,6 @@
 /* Parody ad wall (js/ads.js). Each ad keeps its own loud look in both themes, like real ads do;
    only the wall around them follows the visitor's light/dark setting (see index.html). */
+:root { --ads-css: 1; } /* lets index.html tell css/ads.css loaded (not blocked or replaced with an empty stylesheet) */
 .ads { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; padding: 64px 16px; }
 .ads .note { margin: 0; color: #767676; font-size: 13px; }
 .ad-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; max-width: 100%; }
@@ -44,7 +45,7 @@
 .ad-cta:active { transform: scale(.96); }
 .ad-punch:empty { display: none; }
 .ad-punch { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 8%, var(--bg)); font-weight: 600; }
-.ad-why { position: absolute; inset: 31px 0 0; z-index: 1; padding: 16px; background: var(--bg); color: var(--fg); font-size: 14px; }
+.ad-why { position: absolute; inset: 31px 0 0; z-index: 1; padding: 16px; overflow: auto; background: var(--bg); color: var(--fg); font-size: 14px; }
 
 /* sizes */
 .ad-square { width: 300px; }
