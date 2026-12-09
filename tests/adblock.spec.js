@@ -259,8 +259,8 @@ test.describe("all five languages under adblock", () => {
   const expected = {
     en: {
       title: "Only pros can see the memes",
-      body: "Your ad blocker caught our parody meme ads — respect, we value your privacy too. Nothing here tracks you or sells anything, just dumb jokes stalling before the real profile.",
-      tip: "Keep your shield up (totally fine!), or allow this site if you want to unlock the meme wall. The real profile is still right below.",
+      body: "Your ad blocker caught our parody meme ads — respect, we value your privacy too. There are no real ads or trackers here, just memes.",
+      tip: "Want to see the memes? Press Ctrl+Shift+N, allow this site, or go download some meme browser. Or keep your shield up — the real profile is still right below.",
     },
     vi: { title: DICT.vi["home.pro.title"], body: DICT.vi["home.pro.body"], tip: DICT.vi["home.pro.tip"] },
     fr: { title: DICT.fr["home.pro.title"], body: DICT.fr["home.pro.body"], tip: DICT.fr["home.pro.tip"] },
