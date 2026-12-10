@@ -102,6 +102,10 @@ npx playwright test tests/i18n.spec.js    # just the translations
   `prefers-reduced-motion` respected.
 - Dark mode follows the system (`prefers-color-scheme`); no toggle.
 - Small, plain code; comment the *why*. No new dependencies for things a few lines can do.
-- Git: commit to `main` (that's how the site deploys). `assets/rickroll-original.mp4` (260 MB) is git-ignored on
+- Git: `main` is the deployed branch (`wikiepeidia.github.io` serves from it). `assets/rickroll-original.mp4` (260 MB) is git-ignored on
   purpose; the site uses the smaller `assets/rickroll.mp4`. Never commit secrets. Line endings: the repo mixes CRLF and
   LF; keep each file's existing style.
+
+## Branch & Pull Request Workflow
+
+When adding features or non-trivial fixes in this repository (and the user asks to commit/ship), prefer creating a topic branch and opening a Pull Request into `main` (via `gh pr create`) rather than pushing directly to `main`, unless the user explicitly asks for a direct push to `main`. Run `npm test` before opening the PR.
