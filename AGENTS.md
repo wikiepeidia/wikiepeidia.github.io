@@ -25,8 +25,8 @@ Key behaviours you must not break:
   `/stream` server-sent events feed, so the number rolls up live. If the service fails, the counter stays hidden.
 - **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video
   (`"rick": true`) or one of wikiepeidia's own places (`"go": "<key>"`, keys and URLs in the `GO` list in
-  `js/ads.js`: the YouTube channels, the profile's videos, Scratch, Roblox and the old Wix sites, `"wix"` being the
-  2020 original). URLs live only in `GO`, never in the ad files; `tests/ads.spec.js` holds the same list.
+  `js/ads.js`: the YouTube channels, the profile's videos, Scratch, Roblox, the README rank page and the old Wix sites,
+  `"wix"` being the 2020 original). URLs live only in `GO`, never in the ad files; `tests/ads.spec.js` holds the same list.
   Never add scammy wording (passwords, cards, bank, "you won", urgency, log in, etc.). Tests enforce this.
 - **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
   When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.

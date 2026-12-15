@@ -160,13 +160,14 @@ const SITE = {
 
   // `dark` is optional (picked by the visitor's theme). `tall` spans two rows, `wide` the whole row.
   // `size` [width, height] reserves the space before the picture loads, so the page doesn't jump around.
-  // The metrics SVGs switch to dark colours by themselves.
+  // The metrics SVGs switch to dark colours by themselves. `link` is an optional link under the picture.
   stats: [
     { label: "github overview", alt: "GitHub overview and top languages", src: metrics("metrics-overview.svg"), size: [480, 771] },
     { label: "wakatime", alt: "All-time WakaTime coding activity and AI usage", src: metrics("metrics-wakatime.svg?v=tachometer"), size: [480, 1330], tall: true },
     {
       label: "rank & streaks", alt: "GitHub README rank, current and longest streak, and average contributions per day",
       src: metrics("metrics-activity.svg"), size: [480, 514],
+      link: { url: "https://wikiepeidia.github.io/wikiepeidia/", text: "What's your rank? Try your own username" },
     },
     {
       label: "commits", alt: "Pacman contribution graph", wide: true,

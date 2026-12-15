@@ -332,11 +332,13 @@ test.describe("ad wall stress tests", () => {
     const count = await slots.count();
     const beforeIds = await page.locator("#ads .ad").evaluateAll((els) => els.map((e) => e.dataset.id));
 
-    // close all 13 slots back-to-back as fast as possible
-    for (let i = 0; i < count; i++) {
-      await slots.nth(i).locator(".ad-x").click();
-    }
-    await expect(page.locator("#ads .ad-gone")).toHaveCount(count);
+    // close every slot and count in one step: a slot refills after 0.9 s, so on a busy machine separate clicks
+    // would let the first slots refill before the last one is closed
+    const closed = await page.evaluate(() => {
+      document.querySelectorAll("#ads .ad-x").forEach((b) => b.click());
+      return document.querySelectorAll("#ads .ad-gone").length;
+    });
+    expect(closed).toBe(count);
     await expect(page.locator("#pro-note")).toBeHidden();
 
     // every single slot refills with a new ad (none repeating the one just closed in that slot)

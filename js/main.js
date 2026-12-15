@@ -46,6 +46,7 @@ $("stats-list").innerHTML = SITE.stats
     <div class="card glow${s.wide ? " wide" : ""}${s.tall ? " tall" : ""}">
       <p>${t(`stat.${s.label}`, s.label)}</p>
       ${picture(s.src, s.dark, t(`stat.alt.${s.label}`, s.alt), s.size)}
+      ${s.link ? `<a class="try" href="${s.link.url}" target="_blank" rel="noreferrer">${t(`stat.link.${s.label}`, s.link.text)}&nbsp;↗</a>` : ""}
     </div>`)
   .join("");
 
