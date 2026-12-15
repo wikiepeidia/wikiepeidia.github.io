@@ -10,7 +10,7 @@ const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const WIX = "https://phamtheminh2409.wixsite.com/mysite";
 // wikiepeidia's own places: the only links an ad may have besides the rickroll (js/ads.js GO)
 const OWN = [WIX, "https://phamtheminh2409.wixsite.com/website", "https://dtichoai.wixsite.com/windowsxp", "https://dtichoai.wixsite.com/roblox", "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
-  "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile",
+  "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile", "https://wikiepeidia.github.io/wikiepeidia/",
   ...["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868"].map((c) => `https://www.youtube.com/@${c}`),
   ...["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ", "Nqevme5sKzY", "FEdH8OJEzDo"].map((id) => `https://www.youtube.com/watch?v=${id}`)];
 const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
@@ -110,7 +110,7 @@ test.describe("the ad wall", () => {
     expect(Object.values(GO).sort()).toEqual([...OWN].sort());
     for (const a of ADS.filter((a) => "go" in a)) expect(Object.keys(GO), `${a.id}.go`).toContain(a.go);
     // each of the places the user asked for has at least one ad
-    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM", "Nqevme5sKzY", "FEdH8OJEzDo"])
+    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "rank", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM", "Nqevme5sKzY", "FEdH8OJEzDo"])
       expect(ADS.some((a) => a.go === go), go).toBe(true);
   });
 
@@ -136,6 +136,19 @@ test.describe("the ad wall", () => {
     const [tab] = await Promise.all([context.waitForEvent("page"), first.getByRole("link", { name: /Play on Scratch/ }).click()]);
     await expect(tab).toHaveURL("https://scratch.mit.edu/users/phamtheminh/");
     await expect(first.locator(".ad-punch")).toHaveText("Opens Scratch.");
+  });
+
+  test("the README rank ads open the rank page in a new tab, and still tell the joke", async ({ page, context }) => {
+    await context.route("https://wikiepeidia.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>rank</title>" }));
+    const rankAds = ADS.filter((a) => a.go === "rank");
+    expect(rankAds.length).toBeGreaterThanOrEqual(3);
+    await serveAds(page, [rankAds[0]]);
+    await page.goto("/");
+    await ready(page);
+    const first = page.locator("#ads .ad").first();
+    const [tab] = await Promise.all([context.waitForEvent("page"), first.locator("a.ad-cta").click()]);
+    await expect(tab).toHaveURL("https://wikiepeidia.github.io/wikiepeidia/");
+    await expect(first.locator(".ad-punch")).toHaveText(rankAds[0].punch);
   });
 
   for (const go of ["toString", "__proto__", "https://example.com/", "javascript:alert(1)", "nowhere"]) {
@@ -420,8 +433,9 @@ test.describe("phone", () => {
     await page.goto("/");
     await ready(page);
     for (const sel of [".ad-x", ".ad-i", ".ad-cta"]) {
-      const b = await page.locator(`#ads ${sel}`).first().boundingBox();
-      expect(Math.min(b.width, b.height), sel).toBeGreaterThanOrEqual(44);
+      // layout size, not boundingBox(): while an ad slides in, that one rounds 44 to 43.9999
+      const size = await page.locator(`#ads ${sel}`).first().evaluate((el) => Math.min(el.offsetWidth, el.offsetHeight));
+      expect(size, sel).toBeGreaterThanOrEqual(44);
     }
   });
 

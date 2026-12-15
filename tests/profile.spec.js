@@ -52,6 +52,23 @@ test("ANSER lives in the ANSER-Logistics org; personal repos still point at gith
   await expect(page.locator('#project-list a[href="https://github.com/wikiepeidia/ANSER"]')).toHaveCount(0);
 });
 
+test("the rank card (and only that one) links to the page where visitors check their own rank", async ({ page, context }) => {
+  const RANK = "https://wikiepeidia.github.io/wikiepeidia/";
+  await context.route((url) => !local(url.href), (r) => r.abort()); // the link must be there even when the rank picture isn't
+  await context.route(`${RANK}**`, (r) => r.fulfill({ contentType: "text/html", body: "<title>rank</title>" }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/html/profile.html");
+  await expect(page.locator("#stats-list a")).toHaveCount(1);
+  const link = page.locator("#stats-list .card", { hasText: "rank & streaks" }).getByRole("link", { name: "What's your rank? Try your own username" });
+  await expect(link).toHaveAttribute("href", RANK);
+  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44); // thumb-sized
+  for (const open of [() => link.click(), () => link.press("Enter")]) {
+    const [tab] = await Promise.all([context.waitForEvent("page"), open()]);
+    await expect(tab).toHaveURL(RANK);
+    await tab.close();
+  }
+});
+
 test("every nav link points at a section that exists", async ({ page }) => {
   await page.goto("/html/profile.html");
   for (const hash of await page.locator(".nav ul a").evaluateAll((as) => as.map((a) => a.hash))) {
@@ -171,7 +188,7 @@ test("@live tools, socials and games match the GitHub profile README exactly", a
   const unescape = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
   const table = (title) => {
     const section = md.split("\n## ").find((x) => x.startsWith(title));
-    return [...section.matchAll(/<tr><th[^>]*>(.*?)<\/th><td>(.*?)<\/td><\/tr>/gs)]
+    return [...section.matchAll(/<tr><th[^>]*>(.*?)<\/th><td[^>]*>(.*?)<\/td><\/tr>/gs)]
       .map(([, th, td]) => ({
         group: unescape(th),
         items: [...td.matchAll(/<a href="([^"]+)"><img ([^>]*)><\/a>/g)].map(([, href, attrs]) => {

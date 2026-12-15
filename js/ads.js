@@ -16,6 +16,7 @@
     shop: "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
     scratch: "https://scratch.mit.edu/users/phamtheminh/",
     roblox: "https://www.roblox.com/users/186311650/profile",
+    rank: "https://wikiepeidia.github.io/wikiepeidia/", // type a GitHub username, see its README rank and what it would feed the pet
     ...Object.fromEntries(["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868"].map((c) => [c, `${YT}@${c}`])),
     ...Object.fromEntries(VIDEOS.map((id) => [id, `${YT}watch?v=${id}`])),
   };

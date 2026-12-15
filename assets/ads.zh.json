@@ -144,6 +144,9 @@
 {"id":143,"style":"y2k","brand":"完全正常鸭子有限公司","headline":"这是一条鸭子广告（但配图可能是只狗）","body":"我们的配图引擎 100% 放飞自我。鸭子、狗、猫、狐狸、HTTP 418——全凭天意。","cta":"掷骰子","punch":"你掷出了：纯粹的混沌。关掉这条广告还能抽到更离谱的组合。","img":"any","emoji":"🦆"},
 {"id":144,"style":"pastel","brand":"颜文字保护协会","headline":"¯\\_(ツ)_/¯ 现已推出高清重制版","body":"自 1999 年起纯手工打造 (╯°□°)╯︵ ┻━┻ 与 ʕ•ᴥ•ʔ。没有任何 emoji 受伤。","cta":"掀桌子","punch":"(╯°□°)╯︵ ┻━┻ ……好吧，帮你摆回去：┬─┬ノ( º _ ºノ)","img":"any","emoji":"✨"},
 {"id":145,"style":"corporate","brand":"意大利面架构有限公司","headline":"别碰第 47 行，没人知道它为什么能跑","body":"有一次删了行注释，线上直接起火。那是承重 TODO。","cta":"离它远点","punch":"你碰了第 47 行。整个互联网刚才闪了一下。","img":"devmeme","emoji":"🍝"},
-{"id":146,"style":"luxury","brand":"拖延世家","headline":"明天再做吧，明天是个好日子","body":"能刷 147 条假广告，干嘛今天就把项目做完？","cta":"立即推迟","punch":"已安排到明天。（明天也已经被推迟了。）","img":"cat","emoji":"🛋️"},
-{"id":147,"style":"retro","brand":"欧皇官方商店","headline":"100% 随机盲盒（内含 1 张梗图）","body":"爆率：99% 随机小动物，1% 1987 年传说级流行巨星。大概吧。","cta":"开盲盒","punch":"传说级掉落：Rick Astley（0.0001% 概率，其实是 100%）。","img":"status","code":418,"emoji":"🎲","rick":true}
+{"id":146,"style":"luxury","brand":"拖延世家","headline":"明天再做吧，明天是个好日子","body":"能刷 150 条假广告，干嘛今天就把项目做完？","cta":"立即推迟","punch":"已安排到明天。（明天也已经被推迟了。）","img":"cat","emoji":"🛋️"},
+{"id":147,"style":"retro","brand":"欧皇官方商店","headline":"100% 随机盲盒（内含 1 张梗图）","body":"爆率：99% 随机小动物，1% 1987 年传说级流行巨星。大概吧。","cta":"开盲盒","punch":"传说级掉落：Rick Astley（0.0001% 概率，其实是 100%）。","img":"status","code":418,"emoji":"🎲","rick":true},
+{"id":148,"style":"corporate","brand":"README 评级局","headline":"你的 README 是什么等级？丢脸免费","body":"输入 GitHub 用户名就能拿到评级。凌晨三点的 “fix typo” 提交也算，41 个全算。","cta":"查看我的等级","punch":"打开等级页面。C 级不过是周末会休息的 A 级。","img":"memegen","emoji":"🏅","meme":"drake","says":"knowing your README rank / not knowing and sleeping well","go":"rank"},
+{"id":149,"style":"pastel","brand":"README 宠物领养中心","headline":"这个 README 养了宠物，专吃 GitHub issue","body":"不掉毛，不用看兽医，住在 Markdown 文件里。看看你能喂它多少经验值。","cta":"见见宠物","punch":"打开等级页面。宠物正在评判你的贡献图，充满爱意地。","img":"catsays","emoji":"🐾","says":"feed me commits","go":"rank"},
+{"id":150,"style":"infomercial","brand":"Rank-O-Matic 3000","headline":"每分钟可查 3 次等级！第 4 次被 GitHub 拒绝了","body":"查自己，查同事，再查一个陌生人。然后像用 2G 一样慢慢等。","cta":"用掉我的 3 次","punch":"打开等级页面。HTTP 429 就是服务器在劝你出门走走。","img":"status","emoji":"🚦","code":429,"go":"rank"}
 ]

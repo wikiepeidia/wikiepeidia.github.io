@@ -251,6 +251,8 @@ dd a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .card.tall { grid-row: span 2; } /* WakaTime sits beside overview + streaks, like on the README */
 .card img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .card p { margin: 0 0 8px; font: 500 13px var(--mono); color: var(--muted); }
+.card .try { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; text-align: center;
+  font: 500 14px var(--mono); color: var(--accent); text-underline-offset: 3px; }
 
 #quote img { max-width: 100%; height: auto; }
 #quote .ai-quote { display: block; margin-top: 16px; }

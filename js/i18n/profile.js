@@ -61,6 +61,7 @@ I18N.add({
       "Biểu đồ đóng góp kiểu Pacman",
       "Biểu đồ hoạt động đóng góp",
     ]),
+    "stat.link.rank & streaks": "Bạn hạng gì? Thử tên GitHub của bạn",
     "pro.play": "Phát video: {title}",
     ...keyed("video.title", VIDEOS, ["Tôi & gia đình", "Làm trò điên rồ trên PC 2GB RAM", "Làm qua loa, lượt xem vẫn y hệt hai lần", "Xe buýt 12000 dặm/giờ trên Roblox"]),
     ...keyed("video.quote", VIDEOS, [
@@ -143,6 +144,7 @@ I18N.add({
       "Graphe de contributions façon Pacman",
       "Graphe d'activité des contributions",
     ]),
+    "stat.link.rank & streaks": "Et ton rang ? Essaie avec ton pseudo GitHub",
     "pro.play": "Lire la vidéo : {title}",
     ...keyed("video.title", VIDEOS, ["Moi & ma famille", "Des trucs fous sur un PC à 2 Go de RAM", "Peu d'effort, mêmes vues deux fois", "Un bus à 12000 mph sur Roblox"]),
     ...keyed("video.quote", VIDEOS, [
@@ -224,6 +226,7 @@ I18N.add({
       "吃豆人贡献图",
       "贡献动态图",
     ]),
+    "stat.link.rank & streaks": "你是什么等级？输入你的 GitHub 用户名试试",
     "pro.play": "播放视频：{title}",
     ...keyed("video.title", VIDEOS, ["我和我的家人", "在 2GB 内存电脑上的疯狂操作", "随手一做，播放量两次都一样", "Roblox 上时速 12000 英里的公交车"]),
     ...keyed("video.quote", VIDEOS, [
@@ -306,6 +309,7 @@ I18N.add({
       "Gráfico de contribuições estilo Pacman",
       "Gráfico de atividade de contribuições",
     ]),
+    "stat.link.rank & streaks": "Qual é o teu rank? Experimenta o teu nome de utilizador",
     "pro.play": "Reproduzir vídeo: {title}",
     ...keyed("video.title", VIDEOS, ["Eu & a minha família", "Coisas malucas num PC com 2GB de RAM", "Pouco esforço, mesmas visualizações duas vezes", "Autocarro a 12000 mph no Roblox"]),
     ...keyed("video.quote", VIDEOS, [
