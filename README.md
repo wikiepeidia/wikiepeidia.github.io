@@ -11,6 +11,7 @@ Here are some ideas to get you started
 * ✉️  You can contact me at [phamtheminh2409@gmail.com](mailto:phamtheminh2409@gmail.com)
 * 🧠  I'm currently learning programming and stuffs
 * 👥  I'm looking to collaborate on projects
+* 📖  Ask questions about this repo on DeepWiki: [deepwiki.com/wikiepeidia/wikiepeidia.github.io](https://deepwiki.com/wikiepeidia/wikiepeidia.github.io)
 
 ## Quotes
 <!-- ====================== -->
