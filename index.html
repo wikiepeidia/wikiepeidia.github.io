@@ -421,7 +421,7 @@
       if (adsWall?.isConnected) {
         watchTrail.observe(adsWall, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
       }
-      watchTrail.observe(document.head, { childList: true });
+      watchTrail.observe(document.head, { childList: true, subtree: true, characterData: true });
       watchTrail.observe(document.documentElement, { childList: true });
     }
   };
