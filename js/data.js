@@ -167,7 +167,18 @@ const SITE = {
     {
       label: "rank & streaks", alt: "GitHub README rank, current and longest streak, and average contributions per day",
       src: metrics("metrics-activity.svg"), size: [480, 514],
-      link: { url: "https://wikiepeidia.github.io/wikiepeidia/", text: "What's your rank? Try your own username" },
+      links: [
+        { url: "https://wikiepeidia.github.io/wikiepeidia/", key: "stat.link.rank & streaks", text: "What's your rank? Try your own username" },
+        { url: "https://wikiepeidia.github.io/wikiepeidia/details.html", key: "stat.link.rank & streaks.details", text: "Your detailed stats" },
+      ],
+    },
+    {
+      label: "readme pet", alt: "README pet: its level, mood, recent visitors and top 10 visits", wide: true,
+      src: `${README}/pet-output/images/pet.svg`, size: [640, 427],
+      links: [
+        { url: "https://wikiepeidia.github.io/wikiepeidia/leaderboard/", key: "stat.link.readme pet.leaderboard", text: "Pet leaderboard" },
+        { url: "https://github.com/wikiepeidia/wikiepeidia/issues/new?title=pet%3A+feed&body=Just+press+Create+%F0%9F%8D%96", key: "stat.link.readme pet.feed", text: "Feed the pet" },
+      ],
     },
     {
       label: "commits", alt: "Pacman contribution graph", wide: true,

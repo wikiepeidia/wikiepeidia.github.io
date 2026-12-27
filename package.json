@@ -2,7 +2,8 @@
   "name": "wikiepeidia.github.io",
   "private": true,
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:live": "playwright test --grep @live"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

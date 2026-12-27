@@ -66,7 +66,25 @@
 
   /* the joke: you have to scroll a long way (past a wall of parody ads) to find the real site */
   .far { min-height: 200vh; min-height: 200svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #767676; font-size: 13px; }
+  .far.far-long { justify-content: flex-start; padding-top: 48px; }
   :where(.far .note) { margin: 12px 0; text-align: center; } /* fallback if css/ads.css is blocked; css/ads.css wins when loaded */
+  /* when an ad blocker removes or hides the parody ads, keep the same long scroll distance between the scroll-joke notes */
+  .far.far-long .ads { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; gap: 0; }
+  .far.far-long .ads .ad-row { display: none; }
+  .far.far-long .ads .note { margin: 0; text-align: center; }
+  .far.far-long .ads .note[data-gap="tall"] { margin-bottom: 820px; }
+  .far.far-long .ads .note[data-gap="mid"] { margin-bottom: 580px; }
+  .far.far-long .ads[hidden] { display: none; }
+  /* neutral fallback trail shown if EasyList hides or removes #ads/.ads completely */
+  .scroll-trail { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; }
+  .scroll-trail[hidden] { display: none; }
+  .scroll-trail .trail-note { margin: 0; text-align: center; }
+  .scroll-trail .trail-note[data-gap="tall"] { margin-bottom: 820px; }
+  .scroll-trail .trail-note[data-gap="mid"] { margin-bottom: 580px; }
+  @media (max-width: 1000px) {
+    .far.far-long .ads .note[data-gap],
+    .scroll-trail .trail-note[data-gap] { margin-bottom: 1050px; }
+  }
   /* shown only if an ad blocker blocks or hides the parody ads (styled here with neutral names so blockers don't hide/unstyle it) */
   .pro-note { width: min(460px, calc(100% - 32px)); max-width: 100%; margin: 24px 16px; padding: 24px 22px; border: 1.5px dashed #b5bcc3; border-radius: 14px;
     background: #f6f8fa; color: #1f2937; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
@@ -190,17 +208,18 @@
   </aside>
   <!-- parody ads (js/ads.js + assets/ads.json): every one is labelled, nothing is sold, buttons only tell the joke -->
   <div class="ads" id="ads" data-slots="13">
-    <p class="note" data-i18n="home.note1">keep scrolling...</p>
+    <p class="note" data-gap="tall" data-i18n="home.note1">keep scrolling...</p>
     <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
-    <p class="note" data-i18n="home.note2">still scrolling...</p>
+    <p class="note" data-gap="mid" data-i18n="home.note2">still scrolling...</p>
     <div class="ad-row"><div class="ad-slot" data-size="mobile" tabindex="-1"></div><div class="ad-slot" data-size="mobile" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
-    <p class="note" data-i18n="home.note3">almost there. probably.</p>
+    <p class="note" data-gap="tall" data-i18n="home.note3">almost there. probably.</p>
     <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div></div>
     <p class="note" data-i18n="home.note4">ok it's right below. for real this time.</p>
   </div>
+  <div class="scroll-trail" id="scroll-trail" hidden></div>
 </div>
 
 <div class="real"><a href="html/captcha.html" data-i18n="home.real">View my real profile</a></div>
@@ -208,9 +227,9 @@
 <!-- global visitor counter (js/visits.js); stays hidden if the counter service can't be reached -->
 <p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true" data-i18n="home.visits">HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020, 11:56 AM</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
 
-<!-- translations: the browser's language picks English, Vietnamese, French, Chinese or Portuguese (js/i18n.js) -->
+<!-- translations: Auto uses navigator.languages; visitors can override site-wide from html/profile.html (js/i18n.js) -->
 <script src="js/i18n.js"></script>
-<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { lang: "en", add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
+<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="js/i18n/home.js"></script>
 <script>
   const v = document.getElementById("rick"), btn = document.getElementById("sound");
@@ -280,9 +299,16 @@
   const proNote = document.getElementById("pro-note");
   const far = document.querySelector(".far");
   const adsWall = document.getElementById("ads");
+  const scrollTrail = document.getElementById("scroll-trail");
   const adsCss = document.getElementById("ads-css");
   let dcl = false, loaded = false, watched = false;
   const observers = [];
+  const TRAIL_NOTES = [
+    ["home.note1", "keep scrolling...", "tall"],
+    ["home.note2", "still scrolling...", "mid"],
+    ["home.note3", "almost there. probably.", "tall"],
+    ["home.note4", "ok it's right below. for real this time.", ""],
+  ];
 
   const isHidden = (el) => {
     if (!el || !el.isConnected) return true;
@@ -294,12 +320,46 @@
     return r.width < 2 || r.height < 2;
   };
 
+  // Keep the four scroll-joke notes visible at full ad-wall spacing even if EasyList hides or removes #ads/.ads.
+  const syncScrollTrail = () => {
+    if (!scrollTrail || !far?.classList.contains("far-long")) return;
+    const adsGone = !adsWall || !adsWall.isConnected || isHidden(adsWall);
+    if (adsGone) {
+      if (adsWall?.isConnected && !adsWall.hidden) adsWall.hidden = true;
+      if (!scrollTrail.childElementCount) {
+        for (const [key, fallbackText, gap] of TRAIL_NOTES) {
+          const p = document.createElement("p");
+          p.className = "trail-note";
+          if (gap) p.dataset.gap = gap;
+          p.textContent = I18N.t(key, fallbackText);
+          scrollTrail.append(p);
+        }
+      }
+      if (scrollTrail.hidden) scrollTrail.hidden = false;
+    } else if (!scrollTrail.hidden) {
+      scrollTrail.hidden = true;
+    }
+  };
+
   const revealProNote = () => {
     if (!proNote || !proNote.hidden) return;
     proNote.hidden = false;
+    far?.classList.add("far-long");
     // if js/ads.js never ran, clear empty placeholder slots so they don't leave empty flex gaps
     if (!window.ADS && adsWall) adsWall.querySelectorAll(".ad-slot:empty").forEach((s) => s.remove());
+    syncScrollTrail();
+    // re-check shortly in case a late document_idle cosmetic rule hides #ads after a network block
+    setTimeout(syncScrollTrail, 500);
     while (observers.length) observers.pop().disconnect();
+    if (typeof MutationObserver === "function" && scrollTrail?.hidden) {
+      const watchTrail = new MutationObserver(() => {
+        syncScrollTrail();
+        if (!scrollTrail.hidden) watchTrail.disconnect();
+      });
+      if (far) watchTrail.observe(far, { childList: true });
+      if (adsWall?.isConnected) watchTrail.observe(adsWall, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      watchTrail.observe(document.head, { childList: true });
+    }
   };
 
   const isAdWallBlocked = () => {

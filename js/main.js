@@ -42,12 +42,18 @@ $("project-list").innerHTML = SITE.projects
   .join("");
 
 $("stats-list").innerHTML = SITE.stats
-  .map((s) => `
+  .map((s) => {
+    const links = s.links || (s.link ? [s.link] : []);
+    const linksHtml = links.length
+      ? `<div class="card-links">${links.map((l) => `<a class="try" href="${l.url}" target="_blank" rel="noreferrer">${t(l.key || `stat.link.${s.label}`, l.text)}&nbsp;↗</a>`).join("")}</div>`
+      : "";
+    return `
     <div class="card glow${s.wide ? " wide" : ""}${s.tall ? " tall" : ""}">
       <p>${t(`stat.${s.label}`, s.label)}</p>
       ${picture(s.src, s.dark, t(`stat.alt.${s.label}`, s.alt), s.size)}
-      ${s.link ? `<a class="try" href="${s.link.url}" target="_blank" rel="noreferrer">${t(`stat.link.${s.label}`, s.link.text)}&nbsp;↗</a>` : ""}
-    </div>`)
+      ${linksHtml}
+    </div>`;
+  })
   .join("");
 
 $("video-list").innerHTML = SITE.videos
@@ -115,6 +121,16 @@ $("support-list").innerHTML = SITE.support
 $("bank").innerHTML = `
   <a href="${SITE.bank.light}" target="_blank" rel="noreferrer">${picture(SITE.bank.light, SITE.bank.dark, t("pro.bankAlt", SITE.bank.alt), SITE.bank.size)}</a>
   <figcaption>${t("pro.bankCaption", "Scan to transfer · Tap to enlarge")}</figcaption>`;
+
+// Site-wide language switcher (defaults to "auto" / navigator.languages; saved under "wikiepeidia-site-lang")
+const langSelect = $("lang-select");
+if (langSelect && window.I18N) {
+  langSelect.value = I18N.choice || "auto";
+  langSelect.addEventListener("change", () => I18N.setLanguage?.(langSelect.value));
+  addEventListener("storage", (e) => {
+    if (e.key === I18N.KEY || e.key === null) I18N.setLanguage?.(e.newValue || "auto");
+  });
+}
 
 // --- motion ---
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;

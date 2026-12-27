@@ -8,7 +8,7 @@ const GROUPS = ["Frontend", "Backend", "Database", "Testing", "CI/CD & automatio
   "Shells & terminals", "AI tools", "Local AI models", "Local AI tooling", "Cloud GPU & compute", "Containers & virtualization",
   "Operating systems", "Frameworks & libraries", "Social media", "Video & streaming", "Developer profiles", "Developing",
   "Sandbox playground", "Nostalgic"];
-const STATS = ["github overview", "wakatime", "rank & streaks", "commits", "activity"];
+const STATS = ["github overview", "wakatime", "rank & streaks", "readme pet", "commits", "activity"];
 const NAMES = ["AI chatbots (all of them)", "Game 24h (2,574 Flash games saved)", "Florence-2 (vision)", "AdamW optimizer"]; // chips flagged "say" in data.js
 const SITES = ["Windows XP fan site", "Roblox site", "mysite", "wikiepeidia shop"];
 // lists in the same order as the English names above
@@ -18,6 +18,7 @@ I18N.add({
   vi: {
     "nav.label": "Chính", "nav.about": "Giới thiệu", "nav.stack": "Công nghệ", "nav.projects": "Repo", "nav.activity": "Hoạt động",
     "nav.videos": "Video", "nav.old-sites": "Web cũ", "nav.games": "Game", "nav.find-me": "Liên hệ",
+    "nav.lang": "Ngôn ngữ", "nav.langAuto": "Tự động",
     "pro.email": "Gửi email",
     "pro.h1": "Xin chào <span class=\"wave\">👋</span><br>Tôi là <em>wikiepeidia</em>.",
     "pro.lead": "<strong>Kỹ sư AI &amp; Lập trình viên Backend</strong>: sinh viên ICT tại USTH, lập trình viên backend tại <strong>FPT Software</strong>. Sống ở Việt Nam, xây dựng hệ thống LLM và backend.",
@@ -53,15 +54,19 @@ I18N.add({
       "Trợ lý học tập Android: nhận diện vật thể YOLOv5 (TensorFlow Lite) ngay trên máy, dịch bằng Azure Cognitive Services và lớp Room (SQLite) offline.",
       "Script PowerShell xáo trộn mọi file trong một thư mục: 1.mp3 sẽ chứa nội dung của 2.mp4, cứ thế tiếp. Đổi asset của game trong vài giây; chỉ đừng chạy nó trong system32.",
     ]),
-    ...keyed("stat", STATS, ["tổng quan github", "wakatime", "hạng & chuỗi ngày", "commit", "hoạt động"]),
+    ...keyed("stat", STATS, ["tổng quan github", "wakatime", "hạng & chuỗi ngày", "thú cưng readme", "commit", "hoạt động"]),
     ...keyed("stat.alt", STATS, [
       "Tổng quan GitHub và các ngôn ngữ dùng nhiều nhất",
       "Hoạt động lập trình WakaTime từ trước đến nay và mức dùng AI",
       "Hạng GitHub README, chuỗi ngày hiện tại và dài nhất, và số đóng góp trung bình mỗi ngày",
+      "Thú cưng README: cấp độ, tâm trạng, khách ghé gần đây và top 10 lượt ghé",
       "Biểu đồ đóng góp kiểu Pacman",
       "Biểu đồ hoạt động đóng góp",
     ]),
     "stat.link.rank & streaks": "Bạn hạng gì? Thử tên GitHub của bạn",
+    "stat.link.rank & streaks.details": "Thống kê chi tiết của bạn",
+    "stat.link.readme pet.leaderboard": "Bảng xếp hạng thú cưng",
+    "stat.link.readme pet.feed": "Cho thú cưng ăn",
     "pro.play": "Phát video: {title}",
     ...keyed("video.title", VIDEOS, ["Tôi & gia đình", "Làm trò điên rồ trên PC 2GB RAM", "Làm qua loa, lượt xem vẫn y hệt hai lần", "Xe buýt 12000 dặm/giờ trên Roblox"]),
     ...keyed("video.quote", VIDEOS, [
@@ -101,6 +106,7 @@ I18N.add({
   fr: {
     "nav.label": "Principal", "nav.about": "À propos", "nav.stack": "Stack", "nav.projects": "Dépôts", "nav.activity": "Activité",
     "nav.videos": "Vidéos", "nav.old-sites": "Vieux sites", "nav.games": "Jeux", "nav.find-me": "Contact",
+    "nav.lang": "Langue", "nav.langAuto": "Auto",
     "pro.email": "M'écrire",
     "pro.h1": "Salut <span class=\"wave\">👋</span><br>Je suis <em>wikiepeidia</em>.",
     "pro.lead": "<strong>Ingénieur IA &amp; développeur backend</strong> : étudiant en TIC à l'USTH, développeur backend chez <strong>FPT Software</strong>. Basé au Việt Nam, je construis des systèmes LLM et backend.",
@@ -136,15 +142,19 @@ I18N.add({
       "Compagnon d'études Android : détection d'objets YOLOv5 (TensorFlow Lite) sur l'appareil, traduction Azure Cognitive Services et une couche Room (SQLite) hors ligne.",
       "Script PowerShell qui mélange tous les fichiers d'un dossier : 1.mp3 reçoit le contenu de 2.mp4, et ainsi de suite. Brouille les assets d'un jeu en quelques secondes ; évitez juste system32.",
     ]),
-    ...keyed("stat", STATS, ["aperçu github", "wakatime", "rang & séries", "commits", "activité"]),
+    ...keyed("stat", STATS, ["aperçu github", "wakatime", "rang & séries", "animal readme", "commits", "activité"]),
     ...keyed("stat.alt", STATS, [
       "Aperçu GitHub et langages principaux",
       "Activité de code WakaTime depuis toujours et usage de l'IA",
       "Rang GitHub README, série actuelle et plus longue, et contributions moyennes par jour",
+      "Animal README : son niveau, son humeur, ses visiteurs récents et le top 10",
       "Graphe de contributions façon Pacman",
       "Graphe d'activité des contributions",
     ]),
     "stat.link.rank & streaks": "Et ton rang ? Essaie avec ton pseudo GitHub",
+    "stat.link.rank & streaks.details": "Tes stats détaillées",
+    "stat.link.readme pet.leaderboard": "Classement de l'animal",
+    "stat.link.readme pet.feed": "Nourrir l'animal",
     "pro.play": "Lire la vidéo : {title}",
     ...keyed("video.title", VIDEOS, ["Moi & ma famille", "Des trucs fous sur un PC à 2 Go de RAM", "Peu d'effort, mêmes vues deux fois", "Un bus à 12000 mph sur Roblox"]),
     ...keyed("video.quote", VIDEOS, [
@@ -184,6 +194,7 @@ I18N.add({
   zh: {
     "nav.label": "主导航", "nav.about": "关于", "nav.stack": "技术栈", "nav.projects": "仓库", "nav.activity": "动态",
     "nav.videos": "视频", "nav.old-sites": "旧网站", "nav.games": "游戏", "nav.find-me": "联系",
+    "nav.lang": "语言", "nav.langAuto": "自动",
     "pro.email": "发邮件给我",
     "pro.h1": "你好 <span class=\"wave\">👋</span><br>我是 <em>wikiepeidia</em>。",
     "pro.lead": "<strong>AI 工程师 &amp; 后端开发者</strong>：USTH 信息与通信技术专业学生，<strong>FPT Software</strong> 后端开发者。现居越南，构建 LLM 与后端系统。",
@@ -218,15 +229,19 @@ I18N.add({
       "Android 学习助手：设备端 YOLOv5（TensorFlow Lite）物体检测、Azure 认知服务翻译和离线 Room（SQLite）数据层。",
       "打乱文件夹中所有文件的 PowerShell 脚本：1.mp3 会装着 2.mp4 的内容，依此类推。几秒钟就能打乱游戏素材；千万别在 system32 里运行。",
     ]),
-    ...keyed("stat", STATS, ["github 概览", "wakatime", "排名与连续天数", "提交", "动态"]),
+    ...keyed("stat", STATS, ["github 概览", "wakatime", "排名与连续天数", "readme 宠物", "提交", "动态"]),
     ...keyed("stat.alt", STATS, [
       "GitHub 概览与常用语言",
       "WakaTime 历来编码活动与 AI 使用情况",
       "GitHub README 排名、当前与最长连续贡献天数，以及日均贡献",
+      "README 宠物：等级、心情、近期访客与前 10 名访问记录",
       "吃豆人贡献图",
       "贡献动态图",
     ]),
     "stat.link.rank & streaks": "你是什么等级？输入你的 GitHub 用户名试试",
+    "stat.link.rank & streaks.details": "查看你的详细统计",
+    "stat.link.readme pet.leaderboard": "宠物排行榜",
+    "stat.link.readme pet.feed": "投喂宠物",
     "pro.play": "播放视频：{title}",
     ...keyed("video.title", VIDEOS, ["我和我的家人", "在 2GB 内存电脑上的疯狂操作", "随手一做，播放量两次都一样", "Roblox 上时速 12000 英里的公交车"]),
     ...keyed("video.quote", VIDEOS, [
@@ -266,6 +281,7 @@ I18N.add({
   pt: {
     "nav.label": "Principal", "nav.about": "Sobre", "nav.stack": "Stack", "nav.projects": "Repos", "nav.activity": "Atividade",
     "nav.videos": "Vídeos", "nav.old-sites": "Sites antigos", "nav.games": "Jogos", "nav.find-me": "Contacto",
+    "nav.lang": "Idioma", "nav.langAuto": "Auto",
     "pro.email": "Enviar e-mail",
     "pro.h1": "Olá <span class=\"wave\">👋</span><br>Sou o <em>wikiepeidia</em>.",
     "pro.lead": "<strong>Engenheiro de IA &amp; Programador Backend</strong>: estudante de TIC na USTH, programador backend na <strong>FPT Software</strong>. Baseado no Vietname, a construir sistemas de LLM e backend.",
@@ -301,15 +317,19 @@ I18N.add({
       "Companheiro de estudo para Android: deteção de objetos YOLOv5 (TensorFlow Lite) no dispositivo, tradução com Azure Cognitive Services e uma camada offline em Room (SQLite).",
       "Script PowerShell que baralha todos os ficheiros de uma pasta: 1.mp3 fica com o conteúdo de 2.mp4, e por aí adiante. Troca os assets de um jogo em segundos; só não o corras na system32.",
     ]),
-    ...keyed("stat", STATS, ["resumo github", "wakatime", "rank & sequências", "commits", "atividade"]),
+    ...keyed("stat", STATS, ["resumo github", "wakatime", "rank & sequências", "animal readme", "commits", "atividade"]),
     ...keyed("stat.alt", STATS, [
       "Resumo do GitHub e principais linguagens",
       "Atividade de código WakaTime de sempre e utilização de IA",
       "Rank do README no GitHub, sequência atual e mais longa, e média de contribuições por dia",
+      "Animal do README: o seu nível, humor, visitantes recentes e top 10 de visitas",
       "Gráfico de contribuições estilo Pacman",
       "Gráfico de atividade de contribuições",
     ]),
     "stat.link.rank & streaks": "Qual é o teu rank? Experimenta o teu nome de utilizador",
+    "stat.link.rank & streaks.details": "As tuas estatísticas detalhadas",
+    "stat.link.readme pet.leaderboard": "Classificação do animal",
+    "stat.link.readme pet.feed": "Alimentar o animal",
     "pro.play": "Reproduzir vídeo: {title}",
     ...keyed("video.title", VIDEOS, ["Eu & a minha família", "Coisas malucas num PC com 2GB de RAM", "Pouco esforço, mesmas visualizações duas vezes", "Autocarro a 12000 mph no Roblox"]),
     ...keyed("video.quote", VIDEOS, [

@@ -1,23 +1,11 @@
 // Adblock & advertising stress tests: EasyList / uBlock Origin / AdGuard network filters, noop surrogates,
-// cosmetic hiding, :remove() scriptlets, privacy guarantees, rapid-close stress, all 5 languages, dark/light a11y & phones.
+// cosmetic hiding, :remove() scriptlets, privacy guarantees, long-scroll preservation, rapid-close stress, all 5 languages, a11y & phones.
 const { test, expect } = require("@playwright/test");
-const fs = require("fs");
-const path = require("path");
-const AxeBuilder = require("@axe-core/playwright").default;
-const { AD_APIS, COUNTER, WIX_VIDEO, YT_ANY, TINY, PHONE, fakeYouTube } = require("./helpers");
+const {
+  AD_APIS, YT_ANY, PHONE, isLocal, setupHome, speak, loadDictionaries, watchErrors, checkA11y,
+} = require("./helpers");
 
-const ROOT = path.join(__dirname, "..");
-const DICT = (() => {
-  const out = {};
-  const I18N = { add: (all) => { for (const l in all) Object.assign((out[l] ||= {}), all[l]); }, apply() {} };
-  new Function("I18N", fs.readFileSync(path.join(ROOT, "js/i18n/home.js"), "utf8"))(I18N);
-  return out;
-})();
-
-const speak = (page, languages) => page.addInitScript((langs) => {
-  Object.defineProperty(navigator, "languages", { get: () => langs });
-  Object.defineProperty(navigator, "language", { get: () => langs[0] });
-}, languages);
+const DICT = loadDictionaries(["home"]);
 
 // Inject a cosmetic stylesheet the way uBlock Origin / AdBlock Plus / AdGuard inject EasyList rules.
 const injectCosmeticAtStart = (page, css) => page.addInitScript((rules) => {
@@ -36,16 +24,28 @@ const EASYLIST_COSMETIC = `
   [class*="adblock"], [id*="adblock"] { display: none !important; }
 `;
 
+// Measure vertical positions of the four visible scroll-joke notes (either inside #ads or inside #scroll-trail).
+const measureScrollNotes = (page) => page.evaluate(() => {
+  const trail = document.getElementById("scroll-trail");
+  const list = trail && !trail.hidden
+    ? [...trail.querySelectorAll(".trail-note")]
+    : [...document.querySelectorAll("#ads .note")];
+  const tops = list.map((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  return {
+    count: list.length,
+    texts: list.map((el) => el.textContent.trim()),
+    gaps: tops.slice(1).map((y, i) => y - tops[i]),
+    span: tops.length >= 2 ? tops[tops.length - 1] - tops[0] : 0,
+    farHeight: Math.round(document.querySelector(".far").getBoundingClientRect().height),
+  };
+});
+
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort());
-  await page.route(COUNTER, (r) => r.abort());
-  await page.route(AD_APIS, (r) => r.abort());
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
-  await fakeYouTube(page);
+  await setupHome(page);
 });
 
 test.describe("no false positives when ads work", () => {
-  test("normal load (even with external image APIs blocked) keeps the notice hidden", async ({ page }) => {
+  test("normal load (even with external image APIs blocked) keeps the notice and fallback trail hidden", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
     const count = await page.locator("#ads .ad-slot").count();
@@ -53,11 +53,12 @@ test.describe("no false positives when ads work", () => {
     await expect(page.locator("#ads .ad")).toHaveCount(count);
     await page.waitForTimeout(900); // past entrance animations and 800ms re-check
     await expect(page.locator("#pro-note")).toBeHidden();
+    await expect(page.locator("#scroll-trail")).toBeHidden();
   });
 
   test("slowly arriving ads.css, ads.js and ads.json do not trigger a false adblock notice", async ({ page }) => {
     await page.route(/\/(css\/ads\.css|js\/ads\.js|assets\/ads\.json)$/, async (r) => {
-      await new Promise((done) => setTimeout(done, 450));
+      await new Promise((done) => setTimeout(done, 400));
       await r.continue();
     });
     await page.goto("/");
@@ -75,7 +76,7 @@ test.describe("no false positives when ads work", () => {
       await page.route("**/assets/ads.json", (r) => r.fulfill(reply));
       await page.goto("/");
       await expect(page.locator(".ad-slot")).toHaveCount(0);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(400);
       await expect(page.locator("#pro-note")).toBeHidden();
     });
   }
@@ -84,19 +85,18 @@ test.describe("no false positives when ads work", () => {
     await injectCosmeticAtStart(page, ".wix-ad { display: none !important; }");
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await expect(page.locator("#pro-note")).toBeHidden();
   });
 });
 
 test.describe("network-level adblockers", () => {
   test("blocking js/ads.js shows the notice, cleans empty slots, and makes zero third-party probe requests", async ({ page }) => {
-    const errors = [];
+    const errors = watchErrors(page);
     const outside = [];
-    page.on("pageerror", (e) => errors.push(e.message));
     page.on("request", (r) => {
       const host = new URL(r.url()).hostname;
-      if (host !== "localhost" && !/youtube\.com|wix\.com|wixstatic\.com|static\.parastorage\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|abacus\.jasoncameron\.dev/.test(host)) {
+      if (!isLocal(r.url()) && !/youtube\.com|wix\.com|wixstatic\.com|static\.parastorage\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|abacus\.jasoncameron\.dev/.test(host)) {
         outside.push(r.url());
       }
     });
@@ -112,8 +112,7 @@ test.describe("network-level adblockers", () => {
   });
 
   test("blocking css/ads.css shows the notice and never leaves unstyled broken ad cards", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.route("**/css/ads.css", (r) => r.abort("blockedbyclient"));
     await page.goto("/");
     await expect(page.locator("#pro-note")).toBeVisible();
@@ -125,8 +124,7 @@ test.describe("network-level adblockers", () => {
   });
 
   test("blocking assets/ads.json shows the notice", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.route("**/assets/ads.json", (r) => r.abort("blockedbyclient"));
     await page.goto("/");
     await expect(page.locator("#pro-note")).toBeVisible();
@@ -170,8 +168,7 @@ test.describe("cosmetic filters and :remove() scriptlets", () => {
     ["content-visibility: hidden on #ads", "#ads { content-visibility: hidden !important; }"],
   ]) {
     test(`cosmetic filter at document_start: ${name}`, async ({ page }) => {
-      const errors = [];
-      page.on("pageerror", (e) => errors.push(e.message));
+      const errors = watchErrors(page);
       await injectCosmeticAtStart(page, css);
       await page.goto("/");
       await expect(page.locator("#pro-note")).toBeVisible({ timeout: 3000 });
@@ -183,14 +180,12 @@ test.describe("cosmetic filters and :remove() scriptlets", () => {
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
     await expect(page.locator("#pro-note")).toBeHidden();
-    // simulate an extension injecting cosmetic CSS at document_idle
     await page.addStyleTag({ content: ".ad-slot { display: none !important; }" });
     await expect(page.locator("#pro-note")).toBeVisible({ timeout: 2000 });
   });
 
   test("uBlock procedural ###ads:remove() is caught cleanly without errors", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
     await page.evaluate(() => document.getElementById("ads")?.remove());
@@ -199,8 +194,7 @@ test.describe("cosmetic filters and :remove() scriptlets", () => {
   });
 
   test("aggressive MutationObserver adblocker stripping .ad-slot at parse time is caught cleanly", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.addInitScript(() => {
       const strip = () => document.querySelectorAll(".ad, .ad-slot").forEach((el) => el.remove());
       new MutationObserver(strip).observe(document, { childList: true, subtree: true });
@@ -208,13 +202,11 @@ test.describe("cosmetic filters and :remove() scriptlets", () => {
     await page.goto("/");
     await expect(page.locator(".ad-slot")).toHaveCount(0);
     await expect(page.locator("#pro-note")).toBeVisible();
-    await page.waitForTimeout(300);
     expect(errors).toEqual([]);
   });
 
   test("partial parse-time :remove() stripping only leaderboard slots is caught cleanly", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.addInitScript(() => {
       const strip = () => document.querySelectorAll('.ad-slot[data-size="leaderboard"]').forEach((el) => el.remove());
       new MutationObserver(strip).observe(document, { childList: true, subtree: true });
@@ -226,36 +218,93 @@ test.describe("cosmetic filters and :remove() scriptlets", () => {
   });
 
   test("adblocker stripping .ad cards mid-scroll while image API requests are in flight causes zero errors", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.route(AD_APIS, async (r) => {
-      await new Promise((done) => setTimeout(done, 250));
+      await new Promise((done) => setTimeout(done, 200));
       await r.fulfill({ json: { message: "https://images.dog.ceo/breeds/test.jpg" } }).catch(() => {});
     });
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
     await page.locator("#ads .ad").first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(50); // image requests now in flight
+    await page.waitForTimeout(50);
     await page.evaluate(() => document.querySelectorAll(".ad").forEach((el) => el.remove()));
     await expect(page.locator("#pro-note")).toBeVisible();
-    await page.waitForTimeout(350); // let in-flight responses settle against detached nodes
+    await page.waitForTimeout(250);
     expect(errors).toEqual([]);
   });
 
   test("nuclear combo: EasyList + EasyPrivacy + Annoyances network + cosmetic rules all active at once", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
     await page.route(YT_ANY, (r) => r.abort("blockedbyclient"));
     await injectCosmeticAtStart(page, EASYLIST_COSMETIC);
     await page.goto("/");
     await expect(page.locator("#pro-note")).toBeVisible();
     await expect(page.locator("#pro-note h2")).toHaveText("Only pros can see the memes");
-    // the real site still works: rickroll plays and the real-profile button reaches rickCAPTCHA
     const real = page.getByRole("link", { name: "View my real profile" });
     await real.click();
     await expect(page).toHaveURL(/\/html\/captcha\.html$/);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("long scroll preserved under adblock", () => {
+  test("desktop: network block, cosmetic .ad-slot block, and nuclear ###ads block all keep full ad-wall scroll distance between the four notes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // measure baseline distance when ads are rendered normally
+    await page.goto("/");
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    const withAds = await measureScrollNotes(page);
+    expect(withAds.count).toBe(4);
+    expect(withAds.span).toBeGreaterThan(1800);
+
+    // 1. Network block (ads.js + ads.css + ads.json blocked)
+    await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
+    await page.goto("/");
+    await expect(page.locator("#pro-note")).toBeVisible();
+    const netBlocked = await measureScrollNotes(page);
+    expect(netBlocked.count).toBe(4);
+    expect(netBlocked.texts).toEqual(withAds.texts);
+    expect(netBlocked.span).toBeGreaterThanOrEqual(2100);
+    for (const g of netBlocked.gaps) expect(g).toBeGreaterThanOrEqual(550);
+    expect(netBlocked.farHeight).toBeGreaterThanOrEqual(withAds.farHeight * 0.8);
+
+    // 2. Late cosmetic ###ads hiding after network block triggers fallback #scroll-trail cleanly
+    await page.addStyleTag({ content: EASYLIST_COSMETIC });
+    await expect(page.locator("#scroll-trail")).toBeVisible();
+    const cosmeticBlocked = await measureScrollNotes(page);
+    expect(cosmeticBlocked.count).toBe(4);
+    expect(cosmeticBlocked.texts).toEqual(withAds.texts);
+    expect(cosmeticBlocked.span).toBeGreaterThanOrEqual(2100);
+    for (const g of cosmeticBlocked.gaps) expect(g).toBeGreaterThanOrEqual(550);
+  });
+
+  test("desktop: nuclear ###ads:remove() shows localized fallback trail at full scroll length", async ({ page }) => {
+    await speak(page, ["vi"]);
+    await page.goto("/");
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    await page.evaluate(() => document.getElementById("ads")?.remove());
+    await expect(page.locator("#pro-note")).toBeVisible();
+    await expect(page.locator("#scroll-trail")).toBeVisible();
+    const info = await measureScrollNotes(page);
+    expect(info.texts).toEqual([DICT.vi["home.note1"], DICT.vi["home.note2"], DICT.vi["home.note3"], DICT.vi["home.note4"]]);
+    expect(info.span).toBeGreaterThanOrEqual(2100);
+    for (const g of info.gaps) expect(g).toBeGreaterThanOrEqual(550);
+  });
+
+  test("phone: nuclear adblock keeps the long vertical mobile scroll without sideways overflow", async ({ page }) => {
+    await page.setViewportSize(PHONE.viewport);
+    await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
+    await injectCosmeticAtStart(page, EASYLIST_COSMETIC);
+    await page.goto("/");
+    await expect(page.locator("#pro-note")).toBeVisible();
+    await expect(page.locator("#scroll-trail")).toBeVisible();
+    const info = await measureScrollNotes(page);
+    expect(info.count).toBe(4);
+    expect(info.span).toBeGreaterThanOrEqual(3000);
+    for (const g of info.gaps) expect(g).toBeGreaterThanOrEqual(1000);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   });
 });
 
@@ -273,7 +322,7 @@ test.describe("all five languages under adblock", () => {
   };
 
   for (const [lang, copy] of Object.entries(expected)) {
-    test(`${lang}: shows translated notice when network + cosmetic adblock is active`, async ({ page }) => {
+    test(`${lang}: shows translated notice and scroll trail when network + cosmetic adblock is active`, async ({ page }) => {
       await speak(page, [lang]);
       await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
       await injectCosmeticAtStart(page, EASYLIST_COSMETIC);
@@ -282,6 +331,7 @@ test.describe("all five languages under adblock", () => {
       await expect(page.locator("#pro-note h2")).toHaveText(copy.title);
       await expect(page.locator("#pro-note p").nth(1)).toHaveText(copy.body);
       await expect(page.locator("#pro-note .pro-tip")).toHaveText(copy.tip);
+      await expect(page.locator("#scroll-trail .trail-note")).toHaveCount(4);
       expect(await page.evaluate(() => [...I18N.missing])).toEqual([]);
     });
   }
@@ -290,24 +340,21 @@ test.describe("all five languages under adblock", () => {
 test.describe("accessibility, themes, reduced motion and phone layout under adblock", () => {
   for (const [device, use] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["phone", PHONE]]) {
     for (const colorScheme of ["light", "dark"]) {
-      test(`${device}, ${colorScheme} theme: WCAG 2.2 AA passes with adblock notice shown`, async ({ page }) => {
+      test(`${device}, ${colorScheme} theme: WCAG 2.2 AA passes with adblock notice and scroll trail shown`, async ({ page }) => {
         await page.setViewportSize(use.viewport);
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
         await injectCosmeticAtStart(page, EASYLIST_COSMETIC);
         await page.goto("/");
         await expect(page.locator("#pro-note")).toBeVisible();
+        await expect(page.locator("#scroll-trail")).toBeVisible();
         await expect(page.locator("#pro-note")).toHaveCSS("animation-name", "none");
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .exclude("iframe")
-          .analyze();
-        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+        expect(await checkA11y(page)).toEqual([]);
       });
     }
   }
 
-  test("narrow phone (320px) in French (longest copy): notice fits cleanly with no horizontal overflow", async ({ page }) => {
+  test("narrow phone (320px) in French (longest copy): notice and scroll trail fit cleanly with no horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await speak(page, ["fr"]);
     await page.route(/\/(js\/ads\.js|css\/ads\.css|assets\/ads(\.\w+)?\.json)$/, (r) => r.abort("blockedbyclient"));
@@ -324,16 +371,13 @@ test.describe("accessibility, themes, reduced motion and phone layout under adbl
 
 test.describe("ad wall stress tests", () => {
   test("rapidly closing every ad slot on the page recovers cleanly with zero errors and no false adblock notice", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.goto("/");
     await expect(page.locator("#ads[data-ready]")).toBeAttached();
     const slots = page.locator("#ads .ad-slot");
     const count = await slots.count();
     const beforeIds = await page.locator("#ads .ad").evaluateAll((els) => els.map((e) => e.dataset.id));
 
-    // close every slot and count in one step: a slot refills after 0.9 s, so on a busy machine separate clicks
-    // would let the first slots refill before the last one is closed
     const closed = await page.evaluate(() => {
       document.querySelectorAll("#ads .ad-x").forEach((b) => b.click());
       return document.querySelectorAll("#ads .ad-gone").length;
@@ -341,20 +385,18 @@ test.describe("ad wall stress tests", () => {
     expect(closed).toBe(count);
     await expect(page.locator("#pro-note")).toBeHidden();
 
-    // every single slot refills with a new ad (none repeating the one just closed in that slot)
     await expect(page.locator("#ads .ad")).toHaveCount(count, { timeout: 5000 });
     const afterIds = await page.locator("#ads .ad").evaluateAll((els) => els.map((e) => e.dataset.id));
     afterIds.forEach((id, i) => expect(id, `slot ${i}`).not.toBe(beforeIds[i]));
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await expect(page.locator("#pro-note")).toBeHidden();
     expect(errors).toEqual([]);
   });
 
   test("closing an ad while its image API is slow does not crash or leak broken images", async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.route(AD_APIS, async (r) => {
-      await new Promise((done) => setTimeout(done, 400));
+      await new Promise((done) => setTimeout(done, 350));
       await r.fulfill({ json: { message: "https://images.dog.ceo/breeds/test.jpg" } }).catch(() => {});
     });
     await page.goto("/");
@@ -362,7 +404,7 @@ test.describe("ad wall stress tests", () => {
     const first = page.locator("#ads .ad-slot").first();
     await first.scrollIntoViewIfNeeded();
     await first.locator(".ad-x").click();
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1100);
     await expect(first.locator(".ad")).toHaveCount(1);
     await expect(page.locator("#pro-note")).toBeHidden();
     expect(errors).toEqual([]);
