@@ -1,18 +1,13 @@
 // The real profile (profile.html): content rendered from js/data.js, embeds, and what happens when outside services fail.
 const { test, expect } = require("@playwright/test");
-const { letIn } = require("./helpers");
+const { isLocal, offlineOutside, watchErrors, letIn, revealAll, PHONE } = require("./helpers");
 
-const local = (url) => new URL(url).hostname === "localhost";
-
-// opening the profile directly needs a pass from the captcha (tests/captcha.spec.js checks the gate itself)
-test.beforeEach(({ page }) => letIn(page));
-
-// Collect uncaught JS errors so every test can assert the page never crashed.
-const watchErrors = (page) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  return errors;
-};
+// Opening the profile directly needs a pass from the captcha (tests/captcha.spec.js checks the gate itself).
+// Default offline isolation prevents slow external requests (GitHub raw, Vercel, Shields, YouTube) from hanging tests.
+test.beforeEach(async ({ page }) => {
+  await offlineOutside(page);
+  await letIn(page);
+});
 
 test("every list is rendered from data.js", async ({ page }) => {
   const errors = watchErrors(page);
@@ -52,21 +47,40 @@ test("ANSER lives in the ANSER-Logistics org; personal repos still point at gith
   await expect(page.locator('#project-list a[href="https://github.com/wikiepeidia/ANSER"]')).toHaveCount(0);
 });
 
-test("the rank card (and only that one) links to the page where visitors check their own rank", async ({ page, context }) => {
+test("rank & streaks and readme pet cards link to the rank calculator, detailed stats, pet leaderboard and feed issue", async ({ page, context }) => {
   const RANK = "https://wikiepeidia.github.io/wikiepeidia/";
-  await context.route((url) => !local(url.href), (r) => r.abort()); // the link must be there even when the rank picture isn't
-  await context.route(`${RANK}**`, (r) => r.fulfill({ contentType: "text/html", body: "<title>rank</title>" }));
+  const DETAILS = "https://wikiepeidia.github.io/wikiepeidia/details.html";
+  const LEADERBOARD = "https://wikiepeidia.github.io/wikiepeidia/leaderboard/";
+  await context.route((url) => !isLocal(url), (r) => r.abort());
+  await context.route("https://wikiepeidia.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>sub-app</title>" }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/html/profile.html");
-  await expect(page.locator("#stats-list a")).toHaveCount(1);
-  const link = page.locator("#stats-list .card", { hasText: "rank & streaks" }).getByRole("link", { name: "What's your rank? Try your own username" });
-  await expect(link).toHaveAttribute("href", RANK);
-  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44); // thumb-sized
-  for (const open of [() => link.click(), () => link.press("Enter")]) {
-    const [tab] = await Promise.all([context.waitForEvent("page"), open()]);
-    await expect(tab).toHaveURL(RANK);
+
+  const rankCard = page.locator("#stats-list .card", { hasText: "rank & streaks" });
+  const rankLink = rankCard.getByRole("link", { name: "What's your rank? Try your own username" });
+  const detailsLink = rankCard.getByRole("link", { name: "Your detailed stats" });
+  await expect(rankLink).toHaveAttribute("href", RANK);
+  await expect(detailsLink).toHaveAttribute("href", DETAILS);
+
+  const petCard = page.locator("#stats-list .card", { hasText: "readme pet" });
+  await expect(petCard.locator("img")).toHaveAttribute("src", /pet-output\/images\/pet\.svg$/);
+  const lbLink = petCard.getByRole("link", { name: "Pet leaderboard" });
+  const feedLink = petCard.getByRole("link", { name: "Feed the pet" });
+  await expect(lbLink).toHaveAttribute("href", LEADERBOARD);
+  await expect(feedLink).toHaveAttribute("href", /^https:\/\/github\.com\/wikiepeidia\/wikiepeidia\/issues\/new\?title=pet%3A\+feed/);
+
+  for (const link of [rankLink, detailsLink, lbLink, feedLink]) {
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44); // thumb-sized
+  }
+
+  for (const [link, url] of [[rankLink, RANK], [detailsLink, DETAILS], [lbLink, LEADERBOARD]]) {
+    const [tab] = await Promise.all([context.waitForEvent("page"), link.click()]);
+    await expect(tab).toHaveURL(url);
     await tab.close();
   }
+  const [tab] = await Promise.all([context.waitForEvent("page"), rankLink.press("Enter")]);
+  await expect(tab).toHaveURL(RANK);
+  await tab.close();
 });
 
 test("every nav link points at a section that exists", async ({ page }) => {
@@ -78,7 +92,6 @@ test("every nav link points at a section that exists", async ({ page }) => {
 
 test("all outside services down (offline / company firewall): page still renders, no JS errors", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.route((url) => !local(url.href), (r) => r.abort("blockedbyclient"));
   await page.goto("/html/profile.html");
   await expect(page.locator("#project-list .project").first()).toBeVisible();
   await expect(page.locator("#about dl")).toBeAttached();
@@ -87,7 +100,6 @@ test("all outside services down (offline / company firewall): page still renders
 
 test("YouTube blocked: clicking a video still swaps in the player and the plain link stays as a way out", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.route(/youtube|ytimg/, (r) => r.abort("blockedbyclient"));
   await page.goto("/html/profile.html");
   const first = page.locator("#video-list .video").first();
   await first.locator("button.play").click();
@@ -111,11 +123,7 @@ test("old Wix sites load only on click, inside a sandbox that cannot redirect th
 
 test("scrolling through the page reveals every animated block", async ({ page }) => {
   await page.goto("/html/profile.html");
-  // re-measure every step: the page can still grow while pictures load
-  for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 300) {
-    await page.evaluate((y) => scrollTo(0, y), y);
-    await page.waitForTimeout(30);
-  }
+  await revealAll(page);
   await expect.poll(() => page.locator("[data-reveal]:not(.in)").count()).toBe(0);
 });
 
@@ -125,17 +133,18 @@ test("jumping straight to a nav section shows its content", async ({ page }) => 
   await expect(page.locator("#social-list li").first()).toHaveClass(/\bin\b/);
 });
 
-test("reduced motion: the terminal text is shown in full, not typed out", async ({ page }) => {
+test("reduced motion: the terminal text is shown in full immediately with zero animation delay", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/html/profile.html");
   await expect(page.locator(".term-body .out.hi")).toHaveText("open to collaborate ✦");
+  await expect(page.locator(".term-wrap")).toHaveCSS("animation-delay", "0s");
 });
 
 // Every picture with a light and a dark version (graphs, quote, bank QR) must follow the visitor's theme.
 for (const scheme of ["light", "dark"]) {
   test(`${scheme} theme: every two-version picture shows the ${scheme} one`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    await page.route((url) => !local(url.href), (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
+    await page.route((url) => !isLocal(url), (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
     await page.goto("/html/profile.html");
     const pictures = page.locator("picture:has(source)");
     expect(await pictures.count()).toBeGreaterThanOrEqual(4); // pacman, activity graph, quote, bank
@@ -147,10 +156,10 @@ for (const scheme of ["light", "dark"]) {
   });
 }
 
-test("the new README pieces are all here: graphs, AI quote, grouped tools and socials, bank QR", async ({ page }) => {
+test("the README pieces are all here: graphs, pet, AI quote, grouped tools and socials, bank QR", async ({ page }) => {
   await page.goto("/html/profile.html");
   const srcs = await page.locator("#stats-list img").evaluateAll((imgs) => imgs.map((i) => i.getAttribute("src")));
-  for (const piece of ["metrics-overview.svg", "metrics-activity.svg", "metrics-wakatime.svg", "pacman-contribution-graph", "activity-graph"]) {
+  for (const piece of ["metrics-overview.svg", "metrics-activity.svg", "metrics-wakatime.svg", "pet.svg", "pacman-contribution-graph", "activity-graph"]) {
     expect(srcs.some((s) => s.includes(piece)), piece).toBe(true);
   }
   await expect(page.locator("#quote .ai-quote")).toHaveAttribute("src", /ai-quote-output\/images\/ai-quote\.svg$/);
@@ -160,9 +169,8 @@ test("the new README pieces are all here: graphs, AI quote, grouped tools and so
   await expect(page.locator("#bank a")).toHaveAttribute("href", /images\/bank\.jpg$/);
 });
 
-test("synced with the README of 7 Dec 2026: crossed-out tools say 'rarely used', new ones are in", async ({ page }) => {
+test("synced with the README: crossed-out tools say 'rarely used', new ones are in", async ({ page }) => {
   await page.goto("/html/profile.html");
-  // exactly the crossed-out icons on the README
   const RARE = ["Rust", "Lua", "Make.com", "Android Studio", "Ollama", "VirtualBox", "Nobara Linux", "PixelExperience",
     "crDroid", "LineageOS", "iOS", "iPadOS"];
   const rare = await page.locator("#stack-list li:has(.rare) a").evaluateAll((as) => as.map((a) => a.firstChild.nextSibling.textContent));
@@ -173,14 +181,12 @@ test("synced with the README of 7 Dec 2026: crossed-out tools say 'rarely used',
   await expect(page.locator("#stack-list a", { hasText: "Rust" })).toHaveText("Rustrarely used"); // screen readers hear it too
   await expect(page.locator("#stack .legend")).toContainText("I know it, but rarely use it");
   for (const name of ["Playwright", "QEMU"]) await expect(page.locator("#stack-list a", { hasText: name })).toHaveCount(1);
-  // Scratch moved from "Development tools" to Games
   const dev = page.locator("#stack-list .group", { has: page.locator("h3", { hasText: "Development tools" }) });
   await expect(dev.locator("a")).toHaveText(["VS Code", "Git", "Android Studiorarely used"]);
   await expect(page.locator("#social-list a", { hasText: "Roblox" })).toHaveAttribute("href", "https://www.roblox.com/users/186311650/profile");
 });
 
-// Needs the internet. The tools, socials and games must be exactly the README's tables: same groups, same items in
-// the same order, same links and icons. Nothing invented, nothing left out. Fails as soon as the README changes.
+// Needs the internet (run via `npm run test:live`). Fails as soon as github.com/wikiepeidia/wikiepeidia README changes.
 test("@live tools, socials and games match the GitHub profile README exactly", async ({ page }) => {
   const res = await page.request.get("https://raw.githubusercontent.com/wikiepeidia/wikiepeidia/main/README.md").catch(() => null);
   test.skip(!res || !res.ok(), "GitHub is not reachable from here");
@@ -227,18 +233,25 @@ test("Games: 'currently playing' is a crashed widget, and Retry just fails a dif
   const second = await page.locator("#game-error").textContent();
   expect(ERRORS).toContain(second);
   expect(second).not.toBe(first);
-  // the error text is plain text, never markup (one of them has '<' in it)
   await expect(page.locator(".crash *:not(span)")).toHaveCount(0);
   await expect(page.locator("#game-list a", { hasText: "Bee Swarm Simulator" })).toHaveCount(1);
   await expect(page.locator("#game-list a", { hasText: "Scratch" })).toContainText("rarely used");
   expect(errors).toEqual([]);
 });
 
-test("Games: Retry is thumb-sized on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/html/profile.html");
-  const b = await page.getByRole("button", { name: "Retry" }).boundingBox();
-  expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+test.describe("phone touch targets", () => {
+  test.use(PHONE);
+
+  test("Retry button and native #lang-select itself are thumb-sized (>= 44px) and fit without overflow", async ({ page }) => {
+    await page.goto("/html/profile.html");
+    const retryBox = await page.getByRole("button", { name: "Retry" }).boundingBox();
+    expect(Math.min(retryBox.width, retryBox.height)).toBeGreaterThanOrEqual(44);
+    // check the interactive <select> itself (not just the .lang-box wrapper) covers the full >= 44px tap target
+    const selectBox = await page.locator("#lang-select").boundingBox();
+    expect(selectBox.height).toBeGreaterThanOrEqual(44);
+    expect(selectBox.width).toBeGreaterThanOrEqual(44);
+    expect(selectBox.x + selectBox.width).toBeLessThanOrEqual(PHONE.viewport.width + 0.5);
+  });
 });
 
 test("dark theme: icons drawn for light backgrounds get a light plate, the rest don't", async ({ page }) => {
@@ -253,25 +266,28 @@ test("dark theme: icons drawn for light backgrounds get a light plate, the rest 
 
 test("every tool and social is a real link that opens in a new tab", async ({ page }) => {
   await page.goto("/html/profile.html");
-  for (const a of await page.locator("#stack-list a, #social-list a, #game-list a").all()) {
-    await expect(a).toHaveAttribute("href", /^https:\/\//);
-    await expect(a).toHaveAttribute("target", "_blank");
+  const attrs = await page.locator("#stack-list a, #social-list a, #game-list a").evaluateAll((as) =>
+    as.map((a) => ({ href: a.getAttribute("href"), target: a.getAttribute("target") }))
+  );
+  expect(attrs.length).toBeGreaterThan(50);
+  for (const { href, target } of attrs) {
+    expect(href).toMatch(/^https:\/\//);
+    expect(target).toBe("_blank");
   }
 });
 
 test("phone screen: nothing sticks out sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/html/profile.html");
-  // the hero blobs poke out on purpose and body clips them, so check what a user can actually do: scroll sideways
   await page.mouse.move(200, 400);
   await page.mouse.wheel(500, 0);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(200);
   expect(await page.evaluate(() => scrollX)).toBe(0);
 });
 
 test("lives in html/ now: every local file (css, js, avatar) still loads, nothing 404s", async ({ page }) => {
   const broken = [];
-  page.on("response", (r) => local(r.url()) && r.status() >= 400 && broken.push(`${r.status()} ${r.url()}`));
+  page.on("response", (r) => isLocal(r.url()) && r.status() >= 400 && broken.push(`${r.status()} ${r.url()}`));
   await page.goto("/html/profile.html");
   await expect(page.locator("#project-list .project").first()).toBeAttached(); // js ran
   expect(await page.locator("body").evaluate((b) => getComputedStyle(b).margin)).toBe("0px"); // css applied

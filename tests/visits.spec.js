@@ -1,9 +1,8 @@
 // The global visitor counter on the homepage (js/visits.js): one shared number from Abacus, rolling up like an odometer.
 const { test, expect } = require("@playwright/test");
 const path = require("path");
-const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./helpers");
+const { ROOT, COUNTER, TINY, PHONE, setupHome } = require("./helpers");
 
-const ROOT = path.join(__dirname, "..");
 const SITE = "https://wikiepeidia.github.io/";
 const box = (page) => page.locator("#visits");
 
@@ -33,10 +32,7 @@ const openLive = async (page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort());
-  await page.route(AD_APIS, (r) => r.abort());
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
-  await fakeYouTube(page);
+  await setupHome(page);
 });
 
 test("shows the shared number as six odometer digits, and screen readers hear it", async ({ page }) => {

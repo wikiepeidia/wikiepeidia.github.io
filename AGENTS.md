@@ -25,9 +25,11 @@ Key behaviours you must not break:
   `/stream` server-sent events feed, so the number rolls up live. If the service fails, the counter stays hidden.
 - **Parody ads** are clearly labelled, sell nothing, collect nothing and never link anywhere except the rickroll video
   (`"rick": true`) or one of wikiepeidia's own places (`"go": "<key>"`, keys and URLs in the `GO` list in
-  `js/ads.js`: the YouTube channels, the profile's videos, Scratch, Roblox, the README rank page and the old Wix sites,
-  `"wix"` being the 2020 original). URLs live only in `GO`, never in the ad files; `tests/ads.spec.js` holds the same list.
-  Never add scammy wording (passwords, cards, bank, "you won", urgency, log in, etc.). Tests enforce this.
+  `js/ads.js`: the YouTube channels, the profile's videos, Scratch, Roblox, the README rank / pet leaderboard / detailed
+  stats pages and the old Wix sites, `"wix"` being the 2020 original). URLs live only in `GO`, never in the ad files;
+  `tests/ads.spec.js` holds the same list. Never add scammy wording (passwords, cards, bank, "you won", urgency, log in,
+  etc.). Tests enforce this. When an ad blocker hides or removes the ads, `#pro-note` shows and `.far-long` / `#scroll-trail`
+  keep the full scroll-joke distance between the four "keep scrolling..." notes.
 - **Profile content** lives in `js/data.js` and mirrors https://github.com/wikiepeidia/wikiepeidia (README.md).
   When syncing, keep the README's grouping; crossed-out icons there are `"rare"` items here.
 
@@ -42,8 +44,13 @@ Key behaviours you must not break:
 ## Languages: English, Vietnamese, French, Chinese, Portuguese (every change, every time)
 
 The site speaks **English (en), Vietnamese (vi), French (fr), Simplified Chinese (zh) and Portuguese — Portugal (pt)**.
-The language is picked only from the browser's own settings (`navigator.languages`: the first of en/vi/fr/zh/pt the
-visitor lists wins, anything else gets English). **There is no language switcher, and don't add one.**
+By default (`Auto`), the language comes from the browser's own settings (`navigator.languages`: the first of
+en/vi/fr/zh/pt the visitor lists wins, anything else gets English). Visitors can override this site-wide from the
+language switcher (`#lang-select`) in `html/profile.html`, persisted strictly under `"wikiepeidia-site-lang"` (never
+generic `"lang"`/`"language"`/`"locale"`, and never touching `"wikiepeidia-rank-lang"` used by the
+`wikiepeidia/wikiepeidia` sub-app on the same origin). **Keep the switcher only on `html/profile.html` — don't add one
+to `/` or `html/captcha.html`.** Switching languages on `html/profile.html` preserves a visitor's one-visit
+`let-in-once` ticket so they are never bounced back to `captcha.html`.
 
 **Any user-facing text you add or change must exist in all five languages in the same change.** That includes
 visible text, `aria-label`, `title`, `alt`, `<title>`, hint/error messages built in JS, and button labels that JS
@@ -82,7 +89,8 @@ Playwright tests set it with `navigator.languages` (see `speak()` in `tests/i18n
 ```sh
 npm install
 npx playwright install chromium
-npm test                                  # everything (starts python -m http.server 4173)
+npm test                                  # everything offline (starts tests/server.js on 127.0.0.1:4173)
+npm run test:live                         # live YouTube embed & GitHub README parity checks (@live)
 npx playwright test tests/i18n.spec.js    # just the translations
 ```
 

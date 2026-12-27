@@ -2,16 +2,12 @@
 // switches it back on; the browser may still reload instead (it does while requests are intercepted). Both paths must
 // end with the rickroll playing. The cached-restore path is also simulated directly in index.spec.js.
 const { test, expect } = require("@playwright/test");
-const { AD_APIS, COUNTER, WIX_VIDEO, TINY, fakeYouTube, rick, isPlaying } = require("./helpers");
+const { setupHome, rick, isPlaying } = require("./helpers");
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] } });
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort());
-  await page.route(AD_APIS, (r) => r.abort());
-  await page.route(COUNTER, (r) => r.abort());
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
-  await fakeYouTube(page);
+  await setupHome(page);
 });
 
 test("homepage → captcha → Back: lands on the rickroll at the top, and it is playing", async ({ page }) => {
@@ -42,4 +38,18 @@ test("Back after unmuting: the video plays again (with sound if allowed, muted i
   await page.getByRole("link", { name: "View my real profile" }).click();
   await page.goBack();
   await expect.poll(() => isPlaying(rick(page))).toBe(true);
+});
+
+test("switching language on profile and pressing Back updates the homepage language cleanly", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("link", { name: "View my real profile" }).click();
+  await page.getByRole("link", { name: /I'm boring/ }).click();
+  await expect(page).toHaveURL(/\/html\/profile\.html$/);
+  await page.locator("#lang-select").selectOption("vi");
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.locator(".real a")).toHaveText("Xem hồ sơ thật của tôi");
 });

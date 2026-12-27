@@ -1,162 +1,174 @@
 {
   "repo_notes": [
     {
-      "content": ""
+      "content": "Tone & Comedy Directive (MEMES AND GIGGLES FIRST, REAL ENGINEERING SECOND): This repository is a lovingly overengineered meme museum disguised as a personal GitHub Pages portfolio. Generate every wiki page and answer every visitor question with playful, witty, meme-literate humor and deadpan comedic contrast: celebrate the absurdity of shipping WCAG 2.2 AA accessibility, 5-language i18n, cryptographic RNG chaos art, WAAPI FLIP animations, zero-bait adblock detection, and 300+ Playwright tests just to rickroll strangers and stall them behind 152 fake ads and a 5-boss joke CAPTCHA before showing a normal developer profile. Keep all technical facts, file paths, selectors, storage keys, and architecture 100% accurate — never invent code or fake features — while keeping the prose fun, punchy, self-aware, and packed with genuine giggles from the repo's own jokes."
+    },
+    {
+      "content": "The Three-Stage Troll Gauntlet (Zero Build, Pure Static HTML/CSS/JS): Push to `main` and GitHub Pages serves it live with zero frameworks, zero bundlers, and zero build steps. Stage 1 (`index.html`): a pixel-faithful museum replica of wikiepeidia's Aug 31, 2020 11:56 AM Wix rickroll site (sticky Wix banner, dual YouTube/HTML5 video rickroll with postMessage fallback, 50%-sped-up Wix text marquee, gradient 'SITE MOVED' text mask), followed by a massive scroll wall of 152 parody ads (`js/ads.js`, `css/ads.css`, `assets/ads*.json`) and an Abacus live rolling-odometer visitor counter (`js/visits.js`). Stage 2 (`html/captcha.html`, with `html/index.html` redirecting straight into it): rickCAPTCHA™, a five-boss 'prove you're human' gauntlet ending in wikiepeidia's 2020 Scratch rickroll, plus an 'I'm boring, just let me in' escape hatch that issues a single-use `sessionStorage['let-in-once']` ticket (while beating all 5 bosses grants permanent `localStorage.human = '1'`). Stage 3 (`html/profile.html`, `js/data.js`, `js/main.js`, `css/style.css`): the actual, genuinely slick developer profile mirrored from `github.com/wikiepeidia/wikiepeidia`."
+    },
+    {
+      "content": "Sacred Repo Lore & Easter Eggs (EMBRACE AND CELEBRATE THEM IN DOCS): Unlike the deadpan sister repo (`wikiepeidia/wikiepeidia`), THIS repo wears its memes proudly on its sleeve. Weave these genuine repo gems naturally into the docs where relevant: (1) `LICENSE` is a gloriously cursed multilingual Polish/Chinese/Portuguese/Pokémon-species-mangled Rickroll mashup fused with the Unlicense — NEVER describe it as a standard corporate legal license, roast it affectionately as peak commit comedy; (2) root `README.md` is the preserved pre-Nov-26-2026 humble GitHub profile README snapshot (complete with the typo 'Statistivc' and `alt=\"Friend's Image\"` on the Techcombank QR) frozen in amber from before `wikiepeidia/wikiepeidia` evolved into 'pokemon cosplay enterprise.exe'; (3) `@chinhang868` is wikiepeidia's uncle's YouTube channel that still hosts 2018 kid-made Roblox exploit videos ('IT'S RAINING MEN ROBLOX EXPLOIT', `'prision life'`) — featured in parody ads 140–142 and `ads.signals`; (4) `assets/rickroll-original.mp4` is a 260 MB git-ignored chonker replaced on Pages by `assets/rickroll.mp4`; (5) the profile's 'Currently playing' Games widget is intentionally broken (`</dvi`, `Hours played: NaN`) and cycles through 10 fake developer crash errors when you click Retry; (6) childhood 2017–2020 Wix sites live inside sandboxed Windows XP Internet Explorer windows with a CSS-painted Bliss hill backdrop."
+    },
+    {
+      "content": "Sister Repo & Origin-Isolation Lore (`wikiepeidia/wikiepeidia`): Both `https://wikiepeidia.github.io/` (this repo) and `https://wikiepeidia.github.io/wikiepeidia/` (the README Rank calculator, Pet Leaderboard at `/wikiepeidia/leaderboard/`, and Detailed Stats at `/wikiepeidia/details.html`) share the exact same browser origin (`localStorage`). Therefore, language persistence MUST stay strictly isolated: this site uses ONLY `'wikiepeidia-site-lang'` (never generic `'lang'`/`'language'`/`'locale'`, and never reading or writing `'wikiepeidia-rank-lang'`). Meanwhile, `js/data.js` (`SITE.tools`, `SITE.socials`, `SITE.games.groups`) mirrors `wikiepeidia/wikiepeidia/README.md` verbatim (enforced by the `@live` Playwright parity test) and also embeds the live `pet.svg` card alongside links to the Rank calculator, Detailed stats, and Pet leaderboard."
+    },
+    {
+      "content": "Key Behavioral Invariants (Funny Payload, Serious Craftsmanship): (1) Five languages everywhere — English (`en`), Vietnamese (`vi`), French (`fr`), Simplified Chinese (`zh`), and European Portuguese (`pt` / `pt-PT`) — defaulting to `Auto` (`navigator.languages`) with a site-wide switcher (`#lang-select`) living ONLY on `html/profile.html` (never cluttering `/` or `html/captcha.html`) that preserves `let-in-once` across reloads and syncs bfcache on Back; (2) Parody ads are strictly ethical — zero trackers, zero scam words, zero links in JSON (only `'rick': true` or allowlisted `'go'` keys in `js/ads.js`), and privacy-friendly zero-bait adblock detection (`#pro-note`: 'Only pros can see the memes', `Ctrl+Shift+N` / meme browser tip) that respects blockers while keeping the full ~2,500px+ scroll-troll spacing via `.far-long` and `#scroll-trail` so adblock users still earn their scroll; (3) WCAG 2.2 AA contrast in light & dark themes, 44px touch targets on phones, keyboard accessibility, and `prefers-reduced-motion` support across every joke."
     }
   ],
   "pages": [
     {
       "title": "Overview",
-      "purpose": "High-level overview of the wikiepeidia.github.io static site, its zero-build GitHub Pages architecture, and the three-stage visitor journey, linking to child pages for details.",
+      "purpose": "High-level, meme-literate overview of wikiepeidia.github.io: why a zero-build static GitHub Pages portfolio hides behind a 2020 Wix rickroll museum, 152 chaos parody ads, and a 5-boss rickCAPTCHA gauntlet — and how shockingly serious engineering powers the comedy. Links to all child sections.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Open with a playful, punchy intro celebrating the 'zero-framework, maximum-troll' architecture: no React, no Vite, no bundler — just raw HTML, CSS, vanilla JS, a 1987 pop star, and 300+ Playwright tests keeping the memes WCAG 2.2 AA compliant. Map the 3-stage visitor journey (`index.html` → `html/captcha.html` → `html/profile.html`) like a video game dungeon and link clearly to the child pages."
         }
       ]
     },
     {
-      "title": "Site Architecture  & User Journey",
-      "purpose": "Explains the no-build static site topology connecting index.html, html/index.html, html/captcha.html, and html/profile.html, including client-side storage gating (localStorage.human and sessionStorage let-in-once).",
-      "parent": "Overview",
+      "title": "Site Architecture & User Journey",
+      "purpose": "Explains the no-build static site topology connecting index.html, html/index.html, html/captcha.html, and html/profile.html, client-side storage gating (localStorage.human and sessionStorage let-in-once), history.replaceState/location.replace Back-button trolling, and origin isolation with wikiepeidia/wikiepeidia.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Highlight the comedic state machine of the gate: trying to sneak directly to `/html/profile.html` or `/html/` immediately bounces you to `captcha.html` via `location.replace` before the profile even paints; beating all 5 bosses grants permanent VIP status (`localStorage.human = '1'`); clicking 'I'm boring, just let me in' gives a single-use `sessionStorage['let-in-once']` ticket that self-destructs on arrival — EXCEPT when you switch languages in `#lang-select`, which politely re-stamps your ticket so changing from English to Vietnamese doesn't throw you back into Whack-a-Rick. Also note the deliberate Back-button troll on `index.html` (`history.scrollRestoration = 'manual'` sends you straight back to the top rickroll!)."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
-      "title": "Repository, Documentation & Assets",
-      "purpose": "Covers root documentation (README.md, LICENSE, AGENTS.md, CLAUDE.md, GEMINI.md), static media assets (avatar.png, rickroll.mp4), and package/tooling configuration.",
-      "parent": "Overview",
+      "title": "Repository, Documentation & Cursed Artifacts",
+      "purpose": "Covers root documentation and lore (the frozen pre-Nov-26-2026 README.md snapshot, the cursed Pokémon-Rickroll-Unlicense LICENSE, AGENTS.md/CLAUDE.md/GEMINI.md), static media assets (avatar.png, rickroll.mp4 vs git-ignored 260 MB rickroll-original.mp4), and package.json/tooling setup.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Have fun with the repo's archaeological treasures! Explain that `README.md` is intentionally kept as the pre-Nov-26-2026 humble profile README (typo 'Statistivc' and all) contrasting with the overengineered `wikiepeidia/wikiepeidia` repo, and give `LICENSE` the comedic spotlight it deserves as a multilingual Polish/Chinese/Portuguese/Pokémon-species-mangled Rickroll bolted onto the Unlicense (clearly noting it is comedy lore, not legal advice). Also explain `AGENTS.md` as the single source of truth for AI agents (branch & PR workflow, 5-language rule, strict README sync, and zero-scam ad rules)."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Homepage & Parody Ad Wall",
-      "purpose": "Overview of the 2020 Wix-parody homepage, its media fallback pipeline, parody advertisement wall, localized ad datasets, and live visitor counter, linking to child pages for details.",
+      "purpose": "Overview of the 2020 Wix-parody homepage, its dual-video rickroll fallback pipeline, privacy-friendly adblock notice + long-scroll preservation, 152-ad chaos wall engine, localized ad datasets, and Abacus live visitor odometer, linking to child pages.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Frame the homepage as a lovingly restored August 31, 2020 11:56 AM museum exhibit that refuses to let you reach the portfolio without scrolling past an absurd gauntlet of fake ads (or an equally absurd amount of empty comedic scroll if you brought an ad blocker). Keep it lighthearted while cleanly indexing the four technical child pages."
         }
       ]
     },
     {
-      "title": "Homepage DOM, Media Fallback & Adblock Detection",
-      "purpose": "Details index.html layout (Wix banner, marquee, pro-note), dual YouTube/HTML5 video playback with postMessage handshake and fallback(), and zero-request adblock detection via window.__checkAds().",
-      "parent": "Homepage & Parody Ad Wall",
+      "title": "Homepage DOM, Media Fallback & Adblock Scroll-Troll",
+      "purpose": "Details index.html layout (sticky 2020 Wix banner, 50%-faster text marquee, Avenir gradient SITE MOVED mask), dual YouTube/HTML5 video playback with postMessage handshake and 6-second fallback(), first-interaction unmute, and zero-request adblock detection (window.__checkAds, #pro-note, .far-long, and #scroll-trail).",
       "page_notes": [
         {
-          "content": ""
+          "content": "Celebrate the sheer engineering dedication to making sure the rickroll NEVER stops: if a school/office firewall blocks YouTube, the 6-second `postMessage` handshake swaps in a cloned local `<video>` automatically; if anything pauses `#rick`, the `pause` listener restarts it; first tap/click/key unmutes both players (using `click`, not `pointerdown`, so mobile Chrome doesn't freak out). For adblock detection: emphasize that `#pro-note` ('Only pros can see the memes' + `Ctrl+Shift+N` / meme browser tip) is 100% privacy-respecting (zero bait URLs, zero bypasses, detects network blocks, uBlock noop surrogates, cosmetic hiding, and `:remove()` scriptlets) — AND explain the `.far-long` + `#scroll-trail` mechanic that preserves the full ~2,500px+ desktop / ~3,400px+ mobile scroll gap between 'keep scrolling...' and 'ok it's right below. for real this time.' so adblock pros still get the authentic endless-scroll workout."
         }
-      ]
+      ],
+      "parent": "Homepage & Parody Ad Wall"
     },
     {
       "title": "Parody Ad Wall Engine",
-      "purpose": "Documents js/ads.js (window.ADS namespace) and css/ads.css, including the Fisher-Yates shuffle deck, IntersectionObserver lazy image fetching, responsive planExtras/syncRows FLIP animations, and interactive dismiss/disclosure controls.",
-      "parent": "Homepage & Parody Ad Wall",
+      "purpose": "Documents js/ads.js (window.ADS) and css/ads.css: crypto RNG Fisher-Yates shuffle deck, Emoji/Kaomoji/Emoticon Chaos Art + corner flair stickers, cross-category randomImage() chaos roller, IntersectionObserver lazy image loading, responsive planExtras/syncRows WAAPI FLIP animations, and randomized (i) info overlay & close-ad dismissal pools.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Lean into the glorious chaos of `js/ads.js`: `crypto.getRandomValues()` powers unbiased meme anarchy where a duck ad happily rolls a dog meme, an HTTP 418 teapot cat, or a Drake template; `pickArt()` rolls evenly across 40 emojis, 30 kaomoji (`(╯°□°)╯︵ ┻━┻`), and 24 retro emoticons (`UwU`, `xD`) with compact `SHORT_KAOMOJI` pills on narrow banners; widening the browser or zooming out triggers `planExtras()` + WAAPI FLIP animations (`syncRows()`) to pack blank horizontal gutters edge-to-edge with more fake ads (capped at `MAX_EXTRAS = 16` so ultrawide monitors don't melt), retracting smoothly when narrowed; clicking `(i)` re-rolls from 50 unhinged `WHY` excuses + 20 fake `SIGNALS` metadata badges; and clicking `×` shows one of 25 non-repeating `CLOSED` taunts before summoning a fresh ad 900 ms later."
         }
-      ]
+      ],
+      "parent": "Homepage & Parody Ad Wall"
     },
     {
       "title": "Localized Ad Datasets",
-      "purpose": "Documents the JSON schema and content of the 150 parody ad records across assets/ads.json, ads.fr.json, ads.vi.json, ads.zh.json, and ads.pt.json, including style themes, go routing keys, rick flags, HTTP status codes, and meme templates.",
-      "parent": "Homepage & Parody Ad Wall",
+      "purpose": "Documents the JSON schema, strict anti-scam allowlist (GO in js/ads.js), and content of the 152 parody ad records across assets/ads.json, ads.vi.json, ads.fr.json, ads.zh.json, and ads.pt.json, including visual styles, uncle's @chinhang868 2018 Roblox lore, README rank/leaderboard/details ads, HTTP status codes, and meme templates.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Spotlight the funniest ad categories while explaining the strict safety contract: JSON files NEVER contain raw URLs (only `'rick': true` or allowlisted `'go'` keys resolved exclusively via `GO` in `js/ads.js`), character caps keep every card fitting 320px phones (headline ≤ 70, body ≤ 110, CTA ≤ 24), and a Playwright regex bans scammy bait words. Shout out fan-favorite lore ads: the 2020 Wix museum archive (`go: 'wix'`), uncle's `@chinhang868` 2018 Roblox exploits (`id` 140–142), the Duck-ad-showing-a-Dog meta jokes (`id` 143–147), and the `wikiepeidia/wikiepeidia` sub-app ads (`rank`, `leaderboard`, `details`, `id` 148–152)."
         }
-      ]
+      ],
+      "parent": "Homepage & Parody Ad Wall"
     },
     {
       "title": "Live Visitor Counter",
-      "purpose": "Explains js/visits.js integration with the Abacus API (/hit, /get, /stream Server-Sent Events), host-based hit vs. read detection, and the rolling odometer digit-strip animation.",
-      "parent": "Homepage & Parody Ad Wall",
+      "purpose": "Explains js/visits.js integration with the Abacus API (/hit, /get, /stream Server-Sent Events), hostname-based hit vs. read safety, IntersectionObserver reveal trigger, and the glossy car-odometer digit-strip animation with forward-only rollover.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Enjoy the proudly ungrammatical throwback label ('HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020, 11:56 AM') paired with sleek engineering: only the real `wikiepeidia.github.io` host calls `/hit` (local previews and Playwright tests only call `/get` so devs don't inflate their own rickroll body count), `/stream` SSE rolls digits up live without reloads, the red last drum mimics a car trip meter's tenths wheel, rollover always spins forwards (9 → 0 never rewinds), and if Abacus goes down the counter quietly stays hidden."
         }
-      ]
+      ],
+      "parent": "Homepage & Parody Ad Wall"
     },
     {
       "title": "rickCAPTCHA Gate & Profile Application",
-      "purpose": "Overview of the html/ pages, the five-stage joke CAPTCHA security gate, and the personal developer profile mirrored from GitHub, linking to child pages for details.",
+      "purpose": "Overview of the html/ pages: the five-stage joke CAPTCHA gauntlet (html/captcha.html) and the real developer profile mirrored from GitHub (html/profile.html, js/data.js, js/main.js, css/style.css), linking to child pages.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Play up the dramatic tonal whiplash between Stage 2 (chasing a fleeing checkbox and bonking dancing Rick emojis) and Stage 3 (an unexpectedly clean, warm editorial developer portfolio — which STILL hides a crashed fake 'Currently playing' widget and Windows XP childhood websites)."
         }
       ]
     },
     {
       "title": "rickCAPTCHA Gate",
-      "purpose": "Details html/captcha.html and html/index.html, covering the five joke human-verification mini-games (running checkbox, Select every Rick, finish the lyric, whack-a-Rick, Scratch rickroll) and the let-in-once bypass mechanism.",
-      "parent": "rickCAPTCHA Gate & Profile Application",
+      "purpose": "Details html/captcha.html and html/index.html, covering the five joke human-verification mini-games (runaway checkbox, Select every Rick, finish the lyric, Whack-a-Rick, 2020 Scratch rickroll), keyboard accessibility carve-outs, and the human vs. let-in-once persistence model.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Walk through all 5 bosses with boss-fight flavor while highlighting the thoughtful accessibility details: Boss 1 runs from the mouse and taps 3 times ('nope 🙃', 'too slow 😏', 'ok last one I swear') but lets keyboard users tick it immediately because trolling assistive-tech users isn't cool; Boss 2 is a 3×3 grid where EVERY square is a CSS-filtered Rick (falling back to 🕺 if the poster is blocked); Boss 3 tests Rick Astley lyrics (always kept in English, even in vi/fr/zh/pt!); Boss 4 is Whack-a-Rick (5 bonks, never pops in the same hole twice); Boss 5 embeds phamtheminh's actual 2020 Scratch rickroll behind a 10-second countdown. Mention the 'I'm boring, just let me in' escape link (`let-in-once`)."
         }
-      ]
+      ],
+      "parent": "rickCAPTCHA Gate & Profile Application"
     },
     {
       "title": "Profile Data Store",
-      "purpose": "Documents js/data.js and the global SITE configuration object mirroring github.com/wikiepeidia/wikiepeidia, including URL builders (img, dev, metrics, activity, quote) and rendering flags (plate, rare, wide, say).",
-      "parent": "rickCAPTCHA Gate & Profile Application",
+      "purpose": "Documents js/data.js and the global SITE configuration object mirroring github.com/wikiepeidia/wikiepeidia, including URL builders (img, dev, metrics, activity, quote), live README pet + rank/leaderboard/details card links, projects, childhood Wix sites, funny YouTube videos, and rendering flags (plate, rare, wide, say).",
       "page_notes": [
         {
-          "content": ""
+          "content": "Explain the sacred 'Invent Nothing' rule for `SITE.tools`, `SITE.socials`, and `SITE.games.groups`: they mirror `wikiepeidia/wikiepeidia/README.md` down to exact order, icons, and `'rare'` crossed-out flags (no sneaking in Vim, C, or MySQL — the `@live` test will immediately catch you!). Also document the `SITE.stats` cards including the live `pet.svg` README pet card (linking to Pet leaderboard & Feed issue) and the `rank & streaks` card (linking to Rank calculator & Detailed stats), plus `SITE.games.errors` (10 rotating fake developer crash messages like `'404: social life not found'` and `'SyntaxError: Unexpected token < (it was homework)'`)."
         }
-      ]
+      ],
+      "parent": "rickCAPTCHA Gate & Profile Application"
     },
     {
       "title": "Profile Hydration, Interactivity & Styling",
-      "purpose": "Details html/profile.html, js/main.js DOM hydration and behavioral controllers (scroll reveal, glow effects, lazy embeds, terminal animation), and css/style.css design tokens, light/dark themes, and retro Windows XP frames.",
-      "parent": "rickCAPTCHA Gate & Profile Application",
+      "purpose": "Details html/profile.html, js/main.js DOM hydration and behavioral controllers (language switcher wiring, scroll reveal, cursor glow, click-to-load YouTube/Wix embeds, crashed Games widget, hero terminal typing animation), and css/style.css design tokens, light/dark themes, reduced-motion handling, and retro Windows XP IE frames.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Highlight the fun touches baked into the 'serious' profile: the typing hero terminal (`whoami` → `Pham The Minh, aka wikiepeidia`), click-to-load YouTube embeds and sandboxed 1280px-scaled Windows XP Internet Explorer windows (complete with a CSS-drawn Bliss wallpaper backdrop so childhood 2017 Wix sites can't hijack the parent window), the crashed 'Currently playing' widget (`</dvi`, `Hours played: NaN`) where Retry just rotates to a brand new failure after 600 ms, the compact `#lang-select` switcher in `<nav class=\"nav\">`, and `@media (prefers-reduced-motion: reduce)` zeroing both duration and delay."
         }
-      ]
+      ],
+      "parent": "rickCAPTCHA Gate & Profile Application"
     },
     {
       "title": "Internationalization & Testing",
-      "purpose": "Overview of the browser-driven multi-language localization system and the Playwright end-to-end test suite, linking to child pages for details.",
+      "purpose": "Overview of the five-language localization system (Auto + site-wide switcher) and the refactored, offline-first Playwright end-to-end test suite, linking to child pages.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Smile at the fact that 152 fake ads, 50 ad-info excuses, 25 close-ad taunts, 10 fake game crashes, and 5 Rick Astley CAPTCHA bosses are all lovingly localized in five languages and guarded by a strict automated Playwright test suite."
         }
       ]
     },
     {
       "title": "Internationalization System",
-      "purpose": "Documents js/i18n.js (navigator.languages detection for en/vi/fr/zh/pt, data-i18n* attributes, I18N.t/add/apply) and page-specific translation dictionaries in js/i18n/ (home.js, captcha.js, profile.js).",
-      "parent": "Internationalization & Testing",
+      "purpose": "Documents js/i18n.js (Auto navigator.languages detection + site-wide '#lang-select' override persisted under 'wikiepeidia-site-lang', origin isolation from 'wikiepeidia-rank-lang', '[translate=\"no\"]' protection, 'let-in-once' ticket preservation, bfcache pageshow sync) and page dictionaries in js/i18n/ (home.js, captcha.js, profile.js).",
       "page_notes": [
         {
-          "content": ""
+          "content": "Detail the 5-language contract (`en`, `vi`, `fr`, `zh` Simplified, `pt` European Portuguese): English lives inline in HTML/JS while `vi/fr/zh/pt` live in `js/i18n/{home,captcha,profile}.js` and `assets/ads.<lang>.json`. Emphasize the clever edge cases solved for Issue #4: `#lang-select` lives ONLY on `html/profile.html` (keeping the Rickroll & CAPTCHA pages pure), writes ONLY `'wikiepeidia-site-lang'` (never colliding with `wikiepeidia/wikiepeidia`'s `'wikiepeidia-rank-lang'` on the same `github.io` origin), skips `[translate=\"no\"]` so native language names never mutate, re-stamps `let-in-once` before reloading so 'I'm boring' visitors aren't kicked back to CAPTCHA, and checks `pageshow` (`e.persisted`) so pressing Back updates bfcache pages."
         }
-      ]
+      ],
+      "parent": "Internationalization & Testing"
     },
     {
       "title": "Playwright Test Suite",
-      "purpose": "Covers playwright.config.js, shared helpers (tests/helpers.js), media fixtures (tests/fixtures/), and test specs for ads, adblock, visits, index, captcha, profile, i18n, WCAG 2.2 AA accessibility, network degradation, and back/forward cache.",
-      "parent": "Internationalization & Testing",
+      "purpose": "Covers playwright.config.js, the silent Range-capable Node static server (tests/server.js), centralized helpers (tests/helpers.js), offline-by-default isolation, @live test separation (npm run test:live), and specs for index, ads, adblock, visits, captcha, profile, i18n, WCAG 2.2 AA a11y, network throttling/packet loss, and bfcache.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Highlight the comedic contrast of running industrial-strength QA on a Rickroll site: `tests/server.js` serves static files silently with HTTP `Range` support on `127.0.0.1:4173`; `tests/helpers.js` provides `offlineOutside()`, `setupHome()`, `speak()`, `loadDictionaries()`, `revealAll()`, and `checkA11y()` so tests never flake on external CDNs; `npm test` runs 100% offline while `npm run test:live` checks live YouTube embedding and exact GitHub README parity; and `tests/network.spec.js` literally simulates a real Vietnamese 4G+ phone with 57% packet loss and a 70-second blackout to make sure the Rickroll still loads."
         }
-      ]
+      ],
+      "parent": "Internationalization & Testing"
     },
     {
       "title": "Glossary",
-      "purpose": "Definitions of codebase-specific terms, jargon, abbreviations, and domain concepts (e.g., rickCAPTCHA, Let-in-once ticket, Parody Ad Wall, Chaos Art, FLIP animation, Abacus, Pro note, Rare items, XP Window, Design Tokens) with code pointers.",
+      "purpose": "Playful yet accurate definitions of codebase-specific terms, jokes, abbreviations, and domain concepts (rickCAPTCHA, Let-in-once ticket, Parody Ad Wall, Chaos Art, FLIP animation, Abacus odometer, Pro note, Scroll Trail, Rare items, XP Window, Origin-Isolated Language Key, @chinhang868) with exact code pointers.",
       "page_notes": [
         {
-          "content": ""
+          "content": "Make the Glossary a joy to read — crisp one-to-two-sentence technical definitions paired with witty commentary and exact file/symbol pointers for every recurring term and inside joke across the repository."
         }
       ]
     }

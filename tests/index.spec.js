@@ -1,13 +1,9 @@
 // The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, sound, Back-button cache, phones.
 const { test, expect } = require("@playwright/test");
-
-const { AD_APIS, COUNTER, WIX_VIDEO, YT_EMBED, YT_ANY, TINY, PHONE, fakeYouTube, recordYouTube, rick, isPlaying, isMuted } = require("./helpers");
+const { WIX_VIDEO, YT_EMBED, YT_ANY, PHONE, setupHome, fakeYouTube, recordYouTube, watchErrors, rick, isPlaying, isMuted } = require("./helpers");
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort()); // never stream the Wix copy in tests
-  await page.route(COUNTER, (r) => r.abort()); // tests/visits.spec.js covers it
-  await page.route(AD_APIS, (r) => r.abort()); // ads fall back to their emoji (tests/ads.spec.js covers the pictures)
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
+  await setupHome(page, { youtube: false });
 });
 
 test("looks like the old Wix page", async ({ page }) => {
@@ -406,8 +402,9 @@ test.describe("phone", () => {
   });
 });
 
-// Needs the internet. Proves the real embed loads and plays from a normal web page, like on github.io.
+// Needs the internet (run via `npm run test:live`). Proves the real embed loads and plays from a normal web page.
 test("@live the real YouTube video is embeddable and starts playing", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
   const reachable = await page.request
     .get("https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=WIfiOK6murs&format=json")
     .then((r) => r.ok(), () => false); // oEmbed answers 401 when embedding is turned off

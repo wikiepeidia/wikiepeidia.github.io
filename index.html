@@ -66,7 +66,23 @@
 
   /* the joke: you have to scroll a long way (past a wall of parody ads) to find the real site */
   .far { min-height: 200vh; min-height: 200svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #767676; font-size: 13px; }
+  .far.far-long { justify-content: flex-start; padding-top: 48px; }
   :where(.far .note) { margin: 12px 0; text-align: center; } /* fallback if css/ads.css is blocked; css/ads.css wins when loaded */
+  /* when an ad blocker removes or hides parody ads, keep unaffected rows visible and top up collapsed bands
+     to match the full ad-wall scroll distance (~820 / 580 / 820 px desktop, ~1050 px each mobile) */
+  .far.far-long .ads { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; }
+  .far.far-long .ads .ad-row.row-gone { display: none; }
+  .far.far-long .ads .note { margin: 0; text-align: center; }
+  .far.far-long .ads[hidden] { display: none; }
+  /* neutral fallback trail shown if EasyList hides or removes #ads/.ads completely */
+  .scroll-trail { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; }
+  .scroll-trail[hidden] { display: none; }
+  .scroll-trail .trail-note { margin: 0; text-align: center; }
+  .scroll-trail .trail-note[data-gap="tall"] { margin-bottom: 820px; }
+  .scroll-trail .trail-note[data-gap="mid"] { margin-bottom: 580px; }
+  @media (max-width: 1000px) {
+    .scroll-trail .trail-note[data-gap] { margin-bottom: 1050px; }
+  }
   /* shown only if an ad blocker blocks or hides the parody ads (styled here with neutral names so blockers don't hide/unstyle it) */
   .pro-note { width: min(460px, calc(100% - 32px)); max-width: 100%; margin: 24px 16px; padding: 24px 22px; border: 1.5px dashed #b5bcc3; border-radius: 14px;
     background: #f6f8fa; color: #1f2937; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
@@ -190,17 +206,18 @@
   </aside>
   <!-- parody ads (js/ads.js + assets/ads.json): every one is labelled, nothing is sold, buttons only tell the joke -->
   <div class="ads" id="ads" data-slots="13">
-    <p class="note" data-i18n="home.note1">keep scrolling...</p>
+    <p class="note" data-gap="tall" data-i18n="home.note1">keep scrolling...</p>
     <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
-    <p class="note" data-i18n="home.note2">still scrolling...</p>
+    <p class="note" data-gap="mid" data-i18n="home.note2">still scrolling...</p>
     <div class="ad-row"><div class="ad-slot" data-size="mobile" tabindex="-1"></div><div class="ad-slot" data-size="mobile" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div></div>
-    <p class="note" data-i18n="home.note3">almost there. probably.</p>
+    <p class="note" data-gap="tall" data-i18n="home.note3">almost there. probably.</p>
     <div class="ad-row"><div class="ad-slot" data-size="leaderboard" tabindex="-1"></div></div>
     <div class="ad-row"><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div><div class="ad-slot" data-size="square" tabindex="-1"></div><div class="ad-slot" data-size="skyscraper" tabindex="-1"></div></div>
     <p class="note" data-i18n="home.note4">ok it's right below. for real this time.</p>
   </div>
+  <div class="scroll-trail" id="scroll-trail" hidden></div>
 </div>
 
 <div class="real"><a href="html/captcha.html" data-i18n="home.real">View my real profile</a></div>
@@ -208,9 +225,9 @@
 <!-- global visitor counter (js/visits.js); stays hidden if the counter service can't be reached -->
 <p class="visits" id="visits" hidden><span class="visits-label" aria-hidden="true" data-i18n="home.visits">HOW MANY AMOUNT OF PEOPLE GOT RICKROLLED since 31/8/2020, 11:56 AM</span><span class="odo" aria-hidden="true"></span><span class="sr"></span></p>
 
-<!-- translations: the browser's language picks English, Vietnamese, French, Chinese or Portuguese (js/i18n.js) -->
+<!-- translations: Auto uses navigator.languages; visitors can override site-wide from html/profile.html (js/i18n.js) -->
 <script src="js/i18n.js"></script>
-<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { lang: "en", add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
+<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, syncLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="js/i18n/home.js"></script>
 <script>
   const v = document.getElementById("rick"), btn = document.getElementById("sound");
@@ -280,9 +297,16 @@
   const proNote = document.getElementById("pro-note");
   const far = document.querySelector(".far");
   const adsWall = document.getElementById("ads");
+  const scrollTrail = document.getElementById("scroll-trail");
   const adsCss = document.getElementById("ads-css");
   let dcl = false, loaded = false, watched = false;
   const observers = [];
+  const TRAIL_NOTES = [
+    ["home.note1", "keep scrolling...", "tall"],
+    ["home.note2", "still scrolling...", "mid"],
+    ["home.note3", "almost there. probably.", "tall"],
+    ["home.note4", "ok it's right below. for real this time.", ""],
+  ];
 
   const isHidden = (el) => {
     if (!el || !el.isConnected) return true;
@@ -294,12 +318,112 @@
     return r.width < 2 || r.height < 2;
   };
 
+  let trailSettleTimer = 0, watchTrail = null;
+  const opacityPending = (el) => {
+    if (!el || !el.isConnected || parseFloat(getComputedStyle(el).opacity) >= 0.05) return 0;
+    return el._t ? Math.max(0, 720 - (Date.now() - el._t)) : 0;
+  };
+
+  // Keep unaffected ad rows visible under partial filters while preserving full ad-wall scroll spacing between
+  // the four scroll-joke notes (falling back to neutral #scroll-trail when EasyList hides or removes #ads/.ads).
+  // Mark individual hidden slots inert so opacity-hidden cards in mixed rows never trap or steal keyboard focus.
+  const syncScrollTrail = () => {
+    if (!scrollTrail || !far?.classList.contains("far-long")) return;
+    const adsGone = !adsWall || !adsWall.isConnected || isHidden(adsWall);
+    if (adsGone) {
+      clearTimeout(trailSettleTimer);
+      if (adsWall?.isConnected && !adsWall.hidden) adsWall.hidden = true;
+      if (!scrollTrail.childElementCount) {
+        for (const [key, fallbackText, gap] of TRAIL_NOTES) {
+          const p = document.createElement("p");
+          p.className = "trail-note";
+          if (gap) p.dataset.gap = gap;
+          p.textContent = I18N.t(key, fallbackText);
+          scrollTrail.append(p);
+        }
+      }
+      if (scrollTrail.hidden) scrollTrail.hidden = false;
+      watchTrail?.takeRecords();
+      return;
+    }
+    if (!scrollTrail.hidden) scrollTrail.hidden = true;
+    const mobile = matchMedia("(max-width: 1000px)").matches;
+    const flexGap = parseFloat(getComputedStyle(adsWall).rowGap) || 0;
+    const children = [...adsWall.children];
+    let pendingMs = 0;
+    for (let i = 0; i < children.length; i++) {
+      const note = children[i];
+      if (!note.classList.contains("note") || !note.dataset.gap) continue;
+      const target = mobile ? 1050 : (note.dataset.gap === "tall" ? 820 : 580);
+      let used = 0, visibleRows = 0;
+      for (let j = i + 1; j < children.length && !children[j].classList.contains("note"); j++) {
+        const row = children[j];
+        if (!row.classList.contains("ad-row")) continue;
+        // unhide briefly if previously collapsed so we accurately check whether any ad inside is still visible
+        if (row.classList.contains("row-gone")) row.classList.remove("row-gone");
+        const rowHidden = isHidden(row);
+        let hasVisibleCard = false;
+        for (const slot of row.querySelectorAll(".ad-slot:not([data-leaving])")) {
+          const card = slot.querySelector(".ad, .ad-gone");
+          pendingMs = Math.max(pendingMs, opacityPending(slot), opacityPending(card));
+          const gone = rowHidden || !card || isHidden(slot) || isHidden(card);
+          if (slot.inert !== gone) slot.inert = gone;
+          if (!gone) hasVisibleCard = true;
+        }
+        if (!hasVisibleCard) {
+          row.classList.add("row-gone");
+        } else {
+          used += row.getBoundingClientRect().height;
+          visibleRows++;
+        }
+      }
+      const gapSpace = flexGap * (visibleRows + 1);
+      const pad = Math.max(0, Math.round(target - used - gapSpace));
+      const want = pad > 0 ? `${pad}px` : "";
+      if (note.style.marginBottom !== want) note.style.marginBottom = want;
+    }
+    if (pendingMs > 0) {
+      clearTimeout(trailSettleTimer);
+      trailSettleTimer = setTimeout(syncScrollTrail, pendingMs + 30);
+    }
+    watchTrail?.takeRecords(); // discard mutations made by syncScrollTrail itself so watchTrail never loops
+  };
+
+  let trailResizeQueued = false;
+  addEventListener("resize", () => {
+    if (!far?.classList.contains("far-long") || trailResizeQueued) return;
+    trailResizeQueued = true;
+    requestAnimationFrame(() => { trailResizeQueued = false; syncScrollTrail(); });
+  });
+
   const revealProNote = () => {
     if (!proNote || !proNote.hidden) return;
     proNote.hidden = false;
+    far?.classList.add("far-long");
     // if js/ads.js never ran, clear empty placeholder slots so they don't leave empty flex gaps
     if (!window.ADS && adsWall) adsWall.querySelectorAll(".ad-slot:empty").forEach((s) => s.remove());
+    syncScrollTrail();
+    // re-check shortly in case a late document_idle cosmetic rule hides #ads after a network block
+    setTimeout(syncScrollTrail, 500);
     while (observers.length) observers.pop().disconnect();
+    if (typeof MutationObserver === "function" && scrollTrail?.hidden) {
+      let trailMutQueued = false;
+      watchTrail = new MutationObserver(() => {
+        if (trailMutQueued) return;
+        trailMutQueued = true;
+        requestAnimationFrame(() => {
+          trailMutQueued = false;
+          syncScrollTrail();
+          if (!scrollTrail.hidden) watchTrail.disconnect();
+        });
+      });
+      if (far) watchTrail.observe(far, { childList: true });
+      if (adsWall?.isConnected) {
+        watchTrail.observe(adsWall, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      }
+      watchTrail.observe(document.head, { childList: true });
+      watchTrail.observe(document.documentElement, { childList: true });
+    }
   };
 
   const isAdWallBlocked = () => {

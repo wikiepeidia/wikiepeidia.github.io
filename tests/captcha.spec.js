@@ -1,7 +1,7 @@
 // The rickCAPTCHA gauntlet (html/captcha.html) between the homepage and the real profile.
 // The page clock is paused, so every timer (stage changes, Whack-a-Rick, the final redirect) moves only when a test says so.
 const { test, expect } = require("@playwright/test");
-const { PHONE, TINY } = require("./helpers");
+const { PHONE, TINY, offlineOutside } = require("./helpers");
 
 const URL = "/html/captcha.html";
 const T0 = new Date("2026-12-07T12:00:00Z").getTime();
@@ -11,7 +11,7 @@ const hint = (page, name) => stage(page, name).locator(".hint");
 
 test.beforeEach(async ({ page }) => {
   // offline: the page must not need anything from outside (and the homepage some tests start on must not fetch ads or the counter)
-  await page.route((url) => url.hostname !== "localhost", (r) => r.abort());
+  await offlineOutside(page);
   await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY }));
   await page.clock.install({ time: T0 });
   await page.clock.pauseAt(T0 + 1000);

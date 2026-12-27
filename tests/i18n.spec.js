@@ -1,36 +1,18 @@
-// Translations (js/i18n.js): the browser's language picks English, Vietnamese, French, Chinese or Portuguese on every page.
+// Translations (js/i18n.js): Auto follows navigator.languages; visitors can override site-wide from html/profile.html.
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const AxeBuilder = require("@axe-core/playwright").default;
-const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube, letIn } = require("./helpers");
+const {
+  ROOT, PHONE, setupHome, speak, loadDictionaries, letIn, revealAll, checkA11y, watchErrors,
+} = require("./helpers");
 
-const ROOT = path.join(__dirname, "..");
 const LANGS = ["vi", "fr", "zh", "pt"];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-
-// every dictionary, loaded the way the pages do it
-const DICT = (() => {
-  const out = {};
-  const I18N = { add: (all) => { for (const l in all) Object.assign((out[l] ||= {}), all[l]); }, apply() {} };
-  for (const f of ["home", "captcha", "profile"]) new Function("I18N", read(`js/i18n/${f}.js`))(I18N);
-  return out;
-})();
-
-// set the browser's language list (Playwright's `locale` only sets one)
-const speak = (page, languages) => page.addInitScript((langs) => {
-  Object.defineProperty(navigator, "languages", { get: () => langs });
-  Object.defineProperty(navigator, "language", { get: () => langs[0] });
-}, languages);
+const DICT = loadDictionaries(["home", "captcha", "profile"]);
 const missing = (page) => page.evaluate(() => [...I18N.missing]);
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort());
-  await page.route(AD_APIS, (r) => r.abort());
-  await page.route(/youtube|ytimg|scratch\.mit\.edu|raw\.githubusercontent|wixsite|shields\.io|vercel\.app|workers\.dev/, (r) => r.abort());
-  await page.route(COUNTER, (r) => r.fulfill({ json: { value: 1337 } }));
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
-  await fakeYouTube(page);
+  await setupHome(page, { counter: 1337 });
 });
 
 test.describe("the dictionaries", () => {
@@ -59,19 +41,22 @@ test.describe("the dictionaries", () => {
   });
 
   test("placeholders like {n} survive translation", () => {
+    const EXPECTED = {
+      "cap.step": "{n}{total}", "cap.grid.square": "{n}", "cap.scratch.wait": "{n}", "visits.sr": "{n}",
+      "ads.label": "{brand}", "ads.alt.catsays": "{says}", "ads.alt.meme": "{title}", "pro.play": "{title}",
+      "ads.alt.imgflip": "{name}", "ads.alt.memegen": "{says}", "ads.alt.httpcat": "{code}", "ads.alt.httpdog": "{code}",
+    };
     for (const l of LANGS) for (const [k, v] of Object.entries(DICT[l])) {
       if (typeof v !== "string") continue;
       const holes = (s) => (s.match(/\{\w+\}/g) || []).sort();
-      const en = { "cap.step": "{n}{total}", "cap.grid.square": "{n}", "cap.scratch.wait": "{n}", "visits.sr": "{n}", "ads.label": "{brand}",
-        "ads.alt.catsays": "{says}", "ads.alt.meme": "{title}", "pro.play": "{title}",
-        "ads.alt.imgflip": "{name}", "ads.alt.memegen": "{says}", "ads.alt.httpcat": "{code}", "ads.alt.httpdog": "{code}" }[k];
+      const en = EXPECTED[k];
       if (en) expect(holes(v).join(""), `${l} ${k}`).toBe(en.match(/\{\w+\}/g).sort().join(""));
       else expect(holes(v), `${l} ${k}`).toEqual([]);
     }
   });
 });
 
-test.describe("picking the language from the browser", () => {
+test.describe("picking the language from the browser (Auto default)", () => {
   const cases = [
     [["vi-VN"], "vi", "Xem hồ sơ thật của tôi"],
     [["fr-CA", "en"], "fr", "Voir mon vrai profil"],
@@ -91,13 +76,239 @@ test.describe("picking the language from the browser", () => {
     });
   }
 
-  test("there is no language switch on the page: only the browser decides", async ({ page }) => {
+  test("the language switcher lives ONLY on html/profile.html (never on / or html/captcha.html)", async ({ page }) => {
     await speak(page, ["vi"]);
-    await letIn(page);
-    for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
+    for (const url of ["/", "/html/captcha.html"]) {
       await page.goto(url);
-      await expect(page.locator("select, [lang] a[hreflang], [data-lang]")).toHaveCount(0);
+      await expect(page.locator("#lang-select, select")).toHaveCount(0);
     }
+    await page.evaluate(() => localStorage.setItem("human", "1"));
+    await page.goto("/html/profile.html");
+    await expect(page.locator("#lang-select")).toHaveCount(1);
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
+    await expect(page.locator("#lang-select")).toHaveAttribute("aria-label", DICT.vi["nav.lang"]);
+    await expect(page.locator('#lang-select option[value="auto"]')).toHaveText(DICT.vi["nav.langAuto"]);
+    // native labels stay untouched in every language
+    await expect(page.locator('#lang-select option[translate="no"]')).toHaveText([
+      "English", "Tiếng Việt", "Français", "中文", "Português",
+    ]);
+  });
+});
+
+test.describe("site-wide language switcher (#4)", () => {
+  test("switching en-US browser → vi persists across profile, homepage, captcha, ads, counter, and Auto restores browser default", async ({ page }) => {
+    const errors = watchErrors(page);
+    await speak(page, ["en-US"]);
+    await letIn(page);
+
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
+    await expect(page.locator("#about h2")).toHaveText("About");
+
+    // switch to Vietnamese
+    await page.locator("#lang-select").selectOption("vi");
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await expect(page.locator("#lang-select")).toHaveValue("vi");
+    await expect(page.locator("#about h2")).toHaveText(DICT.vi["h2.about"]);
+    await expect(page.locator("#lang-select")).toHaveAttribute("aria-label", DICT.vi["nav.lang"]);
+    await expect(page.locator('#lang-select option[translate="no"]')).toHaveText([
+      "English", "Tiếng Việt", "Français", "中文", "Português",
+    ]);
+    expect(await missing(page)).toEqual([]);
+
+    // homepage + localized ads + counter all render in Vietnamese
+    const adFiles = [];
+    page.on("request", (r) => r.url().includes("/assets/ads") && adFiles.push(new URL(r.url()).pathname));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await expect(page.locator(".real a")).toHaveText(DICT.vi["home.real"]);
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    expect(adFiles).toEqual(["/assets/ads.vi.json"]);
+    await expect(page.locator("#visits .visits-label")).toHaveText(DICT.vi["home.visits"]);
+    expect(await missing(page)).toEqual([]);
+
+    // rickCAPTCHA renders in Vietnamese
+    await page.goto("/html/captcha.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await expect(page).toHaveTitle(DICT.vi["cap.title"]);
+    await expect(page.locator(".escape")).toHaveText(DICT.vi["cap.escape"]);
+    expect(await missing(page)).toEqual([]);
+
+    // switch back to Auto on profile: removes storage key and restores en-US
+    await page.goto("/html/profile.html");
+    await page.locator("#lang-select").selectOption("auto");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
+    await expect(page.locator("#about h2")).toHaveText("About");
+    const stored = await page.evaluate(() => ({
+      local: localStorage.getItem("wikiepeidia-site-lang"),
+      session: sessionStorage.getItem("wikiepeidia-site-lang"),
+    }));
+    expect(stored).toEqual({ local: null, session: null });
+    expect(errors).toEqual([]);
+  });
+
+  test("switching vi-VN browser → en forces English across profile, homepage (ads.json) and captcha", async ({ page }) => {
+    await speak(page, ["vi-VN"]);
+    await letIn(page);
+
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await page.locator("#lang-select").selectOption("en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#lang-select")).toHaveValue("en");
+    await expect(page.locator("#about h2")).toHaveText("About");
+
+    const adFiles = [];
+    page.on("request", (r) => r.url().includes("/assets/ads") && adFiles.push(new URL(r.url()).pathname));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".real a")).toHaveText("View my real profile");
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    expect(adFiles).toEqual(["/assets/ads.json"]);
+
+    await page.goto("/html/captcha.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".escape")).toHaveText("I'm boring, just let me in →");
+  });
+
+  test("'I'm boring' one-visit ticket survives switching languages on html/profile.html (no bounce to captcha)", async ({ page }) => {
+    const errors = watchErrors(page);
+    await speak(page, ["en-US"]);
+
+    await page.goto("/html/captcha.html");
+    await page.getByRole("link", { name: /I'm boring/ }).click();
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+    // verify human="1" is NOT set and let-in-once was already consumed on arrival
+    expect(await page.evaluate(() => ({
+      human: localStorage.getItem("human"),
+      ticket: sessionStorage.getItem("let-in-once"),
+    }))).toEqual({ human: null, ticket: null });
+
+    // switch language twice: must stay on profile.html both times without setting human="1"
+    await page.locator("#lang-select").selectOption("fr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+    await expect(page.locator("#about h2")).toHaveText(DICT.fr["h2.about"]);
+    expect(await page.evaluate(() => localStorage.getItem("human"))).toBeNull();
+
+    await page.locator("#lang-select").selectOption("auto");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+    expect(await page.evaluate(() => localStorage.getItem("human"))).toBeNull();
+
+    // an ordinary manual reload afterwards still respects the one-visit ticket and sends back to captcha
+    await page.reload();
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+    expect(errors).toEqual([]);
+  });
+
+  test("origin isolation: only writes 'wikiepeidia-site-lang', never touches generic keys or 'wikiepeidia-rank-lang'", async ({ page }) => {
+    await speak(page, ["en-US"]);
+    // seed human + rank preference ONCE in a loaded document (not addInitScript, which would re-seed on reload)
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("human", "1");
+      localStorage.setItem("wikiepeidia-rank-lang", "zh");
+    });
+
+    await page.goto("/html/profile.html");
+    // must NOT read wikiepeidia-rank-lang
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
+
+    await page.locator("#lang-select").selectOption("pt");
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-PT");
+
+    const storage = await page.evaluate(() => ({
+      keys: Object.keys(localStorage).sort(),
+      siteLang: localStorage.getItem("wikiepeidia-site-lang"),
+      rankLang: localStorage.getItem("wikiepeidia-rank-lang"),
+      sessionKeys: Object.keys(sessionStorage),
+    }));
+    expect(storage.siteLang).toBe("pt");
+    expect(storage.rankLang).toBe("zh"); // untouched
+    for (const forbidden of ["lang", "language", "locale"]) {
+      expect(storage.keys).not.toContain(forbidden);
+      expect(storage.sessionKeys).not.toContain(forbidden);
+    }
+
+    // switching back to Auto must leave wikiepeidia-rank-lang and human intact
+    await page.locator("#lang-select").selectOption("auto");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-rank-lang"))).toBe("zh");
+    expect(await page.evaluate(() => localStorage.getItem("human"))).toBe("1");
+    expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-site-lang"))).toBeNull();
+  });
+
+  test("falls back to sessionStorage when localStorage is blocked or rejects writes over an existing value", async ({ page }) => {
+    const errors = watchErrors(page);
+    await speak(page, ["fr-FR"]);
+    // simulate a quota-full / read-only localStorage that retains a stale "en" value while throwing on writes/removals
+    await page.addInitScript(() => {
+      const store = { human: "1", "wikiepeidia-site-lang": "en" };
+      Object.defineProperty(window, "localStorage", {
+        get: () => ({
+          getItem: (k) => (k in store ? store[k] : null),
+          setItem: () => { throw new DOMException("quota exceeded", "QuotaExceededError"); },
+          removeItem: () => { throw new DOMException("read-only", "SecurityError"); },
+        }),
+      });
+    });
+
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // switching to zh falls back to sessionStorage and MUST beat the stale "en" in localStorage after reload
+    await page.locator("#lang-select").selectOption("zh");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+    await expect(page.locator("#lang-select")).toHaveValue("zh");
+    expect(await page.evaluate(() => sessionStorage.getItem("wikiepeidia-site-lang"))).toBe("zh");
+
+    // switching back to Auto shadows the stuck localStorage value and restores navigator.languages (fr-FR)
+    await page.locator("#lang-select").selectOption("auto");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
+    expect(errors).toEqual([]);
+  });
+
+  test("clearing a durable human pass does not mint a fresh let-in-once ticket on language switch", async ({ page }) => {
+    await speak(page, ["en-US"]);
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("human", "1"));
+    await page.goto("/html/profile.html");
+    await expect(page.locator("#lang-select")).toBeVisible();
+    // visitor clears their durable pass after opening the profile
+    await page.evaluate(() => localStorage.removeItem("human"));
+    await page.locator("#lang-select").selectOption("vi");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  });
+
+  test("cross-tab storage event syncs from current storage without writing a stale event value back", async ({ page }) => {
+    await speak(page, ["en-US"]);
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("human", "1"));
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // another tab wrote "vi" then "fr" before the stale "vi" StorageEvent reached this tab
+    await page.evaluate(() => {
+      localStorage.setItem("wikiepeidia-site-lang", "fr");
+      dispatchEvent(new StorageEvent("storage", { key: "wikiepeidia-site-lang", oldValue: null, newValue: "vi" }));
+    });
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-site-lang"))).toBe("fr");
+  });
+
+  test("corrupted stored value falls back safely to Auto (navigator.languages)", async ({ page }) => {
+    await speak(page, ["fr-FR"]);
+    await letIn(page);
+    await page.addInitScript(() => {
+      try { localStorage.setItem("wikiepeidia-site-lang", "klingon"); } catch {}
+    });
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
   });
 });
 
@@ -151,9 +362,11 @@ for (const lang of LANGS) {
       expect(await missing(page)).toEqual([]);
     });
 
-    test("profile: headings, about, groups, repos, videos, games and the crashed widget are translated", async ({ page }) => {
+    test("profile: headings, switcher, about, groups, stats, repos, videos, games and crashed widget are translated", async ({ page }) => {
       await letIn(page);
       await page.goto("/html/profile.html");
+      await expect(page.locator("#lang-select")).toHaveAttribute("aria-label", d["nav.lang"]);
+      await expect(page.locator('#lang-select option[value="auto"]')).toHaveText(d["nav.langAuto"]);
       await expect(page.locator("#about h2")).toHaveText(d["h2.about"]);
       await expect(page.locator(".nav ul a").first()).toHaveText(d["nav.about"]);
       await expect(page.locator("dd").first()).toHaveText(d["dd.profession"]);
@@ -161,6 +374,7 @@ for (const lang of LANGS) {
       await expect(page.locator("#game-list a", { hasText: d["name.AI chatbots (all of them)"] })).toHaveCount(1); // worded names too
       await expect(page.locator("#stack-list a", { hasText: "Python" })).toHaveCount(1); // names stay names
       await expect(page.locator("#stack-list .rare").first()).toHaveText(d["pro.rare"]);
+      await expect(page.locator("#stats-list .card", { hasText: d["stat.readme pet"] })).toHaveCount(1);
       await expect(page.locator("#project-list .project p").first()).toHaveText(d["proj.desc.Internship-project"]);
       await expect(page.locator("#video-list blockquote").first()).toHaveText(d["video.quote.A-yt1UTzRFM"]);
       expect(d["games.errors"]).toContain(await page.locator("#game-error").textContent());
@@ -175,12 +389,9 @@ for (const lang of LANGS) {
       await letIn(page); // the captcha then shows its last screen; its other steps are checked in tests/a11y.spec.js
       for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
         await page.goto(url);
-        const height = await page.evaluate(() => document.documentElement.scrollHeight);
-        for (let y = 0; y < height; y += 500) await page.evaluate((y) => scrollTo(0, y), y);
-        await page.evaluate(() => scrollTo(0, 0)); // back to the top, so the sticky Wix bar doesn't sit over anything
-        const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .exclude("iframe").analyze();
-        expect(violations.map((v) => `${url} ${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+        if (url === "/") await expect(page.locator("#ads[data-ready]")).toBeAttached();
+        await revealAll(page);
+        expect(await checkA11y(page), url).toEqual([]);
       }
     });
   });
@@ -194,8 +405,7 @@ for (const [label, code] of [["French (the longest words)", "fr"], ["Portuguese"
     for (const url of ["/", "/html/captcha.html", "/html/profile.html"]) {
       test(`${url}: nothing scrolls sideways`, async ({ page }) => {
         await page.goto(url);
-        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-        await page.waitForTimeout(300);
+        await revealAll(page);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       });
     }

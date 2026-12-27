@@ -1,16 +1,14 @@
 // The parody ad wall on the homepage (js/ads.js + assets/ads.json): funny, random, clearly fake, never a scam.
 const { test, expect } = require("@playwright/test");
-const path = require("path");
-const AxeBuilder = require("@axe-core/playwright").default;
 const ADS = require("../assets/ads.json");
-const { AD_APIS, COUNTER, WIX_VIDEO, TINY, PHONE, fakeYouTube } = require("./helpers");
+const { AD_APIS, PIXEL, PHONE, setupHome, watchErrors, checkA11y } = require("./helpers");
 
-const PIXEL = path.join(__dirname, "fixtures", "pixel.png");
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const WIX = "https://phamtheminh2409.wixsite.com/mysite";
 // wikiepeidia's own places: the only links an ad may have besides the rickroll (js/ads.js GO)
 const OWN = [WIX, "https://phamtheminh2409.wixsite.com/website", "https://dtichoai.wixsite.com/windowsxp", "https://dtichoai.wixsite.com/roblox", "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
-  "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile", "https://wikiepeidia.github.io/wikiepeidia/",
+  "https://scratch.mit.edu/users/phamtheminh/", "https://www.roblox.com/users/186311650/profile",
+  "https://wikiepeidia.github.io/wikiepeidia/", "https://wikiepeidia.github.io/wikiepeidia/leaderboard/", "https://wikiepeidia.github.io/wikiepeidia/details.html",
   ...["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868"].map((c) => `https://www.youtube.com/@${c}`),
   ...["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ", "Nqevme5sKzY", "FEdH8OJEzDo"].map((id) => `https://www.youtube.com/watch?v=${id}`)];
 const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
@@ -40,10 +38,7 @@ const scrollAll = async (page) => {
 const ready = (page) => expect(page.locator("#ads[data-ready]")).toBeAttached();
 
 test.beforeEach(async ({ page }) => {
-  await page.route(WIX_VIDEO, (r) => r.abort());
-  await page.route(COUNTER, (r) => r.abort());
-  await page.route("**/assets/rickroll.mp4", (r) => r.fulfill({ path: TINY, contentType: "video/mp4" }));
-  await fakeYouTube(page);
+  await setupHome(page);
 });
 
 test.describe("assets/ads.json", () => {
@@ -82,11 +77,8 @@ test.describe("assets/ads.json", () => {
 });
 
 test.describe("the ad wall", () => {
-  test.beforeEach(async ({ page }) => page.route(AD_APIS, (r) => r.abort()));
-
   test(`at least ${BASE_SLOTS} different ads (more on wider screens), each tagged "Ad" (and a parody for screen readers) with 'why' and close buttons`, async ({ page }) => {
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    const errors = watchErrors(page);
     await page.goto("/");
     await ready(page);
     const ads = page.locator("#ads .ad");
@@ -110,7 +102,7 @@ test.describe("the ad wall", () => {
     expect(Object.values(GO).sort()).toEqual([...OWN].sort());
     for (const a of ADS.filter((a) => "go" in a)) expect(Object.keys(GO), `${a.id}.go`).toContain(a.go);
     // each of the places the user asked for has at least one ad
-    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "rank", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM", "Nqevme5sKzY", "FEdH8OJEzDo"])
+    for (const go of ["wix", "website", "xp", "robloxsite", "shop", "scratch", "roblox", "rank", "leaderboard", "details", "wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "A-yt1UTzRFM", "Nqevme5sKzY", "FEdH8OJEzDo"])
       expect(ADS.some((a) => a.go === go), go).toBe(true);
   });
 
@@ -138,17 +130,24 @@ test.describe("the ad wall", () => {
     await expect(first.locator(".ad-punch")).toHaveText("Opens Scratch.");
   });
 
-  test("the README rank ads open the rank page in a new tab, and still tell the joke", async ({ page, context }) => {
-    await context.route("https://wikiepeidia.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>rank</title>" }));
-    const rankAds = ADS.filter((a) => a.go === "rank");
-    expect(rankAds.length).toBeGreaterThanOrEqual(3);
-    await serveAds(page, [rankAds[0]]);
-    await page.goto("/");
-    await ready(page);
-    const first = page.locator("#ads .ad").first();
-    const [tab] = await Promise.all([context.waitForEvent("page"), first.locator("a.ad-cta").click()]);
-    await expect(tab).toHaveURL("https://wikiepeidia.github.io/wikiepeidia/");
-    await expect(first.locator(".ad-punch")).toHaveText(rankAds[0].punch);
+  test("the README rank, pet leaderboard and detailed stats ads open their sub-app pages in a new tab and tell the joke", async ({ page, context }) => {
+    await context.route("https://wikiepeidia.github.io/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>sub-app</title>" }));
+    for (const [go, expectedUrl] of [
+      ["rank", "https://wikiepeidia.github.io/wikiepeidia/"],
+      ["leaderboard", "https://wikiepeidia.github.io/wikiepeidia/leaderboard/"],
+      ["details", "https://wikiepeidia.github.io/wikiepeidia/details.html"],
+    ]) {
+      const match = ADS.filter((a) => a.go === go);
+      expect(match.length, go).toBeGreaterThanOrEqual(1);
+      await serveAds(page, [match[0]]);
+      await page.goto("/");
+      await ready(page);
+      const first = page.locator("#ads .ad").first();
+      const [tab] = await Promise.all([context.waitForEvent("page"), first.locator("a.ad-cta").click()]);
+      await expect(tab).toHaveURL(expectedUrl);
+      await expect(first.locator(".ad-punch")).toHaveText(match[0].punch);
+      await tab.close();
+    }
   });
 
   for (const go of ["toString", "__proto__", "https://example.com/", "javascript:alert(1)", "nowhere"]) {
@@ -237,11 +236,7 @@ test.describe("the ad wall", () => {
     expect(await first.locator(".ad-why").getAttribute("data-sig")).not.toBe(sig1);
 
     // contrast check with the info overlay open
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .include("#ads")
-      .analyze();
-    expect(violations).toEqual([]);
+    expect(await checkA11y(page, { include: "#ads" })).toEqual([]);
   });
 
   test("closing an ad gets you a different one with randomized close messages, and keyboard focus stays put", async ({ page }) => {
@@ -576,11 +571,7 @@ test.describe("full randomness overhaul & stress tests", () => {
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(320.5);
     }
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .exclude("iframe")
-      .analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+    expect(await checkA11y(page)).toEqual([]);
   });
 
   test("deck-wrap chaos stress: closing the same slot 6 times on a tiny 3-ad deck never repeats immediately or throws", async ({ page }) => {
