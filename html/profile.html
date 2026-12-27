@@ -8,8 +8,12 @@
   // Storage blocked: we can't remember anything, so let people in rather than loop.
   try {
     if (localStorage.getItem("human") !== "1") {
-      if (sessionStorage.getItem("let-in-once")) sessionStorage.removeItem("let-in-once");
-      else location.replace("captcha.html");
+      if (sessionStorage.getItem("let-in-once")) {
+        sessionStorage.removeItem("let-in-once");
+        window.__oneVisit = true; // remembers this exact document came via "I'm boring", not a cleared durable pass
+      } else {
+        location.replace("captcha.html");
+      }
     }
   } catch {}
 </script>
@@ -153,7 +157,7 @@
 </footer>
 
 <script src="../js/i18n.js"></script>
-<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
+<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, syncLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="../js/i18n/profile.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/main.js"></script>

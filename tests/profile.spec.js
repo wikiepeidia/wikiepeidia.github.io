@@ -239,13 +239,19 @@ test("Games: 'currently playing' is a crashed widget, and Retry just fails a dif
   expect(errors).toEqual([]);
 });
 
-test("Games & nav language switcher: thumb-sized on a phone", async ({ page }) => {
-  await page.setViewportSize(PHONE.viewport);
-  await page.goto("/html/profile.html");
-  const retryBox = await page.getByRole("button", { name: "Retry" }).boundingBox();
-  expect(Math.min(retryBox.width, retryBox.height)).toBeGreaterThanOrEqual(44);
-  const langBox = await page.locator(".lang-box").boundingBox();
-  expect(langBox.x + langBox.width).toBeLessThanOrEqual(PHONE.viewport.width + 0.5);
+test.describe("phone touch targets", () => {
+  test.use(PHONE);
+
+  test("Retry button and native #lang-select itself are thumb-sized (>= 44px) and fit without overflow", async ({ page }) => {
+    await page.goto("/html/profile.html");
+    const retryBox = await page.getByRole("button", { name: "Retry" }).boundingBox();
+    expect(Math.min(retryBox.width, retryBox.height)).toBeGreaterThanOrEqual(44);
+    // check the interactive <select> itself (not just the .lang-box wrapper) covers the full >= 44px tap target
+    const selectBox = await page.locator("#lang-select").boundingBox();
+    expect(selectBox.height).toBeGreaterThanOrEqual(44);
+    expect(selectBox.width).toBeGreaterThanOrEqual(44);
+    expect(selectBox.x + selectBox.width).toBeLessThanOrEqual(PHONE.viewport.width + 0.5);
+  });
 });
 
 test("dark theme: icons drawn for light backgrounds get a light plate, the rest don't", async ({ page }) => {

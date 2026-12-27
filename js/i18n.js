@@ -7,10 +7,15 @@
 (() => {
   const KEY = "wikiepeidia-site-lang";
   const LANGS = ["en", "vi", "fr", "zh", "pt"];
+  // sessionStorage only holds a value when a localStorage write/remove failed, so check it first so a newer
+  // session fallback wins over a stale value left behind in a read-only or quota-full localStorage.
   const readChoice = () => {
+    let sess = null;
+    try { sess = sessionStorage.getItem(KEY); } catch {}
+    if (sess === "auto") return "auto";
+    if (LANGS.includes(sess)) return sess;
     let saved = null;
     try { saved = localStorage.getItem(KEY); } catch {}
-    if (!saved) try { saved = sessionStorage.getItem(KEY); } catch {}
     return LANGS.includes(saved) ? saved : "auto";
   };
   const browserLang = () => (navigator.languages?.length ? navigator.languages : [navigator.language || "en"])
@@ -42,9 +47,9 @@
   const add = (all) => Object.assign(dict, all[lang]);
 
   // Keep a one-visit "I'm boring" ticket alive across a language-switch reload on html/profile.html
-  // so visitors aren't bounced back to captcha.html just for picking a language.
+  // (only when THIS document was admitted via let-in-once, never minting a ticket after a durable pass was cleared).
   const keepProfileTicket = () => {
-    if (!location.pathname.endsWith("/profile.html")) return;
+    if (!location.pathname.endsWith("/profile.html") || !window.__oneVisit) return;
     let human = false;
     try { human = localStorage.getItem("human") === "1"; } catch {}
     if (!human) try { sessionStorage.setItem("let-in-once", "1"); } catch {}
@@ -53,8 +58,15 @@
   const setLanguage = (next) => {
     const norm = LANGS.includes(next) ? next : "auto";
     if (norm === "auto") {
-      try { localStorage.removeItem(KEY); } catch {}
-      try { sessionStorage.removeItem(KEY); } catch {}
+      let clearedLocal = false, stillInLocal = false;
+      try { localStorage.removeItem(KEY); clearedLocal = true; } catch {}
+      if (!clearedLocal) try { stillInLocal = localStorage.getItem(KEY) !== null; } catch {}
+      if (stillInLocal) {
+        // localStorage rejected removeItem while keeping an old value: shadow it with "auto" in sessionStorage
+        try { sessionStorage.setItem(KEY, "auto"); } catch {}
+      } else {
+        try { sessionStorage.removeItem(KEY); } catch {}
+      }
     } else {
       let savedLocal = false;
       try { localStorage.setItem(KEY, norm); savedLocal = true; } catch {}
@@ -69,14 +81,17 @@
     location.reload();
   };
 
+  // Read-only sync for cross-tab storage events and bfcache restores: never writes stale event values back to storage.
+  const syncLanguage = () => {
+    if (readChoice() === choice) return;
+    keepProfileTicket();
+    location.reload();
+  };
+
   // If the visitor switched languages on profile.html and pressed Back into a bfcache-restored page, reload cleanly.
   addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
-    if (readChoice() !== choice) {
-      keepProfileTicket();
-      location.reload();
-    }
+    if (e.persisted) syncLanguage();
   });
 
-  window.I18N = { KEY, lang, choice, setLanguage, t, apply, add, missing };
+  window.I18N = { KEY, lang, choice, setLanguage, syncLanguage, t, apply, add, missing };
 })();

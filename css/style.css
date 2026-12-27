@@ -70,22 +70,22 @@ a { color: inherit; }
 .nav ul a:hover, .nav ul a.active { color: var(--ink); background: var(--card); }
 .nav-tools { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-width: 0; }
 .lang-box {
-  display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 8px 0 10px;
+  position: relative; display: inline-flex; align-items: center;
   background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
   transition: border-color .2s, color .2s;
 }
 .lang-box:hover, .lang-box:focus-within { border-color: var(--accent); color: var(--ink); }
-.lang-box svg { flex: 0 0 auto; }
+.lang-box svg { position: absolute; left: 10px; pointer-events: none; flex: 0 0 auto; }
 .lang-select {
-  appearance: auto; border: 0; background: transparent; color: var(--ink);
-  font: 600 13px/1 var(--sans); padding: 4px 2px 4px 0; cursor: pointer; min-width: 0; max-width: 112px;
+  appearance: auto; border: 0; border-radius: inherit; background: transparent; color: var(--ink);
+  font: 600 13px/1 var(--sans); height: 36px; padding: 0 10px 0 28px; cursor: pointer; min-width: 0; max-width: 132px;
 }
 .lang-select:focus-visible { outline: none; }
 .lang-box:has(.lang-select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lang-select option { background: var(--card); color: var(--ink); }
 .nav .btn { padding: 7px 16px; font-size: 14px; white-space: nowrap; }
 @media (pointer: coarse) {
-  .lang-box { height: 44px; }
+  .lang-select { min-height: 44px; min-width: 44px; height: 44px; }
   .nav .btn { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (max-width: 980px) {
@@ -93,8 +93,8 @@ a { color: inherit; }
   .nav .wrap { flex-wrap: wrap; height: auto; padding: 10px 0 8px; gap: 6px 10px; }
   .nav-tools { margin-left: auto; gap: 6px; }
   .nav .btn { padding: 7px 12px; font-size: 13px; }
-  .lang-box { padding: 0 6px 0 8px; }
-  .lang-select { max-width: 96px; font-size: 13px; }
+  .lang-box svg { left: 8px; }
+  .lang-select { max-width: 116px; padding: 0 8px 0 26px; font-size: 13px; }
   .nav ul { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; } /* swipeable link row */
   .nav ul::-webkit-scrollbar { display: none; }
   .nav ul a { white-space: nowrap; padding: 8px 12px; }
@@ -102,7 +102,7 @@ a { color: inherit; }
 @media (max-width: 420px) {
   .brand { font-size: 14px; gap: 6px; }
   .brand img { width: 28px; height: 28px; }
-  .lang-select { max-width: 82px; font-size: 12px; }
+  .lang-select { max-width: 100px; padding: 0 6px 0 24px; font-size: 12px; }
   .nav .btn { padding: 6px 10px; font-size: 12px; }
 }
 

@@ -206,10 +206,11 @@ test.describe("site-wide language switcher (#4)", () => {
 
   test("origin isolation: only writes 'wikiepeidia-site-lang', never touches generic keys or 'wikiepeidia-rank-lang'", async ({ page }) => {
     await speak(page, ["en-US"]);
-    await letIn(page);
-    // seed rank sub-app's key before opening profile
-    await page.addInitScript(() => {
-      try { localStorage.setItem("wikiepeidia-rank-lang", "zh"); } catch {}
+    // seed human + rank preference ONCE in a loaded document (not addInitScript, which would re-seed on reload)
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.setItem("human", "1");
+      localStorage.setItem("wikiepeidia-rank-lang", "zh");
     });
 
     await page.goto("/html/profile.html");
@@ -233,26 +234,70 @@ test.describe("site-wide language switcher (#4)", () => {
       expect(storage.sessionKeys).not.toContain(forbidden);
     }
 
-    // switching back to Auto must leave wikiepeidia-rank-lang intact
+    // switching back to Auto must leave wikiepeidia-rank-lang and human intact
     await page.locator("#lang-select").selectOption("auto");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-rank-lang"))).toBe("zh");
+    expect(await page.evaluate(() => localStorage.getItem("human"))).toBe("1");
     expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-site-lang"))).toBeNull();
   });
 
-  test("falls back to sessionStorage when localStorage is blocked, and never crashes when both are blocked", async ({ page }) => {
+  test("falls back to sessionStorage when localStorage is blocked or rejects writes over an existing value", async ({ page }) => {
     const errors = watchErrors(page);
-    await speak(page, ["en-US"]);
+    await speak(page, ["fr-FR"]);
+    // simulate a quota-full / read-only localStorage that retains a stale "en" value while throwing on writes/removals
     await page.addInitScript(() => {
-      Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });
+      const store = { human: "1", "wikiepeidia-site-lang": "en" };
+      Object.defineProperty(window, "localStorage", {
+        get: () => ({
+          getItem: (k) => (k in store ? store[k] : null),
+          setItem: () => { throw new DOMException("quota exceeded", "QuotaExceededError"); },
+          removeItem: () => { throw new DOMException("read-only", "SecurityError"); },
+        }),
+      });
     });
 
     await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // switching to zh falls back to sessionStorage and MUST beat the stale "en" in localStorage after reload
     await page.locator("#lang-select").selectOption("zh");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
     await expect(page.locator("#lang-select")).toHaveValue("zh");
     expect(await page.evaluate(() => sessionStorage.getItem("wikiepeidia-site-lang"))).toBe("zh");
+
+    // switching back to Auto shadows the stuck localStorage value and restores navigator.languages (fr-FR)
+    await page.locator("#lang-select").selectOption("auto");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("#lang-select")).toHaveValue("auto");
     expect(errors).toEqual([]);
+  });
+
+  test("clearing a durable human pass does not mint a fresh let-in-once ticket on language switch", async ({ page }) => {
+    await speak(page, ["en-US"]);
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("human", "1"));
+    await page.goto("/html/profile.html");
+    await expect(page.locator("#lang-select")).toBeVisible();
+    // visitor clears their durable pass after opening the profile
+    await page.evaluate(() => localStorage.removeItem("human"));
+    await page.locator("#lang-select").selectOption("vi");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  });
+
+  test("cross-tab storage event syncs from current storage without writing a stale event value back", async ({ page }) => {
+    await speak(page, ["en-US"]);
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("human", "1"));
+    await page.goto("/html/profile.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // another tab wrote "vi" then "fr" before the stale "vi" StorageEvent reached this tab
+    await page.evaluate(() => {
+      localStorage.setItem("wikiepeidia-site-lang", "fr");
+      dispatchEvent(new StorageEvent("storage", { key: "wikiepeidia-site-lang", oldValue: null, newValue: "vi" }));
+    });
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    expect(await page.evaluate(() => localStorage.getItem("wikiepeidia-site-lang"))).toBe("fr");
   });
 
   test("corrupted stored value falls back safely to Auto (navigator.languages)", async ({ page }) => {

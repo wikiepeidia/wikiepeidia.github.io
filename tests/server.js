@@ -32,22 +32,23 @@ const resolvePath = (urlPath) => {
 };
 
 const loadMeta = (file, cb) => {
-  const hit = cache.get(file);
-  if (hit) return cb(null, hit);
   fs.stat(file, (err, stat) => {
-    if (err) return cb(err);
+    if (err) { cache.delete(file); return cb(err); }
     if (stat.isDirectory()) return loadMeta(path.join(file, "index.html"), cb);
-    if (!stat.isFile()) return cb(new Error("not-file"));
+    if (!stat.isFile()) { cache.delete(file); return cb(new Error("not-file")); }
+    const hit = cache.get(file);
+    if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return cb(null, hit);
     const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
     if (stat.size <= MAX_CACHE_BYTES) {
       return fs.readFile(file, (rerr, buf) => {
-        if (rerr) return cb(rerr);
-        const entry = { file, size: buf.length, type, buf };
+        if (rerr) { cache.delete(file); return cb(rerr); }
+        const entry = { file, size: buf.length, mtimeMs: stat.mtimeMs, type, buf };
         cache.set(file, entry);
         cb(null, entry);
       });
     }
-    cb(null, { file, size: stat.size, type, buf: null });
+    cache.delete(file);
+    cb(null, { file, size: stat.size, mtimeMs: stat.mtimeMs, type, buf: null });
   });
 };
 

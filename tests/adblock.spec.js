@@ -280,6 +280,23 @@ test.describe("long scroll preserved under adblock", () => {
     for (const g of cosmeticBlocked.gaps) expect(g).toBeGreaterThanOrEqual(550);
   });
 
+  test("desktop: partial cosmetic filter (leaderboard-only) keeps unaffected ads visible AND preserves full scroll distance", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await injectCosmeticAtStart(page, ".ad-leaderboard { display: none !important; }");
+    await page.goto("/");
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    await expect(page.locator("#pro-note")).toBeVisible();
+    await expect(page.locator("#scroll-trail")).toBeHidden();
+    // unaffected square, mobile, and skyscraper ads must remain visible and interactive
+    await expect(page.locator("#ads .ad-square").first()).toBeVisible();
+    await expect(page.locator("#ads .ad-mobile").first()).toBeVisible();
+    await expect(page.locator("#ads .ad-skyscraper").first()).toBeVisible();
+    const info = await measureScrollNotes(page);
+    expect(info.count).toBe(4);
+    expect(info.span).toBeGreaterThanOrEqual(2000);
+    for (const g of info.gaps) expect(g).toBeGreaterThanOrEqual(500);
+  });
+
   test("desktop: nuclear ###ads:remove() shows localized fallback trail at full scroll length", async ({ page }) => {
     await speak(page, ["vi"]);
     await page.goto("/");

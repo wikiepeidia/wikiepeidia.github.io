@@ -68,12 +68,11 @@
   .far { min-height: 200vh; min-height: 200svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #767676; font-size: 13px; }
   .far.far-long { justify-content: flex-start; padding-top: 48px; }
   :where(.far .note) { margin: 12px 0; text-align: center; } /* fallback if css/ads.css is blocked; css/ads.css wins when loaded */
-  /* when an ad blocker removes or hides the parody ads, keep the same long scroll distance between the scroll-joke notes */
-  .far.far-long .ads { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; gap: 0; }
-  .far.far-long .ads .ad-row { display: none; }
+  /* when an ad blocker removes or hides parody ads, keep unaffected rows visible and top up collapsed bands
+     to match the full ad-wall scroll distance (~820 / 580 / 820 px desktop, ~1050 px each mobile) */
+  .far.far-long .ads { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; }
+  .far.far-long .ads .ad-row.row-gone { display: none; }
   .far.far-long .ads .note { margin: 0; text-align: center; }
-  .far.far-long .ads .note[data-gap="tall"] { margin-bottom: 820px; }
-  .far.far-long .ads .note[data-gap="mid"] { margin-bottom: 580px; }
   .far.far-long .ads[hidden] { display: none; }
   /* neutral fallback trail shown if EasyList hides or removes #ads/.ads completely */
   .scroll-trail { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 48px 16px 64px; }
@@ -82,7 +81,6 @@
   .scroll-trail .trail-note[data-gap="tall"] { margin-bottom: 820px; }
   .scroll-trail .trail-note[data-gap="mid"] { margin-bottom: 580px; }
   @media (max-width: 1000px) {
-    .far.far-long .ads .note[data-gap],
     .scroll-trail .trail-note[data-gap] { margin-bottom: 1050px; }
   }
   /* shown only if an ad blocker blocks or hides the parody ads (styled here with neutral names so blockers don't hide/unstyle it) */
@@ -229,7 +227,7 @@
 
 <!-- translations: Auto uses navigator.languages; visitors can override site-wide from html/profile.html (js/i18n.js) -->
 <script src="js/i18n.js"></script>
-<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
+<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, syncLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="js/i18n/home.js"></script>
 <script>
   const v = document.getElementById("rick"), btn = document.getElementById("sound");
@@ -320,7 +318,8 @@
     return r.width < 2 || r.height < 2;
   };
 
-  // Keep the four scroll-joke notes visible at full ad-wall spacing even if EasyList hides or removes #ads/.ads.
+  // Keep unaffected ad rows visible under partial filters while preserving full ad-wall scroll spacing between
+  // the four scroll-joke notes (falling back to neutral #scroll-trail when EasyList hides or removes #ads/.ads).
   const syncScrollTrail = () => {
     if (!scrollTrail || !far?.classList.contains("far-long")) return;
     const adsGone = !adsWall || !adsWall.isConnected || isHidden(adsWall);
@@ -336,10 +335,43 @@
         }
       }
       if (scrollTrail.hidden) scrollTrail.hidden = false;
-    } else if (!scrollTrail.hidden) {
-      scrollTrail.hidden = true;
+      return;
+    }
+    if (!scrollTrail.hidden) scrollTrail.hidden = true;
+    const mobile = matchMedia("(max-width: 1000px)").matches;
+    const flexGap = parseFloat(getComputedStyle(adsWall).rowGap) || 0;
+    const children = [...adsWall.children];
+    for (let i = 0; i < children.length; i++) {
+      const note = children[i];
+      if (!note.classList.contains("note") || !note.dataset.gap) continue;
+      const target = mobile ? 1050 : (note.dataset.gap === "tall" ? 820 : 580);
+      let used = 0, visibleRows = 0;
+      for (let j = i + 1; j < children.length && !children[j].classList.contains("note"); j++) {
+        const row = children[j];
+        if (!row.classList.contains("ad-row")) continue;
+        // unhide briefly if previously collapsed so we accurately check whether any ad inside is still visible
+        if (row.classList.contains("row-gone")) row.classList.remove("row-gone");
+        const hasVisibleCard = [...row.querySelectorAll(".ad, .ad-gone")].some((c) => !isHidden(c));
+        if (!hasVisibleCard) {
+          row.classList.add("row-gone");
+        } else {
+          used += row.getBoundingClientRect().height;
+          visibleRows++;
+        }
+      }
+      const gapSpace = flexGap * (visibleRows + 1);
+      const pad = Math.max(0, Math.round(target - used - gapSpace));
+      const want = pad > 0 ? `${pad}px` : "";
+      if (note.style.marginBottom !== want) note.style.marginBottom = want;
     }
   };
+
+  let trailResizeQueued = false;
+  addEventListener("resize", () => {
+    if (!far?.classList.contains("far-long") || trailResizeQueued) return;
+    trailResizeQueued = true;
+    requestAnimationFrame(() => { trailResizeQueued = false; syncScrollTrail(); });
+  });
 
   const revealProNote = () => {
     if (!proNote || !proNote.hidden) return;

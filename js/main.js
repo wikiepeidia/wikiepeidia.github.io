@@ -128,7 +128,7 @@ if (langSelect && window.I18N) {
   langSelect.value = I18N.choice || "auto";
   langSelect.addEventListener("change", () => I18N.setLanguage?.(langSelect.value));
   addEventListener("storage", (e) => {
-    if (e.key === I18N.KEY || e.key === null) I18N.setLanguage?.(e.newValue || "auto");
+    if (e.key === I18N.KEY || e.key === null) I18N.syncLanguage?.();
   });
 }
 
