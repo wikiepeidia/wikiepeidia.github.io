@@ -1,0 +1,164 @@
+{
+  "repo_notes": [
+    {
+      "content": ""
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "High-level overview of the wikiepeidia.github.io static site, its zero-build GitHub Pages architecture, and the three-stage visitor journey, linking to child pages for details.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Site Architecture  & User Journey",
+      "purpose": "Explains the no-build static site topology connecting index.html, html/index.html, html/captcha.html, and html/profile.html, including client-side storage gating (localStorage.human and sessionStorage let-in-once).",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Repository, Documentation & Assets",
+      "purpose": "Covers root documentation (README.md, LICENSE, AGENTS.md, CLAUDE.md, GEMINI.md), static media assets (avatar.png, rickroll.mp4), and package/tooling configuration.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Homepage & Parody Ad Wall",
+      "purpose": "Overview of the 2020 Wix-parody homepage, its media fallback pipeline, parody advertisement wall, localized ad datasets, and live visitor counter, linking to child pages for details.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Homepage DOM, Media Fallback & Adblock Detection",
+      "purpose": "Details index.html layout (Wix banner, marquee, pro-note), dual YouTube/HTML5 video playback with postMessage handshake and fallback(), and zero-request adblock detection via window.__checkAds().",
+      "parent": "Homepage & Parody Ad Wall",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Parody Ad Wall Engine",
+      "purpose": "Documents js/ads.js (window.ADS namespace) and css/ads.css, including the Fisher-Yates shuffle deck, IntersectionObserver lazy image fetching, responsive planExtras/syncRows FLIP animations, and interactive dismiss/disclosure controls.",
+      "parent": "Homepage & Parody Ad Wall",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Localized Ad Datasets",
+      "purpose": "Documents the JSON schema and content of the 150 parody ad records across assets/ads.json, ads.fr.json, ads.vi.json, ads.zh.json, and ads.pt.json, including style themes, go routing keys, rick flags, HTTP status codes, and meme templates.",
+      "parent": "Homepage & Parody Ad Wall",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Live Visitor Counter",
+      "purpose": "Explains js/visits.js integration with the Abacus API (/hit, /get, /stream Server-Sent Events), host-based hit vs. read detection, and the rolling odometer digit-strip animation.",
+      "parent": "Homepage & Parody Ad Wall",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "rickCAPTCHA Gate & Profile Application",
+      "purpose": "Overview of the html/ pages, the five-stage joke CAPTCHA security gate, and the personal developer profile mirrored from GitHub, linking to child pages for details.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "rickCAPTCHA Gate",
+      "purpose": "Details html/captcha.html and html/index.html, covering the five joke human-verification mini-games (running checkbox, Select every Rick, finish the lyric, whack-a-Rick, Scratch rickroll) and the let-in-once bypass mechanism.",
+      "parent": "rickCAPTCHA Gate & Profile Application",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Profile Data Store",
+      "purpose": "Documents js/data.js and the global SITE configuration object mirroring github.com/wikiepeidia/wikiepeidia, including URL builders (img, dev, metrics, activity, quote) and rendering flags (plate, rare, wide, say).",
+      "parent": "rickCAPTCHA Gate & Profile Application",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Profile Hydration, Interactivity & Styling",
+      "purpose": "Details html/profile.html, js/main.js DOM hydration and behavioral controllers (scroll reveal, glow effects, lazy embeds, terminal animation), and css/style.css design tokens, light/dark themes, and retro Windows XP frames.",
+      "parent": "rickCAPTCHA Gate & Profile Application",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Internationalization & Testing",
+      "purpose": "Overview of the browser-driven multi-language localization system and the Playwright end-to-end test suite, linking to child pages for details.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Internationalization System",
+      "purpose": "Documents js/i18n.js (navigator.languages detection for en/vi/fr/zh/pt, data-i18n* attributes, I18N.t/add/apply) and page-specific translation dictionaries in js/i18n/ (home.js, captcha.js, profile.js).",
+      "parent": "Internationalization & Testing",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Playwright Test Suite",
+      "purpose": "Covers playwright.config.js, shared helpers (tests/helpers.js), media fixtures (tests/fixtures/), and test specs for ads, adblock, visits, index, captcha, profile, i18n, WCAG 2.2 AA accessibility, network degradation, and back/forward cache.",
+      "parent": "Internationalization & Testing",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Glossary",
+      "purpose": "Definitions of codebase-specific terms, jargon, abbreviations, and domain concepts (e.g., rickCAPTCHA, Let-in-once ticket, Parody Ad Wall, Chaos Art, FLIP animation, Abacus, Pro note, Rare items, XP Window, Design Tokens) with code pointers.",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    }
+  ]
+}
