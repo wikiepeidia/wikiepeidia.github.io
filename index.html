@@ -318,12 +318,20 @@
     return r.width < 2 || r.height < 2;
   };
 
+  let trailSettleTimer = 0, watchTrail = null;
+  const opacityPending = (el) => {
+    if (!el || !el.isConnected || parseFloat(getComputedStyle(el).opacity) >= 0.05) return 0;
+    return el._t ? Math.max(0, 720 - (Date.now() - el._t)) : 0;
+  };
+
   // Keep unaffected ad rows visible under partial filters while preserving full ad-wall scroll spacing between
   // the four scroll-joke notes (falling back to neutral #scroll-trail when EasyList hides or removes #ads/.ads).
+  // Mark individual hidden slots inert so opacity-hidden cards in mixed rows never trap or steal keyboard focus.
   const syncScrollTrail = () => {
     if (!scrollTrail || !far?.classList.contains("far-long")) return;
     const adsGone = !adsWall || !adsWall.isConnected || isHidden(adsWall);
     if (adsGone) {
+      clearTimeout(trailSettleTimer);
       if (adsWall?.isConnected && !adsWall.hidden) adsWall.hidden = true;
       if (!scrollTrail.childElementCount) {
         for (const [key, fallbackText, gap] of TRAIL_NOTES) {
@@ -335,12 +343,14 @@
         }
       }
       if (scrollTrail.hidden) scrollTrail.hidden = false;
+      watchTrail?.takeRecords();
       return;
     }
     if (!scrollTrail.hidden) scrollTrail.hidden = true;
     const mobile = matchMedia("(max-width: 1000px)").matches;
     const flexGap = parseFloat(getComputedStyle(adsWall).rowGap) || 0;
     const children = [...adsWall.children];
+    let pendingMs = 0;
     for (let i = 0; i < children.length; i++) {
       const note = children[i];
       if (!note.classList.contains("note") || !note.dataset.gap) continue;
@@ -351,7 +361,15 @@
         if (!row.classList.contains("ad-row")) continue;
         // unhide briefly if previously collapsed so we accurately check whether any ad inside is still visible
         if (row.classList.contains("row-gone")) row.classList.remove("row-gone");
-        const hasVisibleCard = [...row.querySelectorAll(".ad, .ad-gone")].some((c) => !isHidden(c));
+        const rowHidden = isHidden(row);
+        let hasVisibleCard = false;
+        for (const slot of row.querySelectorAll(".ad-slot:not([data-leaving])")) {
+          const card = slot.querySelector(".ad, .ad-gone");
+          pendingMs = Math.max(pendingMs, opacityPending(slot), opacityPending(card));
+          const gone = rowHidden || !card || isHidden(slot) || isHidden(card);
+          if (slot.inert !== gone) slot.inert = gone;
+          if (!gone) hasVisibleCard = true;
+        }
         if (!hasVisibleCard) {
           row.classList.add("row-gone");
         } else {
@@ -364,6 +382,11 @@
       const want = pad > 0 ? `${pad}px` : "";
       if (note.style.marginBottom !== want) note.style.marginBottom = want;
     }
+    if (pendingMs > 0) {
+      clearTimeout(trailSettleTimer);
+      trailSettleTimer = setTimeout(syncScrollTrail, pendingMs + 30);
+    }
+    watchTrail?.takeRecords(); // discard mutations made by syncScrollTrail itself so watchTrail never loops
   };
 
   let trailResizeQueued = false;
@@ -384,13 +407,22 @@
     setTimeout(syncScrollTrail, 500);
     while (observers.length) observers.pop().disconnect();
     if (typeof MutationObserver === "function" && scrollTrail?.hidden) {
-      const watchTrail = new MutationObserver(() => {
-        syncScrollTrail();
-        if (!scrollTrail.hidden) watchTrail.disconnect();
+      let trailMutQueued = false;
+      watchTrail = new MutationObserver(() => {
+        if (trailMutQueued) return;
+        trailMutQueued = true;
+        requestAnimationFrame(() => {
+          trailMutQueued = false;
+          syncScrollTrail();
+          if (!scrollTrail.hidden) watchTrail.disconnect();
+        });
       });
       if (far) watchTrail.observe(far, { childList: true });
-      if (adsWall?.isConnected) watchTrail.observe(adsWall, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      if (adsWall?.isConnected) {
+        watchTrail.observe(adsWall, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+      }
       watchTrail.observe(document.head, { childList: true });
+      watchTrail.observe(document.documentElement, { childList: true });
     }
   };
 

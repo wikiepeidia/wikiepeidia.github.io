@@ -297,6 +297,55 @@ test.describe("long scroll preserved under adblock", () => {
     for (const g of info.gaps) expect(g).toBeGreaterThanOrEqual(500);
   });
 
+  test("desktop: partial opacity filter makes invisible ads inert in mixed rows (skipped by Tab) and restores focus if unhidden", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("#ads[data-ready]")).toBeAttached();
+    // inject an opacity filter hiding only skyscraper cards in mixed [square, skyscraper, square] rows
+    await page.evaluate(() => {
+      const s = document.createElement("style");
+      s.id = "test-sky-opacity";
+      s.textContent = ".ad-skyscraper { opacity: 0 !important; }";
+      document.head.append(s);
+    });
+    await expect(page.locator("#pro-note")).toBeVisible();
+    await expect(page.locator("#scroll-trail")).toBeHidden();
+
+    // mixed row 2 has [square, skyscraper, square]: skyscraper slot becomes inert, squares stay active
+    const mixedRow = page.locator("#ads .ad-row").nth(1);
+    const leftSquare = mixedRow.locator('.ad-slot[data-size="square"]').first();
+    const midSky = mixedRow.locator('.ad-slot[data-size="skyscraper"]').first();
+    const rightSquare = mixedRow.locator('.ad-slot[data-size="square"]').nth(1);
+
+    await expect(midSky).toHaveJSProperty("inert", true);
+    await expect(leftSquare).toHaveJSProperty("inert", false);
+    await expect(rightSquare).toHaveJSProperty("inert", false);
+
+    // Tabbing past the left square's CTA must jump straight to the right square's controls, skipping the invisible skyscraper
+    await leftSquare.locator(".ad-cta").focus();
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement;
+      const slot = el?.closest(".ad-slot");
+      return { size: slot?.dataset.size || null, cls: el?.className || "" };
+    });
+    expect(focused.size).toBe("square");
+    expect(focused.cls).toContain("ad-i");
+
+    // Removing the opacity filter restores interactivity and keyboard focusability on the skyscraper
+    await page.evaluate(() => document.getElementById("test-sky-opacity")?.remove());
+    await expect(midSky).toHaveJSProperty("inert", false);
+    await leftSquare.locator(".ad-cta").focus();
+    await page.keyboard.press("Tab");
+    const restored = await page.evaluate(() => {
+      const el = document.activeElement;
+      const slot = el?.closest(".ad-slot");
+      return { size: slot?.dataset.size || null, cls: el?.className || "" };
+    });
+    expect(restored.size).toBe("skyscraper");
+    expect(restored.cls).toContain("ad-i");
+  });
+
   test("desktop: nuclear ###ads:remove() shows localized fallback trail at full scroll length", async ({ page }) => {
     await speak(page, ["vi"]);
     await page.goto("/");
