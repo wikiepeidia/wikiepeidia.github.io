@@ -136,6 +136,10 @@ a { color: inherit; }
 @keyframes float { to { transform: translate(-10%, 14%) scale(1.18); } }
 
 .hero-text > * { animation: rise .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms); }
+.hero-text > :nth-child(1) { --i: 0; }
+.hero-text > :nth-child(2) { --i: 1; }
+.hero-text > :nth-child(3) { --i: 2; }
+.hero-text > :nth-child(4) { --i: 3; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 .eyebrow { font: 500 14px var(--mono); color: var(--muted); margin: 0 0 20px; }
 .cursor {

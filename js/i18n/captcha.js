@@ -1,5 +1,6 @@
 // rickCAPTCHA (html/captcha.html) in Vietnamese, French, Chinese and Portuguese (Portugal). English is in the page itself.
 // The lyric game stays in English on purpose: it's Rick's song.
+if (typeof I18N !== "undefined") {
 I18N.add({
   vi: {
     "cap.title": "Đang xác minh bạn là người… | Mysite",
@@ -183,3 +184,4 @@ I18N.add({
   },
 });
 I18N.apply();
+}

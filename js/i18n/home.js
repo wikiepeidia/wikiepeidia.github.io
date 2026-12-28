@@ -1,6 +1,7 @@
 // Homepage (index.html, js/ads.js, js/visits.js) in Vietnamese, French, Chinese and Portuguese (Portugal). English is in the page itself.
 // The ads themselves are in assets/ads.<lang>.json. The Wix banner (home.wix, home.wixGo) is Wix's own wording for a
 // site in that language (vi, fr; zh is Wix's Traditional Chinese text in Simplified characters), not ours.
+if (typeof I18N !== "undefined") {
 I18N.add({
   vi: {
     "home.title": "Trang chủ | Mysite",
@@ -568,3 +569,4 @@ I18N.add({
   },
 });
 I18N.apply();
+}

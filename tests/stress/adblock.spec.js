@@ -3,7 +3,7 @@
 const { test, expect } = require("@playwright/test");
 const {
   AD_APIS, YT_ANY, PHONE, isLocal, setupHome, speak, loadDictionaries, watchErrors, checkA11y,
-} = require("./helpers");
+} = require("../helpers");
 
 const DICT = loadDictionaries(["home"]);
 
@@ -117,9 +117,18 @@ test.describe("network-level adblockers", () => {
     await page.goto("/");
     await expect(page.locator("#pro-note")).toBeVisible();
     await expect(page.locator("#ads .ad")).toHaveCount(0);
-    // notice styles live in index.html, so it remains styled even without css/ads.css
+    // notice styles live in neutral css/home.css, so it remains styled even without css/ads.css
     const pad = await page.locator("#pro-note").evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
     expect(pad).toBeGreaterThanOrEqual(20);
+    expect(errors).toEqual([]);
+  });
+
+  test("blocking js/ads-core.js shows the notice cleanly with zero JS errors", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.route("**/js/ads-core.js", (r) => r.abort("blockedbyclient"));
+    await page.goto("/");
+    await expect(page.locator("#pro-note")).toBeVisible();
+    await expect(page.locator(".ad-slot")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

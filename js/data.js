@@ -361,3 +361,5 @@ const SITE = {
   ],
   bank: { light: img("bank.jpg"), dark: img("bank-dark.png"), alt: "Techcombank transfer QR code for Pham The Minh", size: [367, 694] },
 };
+
+if (typeof module !== "undefined" && module.exports) module.exports = { USER, SITE };

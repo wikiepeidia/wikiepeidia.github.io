@@ -2,7 +2,7 @@
 // switches it back on; the browser may still reload instead (it does while requests are intercepted). Both paths must
 // end with the rickroll playing. The cached-restore path is also simulated directly in index.spec.js.
 const { test, expect } = require("@playwright/test");
-const { setupHome, rick, isPlaying } = require("./helpers");
+const { setupHome, rick, isPlaying } = require("../helpers");
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] } });
 

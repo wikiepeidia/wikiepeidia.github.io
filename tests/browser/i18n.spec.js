@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const {
   ROOT, PHONE, setupHome, speak, loadDictionaries, letIn, revealAll, checkA11y, watchErrors,
-} = require("./helpers");
+} = require("../helpers");
 
 const LANGS = ["vi", "fr", "zh", "pt"];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -35,7 +35,11 @@ test.describe("the dictionaries", () => {
       for (const [, pairs] of s.matchAll(/data-i18n-attr="([^"]+)"/g)) pairs.split(";").forEach((p) => used.add(p.split(":")[1].trim()));
       for (const [, k] of s.matchAll(/\bt\("([^"]+)"/g)) used.add(k);
     }
-    for (const f of ["js/ads.js", "js/visits.js", "js/main.js"]) for (const [, k] of read(f).matchAll(/\bt\("([^"]+)"/g)) used.add(k);
+    for (const f of [
+      "js/home-player.js", "js/home-trail-core.js", "js/home-trail.js",
+      "js/ads-core.js", "js/ads.js", "js/visits.js",
+      "js/captcha.js", "js/profile-render.js", "js/main.js",
+    ]) for (const [, k] of read(f).matchAll(/\bt\("([^"]+)"/g)) used.add(k);
     expect(used.size).toBeGreaterThan(60);
     for (const l of LANGS) expect([...used].filter((k) => !(k in DICT[l])), l).toEqual([]);
   });
@@ -334,7 +338,7 @@ for (const lang of LANGS) {
       const ad = page.locator("#ads .ad").first();
       await expect(ad.locator(".ad-tag")).toHaveText(d["ads.tag"]);
       await expect(ad.locator(".ad-x")).toHaveAttribute("aria-label", d["ads.close"]);
-      const own = require(`../assets/ads.${lang}.json`);
+      const own = require(`../../assets/ads.${lang}.json`);
       expect(own.map((a) => a.headline)).toContain(await ad.locator(".ad-h").textContent());
       await ad.locator(".ad-x").click(); // also the first click on the page, which turns the sound on
       expect(d["ads.closed"]).toContain(await page.locator(".ad-gone").first().textContent());
@@ -417,15 +421,15 @@ test("a language whose ad file is missing still gets ads (the English ones)", as
   await page.route("**/assets/ads.vi.json", (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto("/");
   await expect(page.locator("#ads[data-ready]")).toBeAttached();
-  const en = require("../assets/ads.json").map((a) => a.headline);
+  const en = require("../../assets/ads.json").map((a) => a.headline);
   expect(en).toContain(await page.locator("#ads .ad .ad-h").first().textContent());
   await expect(page.locator("#ads .ad .ad-tag").first()).toHaveText(DICT.vi["ads.tag"]); // the frame is still Vietnamese
 });
 
 test("the translated ad files: the same ads, still short, still no links", () => {
-  const en = require("../assets/ads.json");
+  const en = require("../../assets/ads.json");
   for (const l of LANGS) {
-    const ads = require(`../assets/ads.${l}.json`);
+    const ads = require(`../../assets/ads.${l}.json`);
     expect(ads.length, l).toBe(en.length);
     ads.forEach((a, i) => {
       for (const k of ["id", "style", "img", "emoji", "rick", "go", "meme", "code", "says"]) expect(a[k], `${l} ${a.id}.${k}`).toEqual(en[i][k]);

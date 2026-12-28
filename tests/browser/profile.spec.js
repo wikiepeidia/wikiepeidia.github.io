@@ -1,6 +1,6 @@
 // The real profile (profile.html): content rendered from js/data.js, embeds, and what happens when outside services fail.
 const { test, expect } = require("@playwright/test");
-const { isLocal, offlineOutside, watchErrors, letIn, revealAll, PHONE } = require("./helpers");
+const { isLocal, offlineOutside, watchErrors, letIn, revealAll, PHONE } = require("../helpers");
 
 // Opening the profile directly needs a pass from the captcha (tests/captcha.spec.js checks the gate itself).
 // Default offline isolation prevents slow external requests (GitHub raw, Vercel, Shields, YouTube) from hanging tests.

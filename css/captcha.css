@@ -1,0 +1,83 @@
+/* rickCAPTCHA styles (html/captcha.html): five joke verification games + dark mode. */
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 12px;
+  background: #eff1f2; color: #20303c; font: 16px/1.4 system-ui, sans-serif;
+}
+main { width: 100%; max-width: 400px; }
+.card {
+  width: 100%; background: #fff; border: 1px solid #d3d6d8; border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .08); overflow: hidden;
+}
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 18px; background: #116dff; color: #fff; }
+.top b { font-size: 18px; }
+.stage { padding: 18px; }
+.stage h2 { margin: 0 0 6px; font-size: 20px; outline: none; }
+.stage p { margin: 0 0 12px; }
+.hint { min-height: 1.4em; color: #b3261e; font-weight: 600; }
+.hint.ok { color: #1e7e34; }
+button, input { font: inherit; color: inherit; }
+/* phones: no double-tap-zoom delay (matters in whack-a-Rick), no grey flash, a visible press instead */
+a, button, label, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.go:active, .tile:active, .hole:active, .ghost:active { transform: scale(.95); }
+.go { display: inline-block; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 4px; background: #116dff; color: #fff; cursor: pointer; text-decoration: none; }
+.go:disabled { opacity: .5; cursor: default; }
+.ghost { min-height: 44px; padding: 8px 0; border: 0; background: none; color: #116dff; cursor: pointer; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.foot { padding: 10px 18px; border-top: 1px solid #eee; color: #767676; font-size: 12px; }
+.escape { display: block; margin-top: 6px; padding: 13px; text-align: center; color: #555; font-size: 13px; }
+
+/* 1: the checkbox that runs away */
+.arena { position: relative; height: 170px; border: 1px dashed #d3d6d8; border-radius: 4px; overflow: hidden; }
+.robot {
+  position: absolute; left: 16px; top: 60px; display: flex; gap: 10px; align-items: center; padding: 12px 14px;
+  border: 1px solid #d3d6d8; border-radius: 4px; background: #f9f9f9; cursor: pointer; user-select: none; white-space: nowrap;
+}
+.robot input { width: 24px; height: 24px; margin: 0; cursor: pointer; }
+
+/* 2: select every Rick */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 12px; }
+.tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: #dfe3e6; font-size: 40px; cursor: pointer; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile[aria-pressed="true"] { outline: 4px solid #116dff; outline-offset: -4px; }
+.tile[aria-pressed="true"]::after {
+  content: "✓"; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px;
+  border-radius: 50%; background: #116dff; color: #fff; font-size: 16px; line-height: 24px;
+}
+
+/* 3: finish the lyric */
+.lyric { margin-bottom: 12px; font-size: 20px; font-style: italic; }
+.lyric input { width: 7em; padding: 2px 6px; border: 0; border-bottom: 2px solid #116dff; font-style: normal; }
+
+/* 4: whack-a-Rick */
+.holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+.hole { aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(#3b2a1a 55%, #6b4f33 57%); font-size: 44px; cursor: crosshair; }
+.hole span { display: inline-block; opacity: 0; transform: translateY(40%) scale(.4); transition: .12s; }
+.hole.up span { opacity: 1; transform: none; }
+
+/* 5: the 2020 Scratch rickroll (Scratch's player is 485x402) */
+.scratch { aspect-ratio: 485 / 402; margin-bottom: 8px; border-radius: 4px; overflow: hidden; background: #000; }
+.scratch iframe { display: block; width: 100%; height: 100%; border: 0; }
+.small { font-size: 14px; }
+.small a { display: inline-block; padding: 13px 0; color: #116dff; }
+
+/* done */
+.bar { height: 10px; margin: 12px 0; border-radius: 5px; background: #eee; overflow: hidden; }
+.bar i { display: block; width: 0; height: 100%; background: #1e7e34; transition: width .6s; }
+
+/* last, so it wins over the rules above */
+@media (prefers-color-scheme: dark) {
+  body { background: #121417; color: #e6e9eb; }
+  .card { background: #1b1e22; border-color: #2e3238; box-shadow: none; }
+  .hint { color: #ff8f85; }
+  .hint.ok { color: #7fdc9a; }
+  .ghost { color: #8ab8ff; }
+  .foot { border-top-color: #2e3238; color: #a4abb2; }
+  .escape { color: #b9bfc6; }
+  .arena { border-color: #3a3f46; }
+  .robot { background: #23272d; border-color: #3a3f46; }
+  .tile { background: #2a2e34; }
+  .lyric input { background: transparent; border-bottom-color: #8ab8ff; }
+  .bar { background: #2a2e34; }
+  .small a { color: #8ab8ff; }
+}

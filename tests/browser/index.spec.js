@@ -1,6 +1,6 @@
 // The rickroll page (index.html): Wix look-alike, both videos, YouTube-blocked fallback, sound, Back-button cache, phones.
 const { test, expect } = require("@playwright/test");
-const { WIX_VIDEO, YT_EMBED, YT_ANY, PHONE, setupHome, fakeYouTube, recordYouTube, watchErrors, rick, isPlaying, isMuted } = require("./helpers");
+const { WIX_VIDEO, YT_EMBED, YT_ANY, PHONE, setupHome, fakeYouTube, recordYouTube, watchErrors, rick, isPlaying, isMuted } = require("../helpers");
 
 test.beforeEach(async ({ page }) => {
   await setupHome(page, { youtube: false });

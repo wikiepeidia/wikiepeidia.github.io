@@ -1,6 +1,7 @@
 // Profile (html/profile.html, js/main.js, js/data.js) in Vietnamese, French, Chinese and Portuguese (Portugal). English is in the page and data.js.
 // Tool, repo and social names stay as they are: they're names.
 (() => {
+if (typeof I18N === "undefined") return;
 const REPOS = ["Internship-project", "ANSER-Logistics", "mindguard-project", "predict-future-import-for-Retail-store-products", "Mobile-dev-camstudy",
   "files-shuffle-script"];
 const VIDEOS = ["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk"];

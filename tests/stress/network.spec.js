@@ -2,7 +2,7 @@
 // Chromium's own network throttling (DevTools protocol) slows every local asset; rickroll.mp4 uses the 3 s test clip
 // so throttled tests verify real 2G/3G/4G resilience in seconds instead of streaming 40 MB at 50 kbps.
 const { test, expect } = require("@playwright/test");
-const { COUNTER, TINY, isLocal, offlineOutside, watchErrors, letIn } = require("./helpers");
+const { COUNTER, TINY, isLocal, offlineOutside, watchErrors, letIn } = require("../helpers");
 
 // latency in ms, throughput in bytes per second (the speeds WebPageTest and Chrome's "slow-2g" use)
 const kbps = (n) => (n * 1000) / 8;
@@ -48,7 +48,7 @@ for (const [name, net] of Object.entries(NETWORKS)) {
       await throttle(page, net);
       await page.goto("/html/captcha.html", { waitUntil: "commit", timeout: 60_000 });
       await expect(page.locator(".escape")).toBeVisible({ timeout: 60_000 });
-      await expect(page.locator("main h2").first()).toBeVisible(); // "Are you a robot?"
+      await expect(page.locator("main h2").first()).toBeVisible({ timeout: 60_000 }); // "Are you a robot?"
       expect(errors).toEqual([]);
     });
 
@@ -120,9 +120,16 @@ test.describe("on a flaky phone network (57% packet loss)", () => {
 
   // One file never makes it (every resend lost). Whatever it was, the page still does its main job.
   const LOST = {
-    "/": ["js/i18n.js", "js/i18n/home.js", "js/ads.js", "js/visits.js", "css/ads.css", "assets/ads.json"],
-    "/html/captcha.html": ["js/i18n.js", "js/i18n/captcha.js"],
-    "/html/profile.html": ["js/i18n.js", "js/i18n/profile.js", "js/data.js", "js/main.js", "css/style.css", "assets/avatar.png"],
+    "/": [
+      "css/home.css", "css/ads.css", "js/i18n-core.js", "js/i18n.js", "js/i18n/home.js",
+      "js/home-player.js", "js/home-trail-core.js", "js/home-trail.js",
+      "js/ads-core.js", "js/ads.js", "js/visits-core.js", "js/visits.js", "assets/ads.json",
+    ],
+    "/html/captcha.html": ["css/captcha.css", "js/i18n-core.js", "js/i18n.js", "js/i18n/captcha.js", "js/captcha-core.js"],
+    "/html/profile.html": [
+      "css/style.css", "js/profile-boot.js", "js/i18n-core.js", "js/i18n.js", "js/i18n/profile.js",
+      "js/data.js", "js/profile-render.js", "js/main.js", "assets/avatar.png",
+    ],
   };
   for (const [pagePath, files] of Object.entries(LOST)) {
     for (const file of files) {
@@ -145,10 +152,9 @@ test.describe("on a flaky phone network (57% packet loss)", () => {
           await expect(page).toHaveURL(/profile\.html$/);
         } else {
           await expect(page.locator("h1")).toContainText("wikiepeidia");
-          if (!/data|main/.test(file)) await expect(page.locator("#project-list .project").first()).toBeAttached();
+          if (!/data|main|profile-render/.test(file)) await expect(page.locator("#project-list .project").first()).toBeAttached();
         }
-        // without js/data.js there is nothing to list, and js/main.js says so in the console; nobody sees that
-        if (file !== "js/data.js") expect(errors).toEqual([]);
+        expect(errors).toEqual([]);
       });
     }
   }
