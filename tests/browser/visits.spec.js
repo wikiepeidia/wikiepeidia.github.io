@@ -1,7 +1,7 @@
 // The global visitor counter on the homepage (js/visits.js): one shared number from Abacus, rolling up like an odometer.
 const { test, expect } = require("@playwright/test");
 const path = require("path");
-const { ROOT, COUNTER, TINY, PHONE, setupHome } = require("./helpers");
+const { ROOT, COUNTER, TINY, PHONE, setupHome } = require("../helpers");
 
 const SITE = "https://wikiepeidia.github.io/";
 const box = (page) => page.locator("#visits");

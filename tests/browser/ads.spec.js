@@ -1,7 +1,7 @@
 // The parody ad wall on the homepage (js/ads.js + assets/ads.json): funny, random, clearly fake, never a scam.
 const { test, expect } = require("@playwright/test");
-const ADS = require("../assets/ads.json");
-const { AD_APIS, PIXEL, PHONE, setupHome, watchErrors, checkA11y } = require("./helpers");
+const ADS = require("../../assets/ads.json");
+const { AD_APIS, PIXEL, PHONE, setupHome, watchErrors, checkA11y } = require("../helpers");
 
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const WIX = "https://phamtheminh2409.wixsite.com/mysite";

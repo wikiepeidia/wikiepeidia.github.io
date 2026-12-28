@@ -1,6 +1,6 @@
 // WCAG 2.2 AA check (axe-core) on every page and every captcha step, in light and dark theme, on desktop and phone.
 const { test, expect } = require("@playwright/test");
-const { PHONE, setupHome, letIn, revealAll, checkA11y } = require("./helpers");
+const { PHONE, setupHome, letIn, revealAll, checkA11y } = require("../helpers");
 
 const CAPTCHA_STAGES = ["robot", "grid", "lyric", "whack", "scratch", "done"];
 

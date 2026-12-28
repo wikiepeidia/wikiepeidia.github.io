@@ -1,7 +1,7 @@
 // The rickCAPTCHA gauntlet (html/captcha.html) between the homepage and the real profile.
 // The page clock is paused, so every timer (stage changes, Whack-a-Rick, the final redirect) moves only when a test says so.
 const { test, expect } = require("@playwright/test");
-const { PHONE, TINY, offlineOutside } = require("./helpers");
+const { PHONE, TINY, offlineOutside } = require("../helpers");
 
 const URL = "/html/captcha.html";
 const T0 = new Date("2026-12-07T12:00:00Z").getTime();

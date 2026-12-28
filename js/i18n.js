@@ -1,34 +1,44 @@
-// Translations. Defaults to "auto" (navigator.languages): the first of English, Vietnamese, French, Chinese or
+// Translations runtime. Defaults to "auto" (navigator.languages): the first of English, Vietnamese, French, Chinese or
 // Portuguese the visitor lists wins; anything else gets English. Visitors can override this site-wide from the
 // language switcher in html/profile.html, saved strictly under "wikiepeidia-site-lang" (isolated from the
 // wikiepeidia/wikiepeidia sub-app's "wikiepeidia-rank-lang" on the same github.io origin).
 // English is the text already in the HTML/JS; the other languages live in js/i18n/<page>.js and assets/ads.<lang>.json.
 // Mark text with data-i18n="key" (text), data-i18n-html="key" (our own markup) or data-i18n-attr="aria-label:key;title:key2".
 (() => {
-  const KEY = "wikiepeidia-site-lang";
-  const LANGS = ["en", "vi", "fr", "zh", "pt"];
-  // sessionStorage only holds a value when a localStorage write/remove failed, so check it first so a newer
-  // session fallback wins over a stale value left behind in a read-only or quota-full localStorage.
+  const core = globalThis.I18N_CORE || (() => {
+    const KEY = "wikiepeidia-site-lang";
+    const LANGS = ["en", "vi", "fr", "zh", "pt"];
+    const HTML_LANG = { zh: "zh-Hans", pt: "pt-PT" };
+    const normalizeChoice = (raw) => (LANGS.includes(raw) ? raw : "auto");
+    const readChoiceFrom = (s, l) => {
+      let v = null;
+      try { v = s?.getItem(KEY) ?? null; } catch {}
+      if (v === "auto" || LANGS.includes(v)) return v;
+      try { v = l?.getItem(KEY) ?? null; } catch {}
+      return LANGS.includes(v) ? v : "auto";
+    };
+    const pickBrowserLang = (langs, fb = "en") =>
+      (langs?.length ? langs : [fb || "en"]).map((x) => String(x).toLowerCase().split("-")[0]).find((x) => LANGS.includes(x)) || "en";
+    const resolveLang = (c, langs, fb) => (c === "auto" ? pickBrowserLang(langs, fb) : (LANGS.includes(c) ? c : "en"));
+    const htmlLangFor = (l) => HTML_LANG[l] || l;
+    const fill = (s, vars) => (vars && typeof s === "string" ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
+    return { KEY, LANGS, normalizeChoice, readChoiceFrom, resolveLang, htmlLangFor, fill };
+  })();
+
+  const { KEY, normalizeChoice, readChoiceFrom, resolveLang, htmlLangFor, fill } = core;
   const readChoice = () => {
-    let sess = null;
-    try { sess = sessionStorage.getItem(KEY); } catch {}
-    if (sess === "auto") return "auto";
-    if (LANGS.includes(sess)) return sess;
-    let saved = null;
-    try { saved = localStorage.getItem(KEY); } catch {}
-    return LANGS.includes(saved) ? saved : "auto";
+    let ss = null, ls = null;
+    try { ss = sessionStorage; } catch {}
+    try { ls = localStorage; } catch {}
+    return readChoiceFrom(ss, ls);
   };
-  const browserLang = () => (navigator.languages?.length ? navigator.languages : [navigator.language || "en"])
-    .map((l) => String(l).toLowerCase().split("-")[0])
-    .find((l) => LANGS.includes(l)) || "en";
 
   const choice = readChoice();
-  const lang = choice === "auto" ? browserLang() : choice;
-  document.documentElement.lang = { zh: "zh-Hans", pt: "pt-PT" }[lang] || lang;
+  const lang = resolveLang(choice, navigator.languages, navigator.language);
+  document.documentElement.lang = htmlLangFor(lang);
 
   const dict = {}, missing = new Set(); // missing: keys asked for that this language lacks (tests check it stays empty)
   const has = (key) => key in dict || (lang !== "en" && missing.add(key) && false);
-  const fill = (s, vars) => (vars && typeof s === "string" ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s);
   const t = (key, en, vars) => fill(has(key) ? dict[key] : en, vars);
   const apply = (root = document) => {
     if (lang === "en") return;
@@ -56,7 +66,7 @@
   };
 
   const setLanguage = (next) => {
-    const norm = LANGS.includes(next) ? next : "auto";
+    const norm = normalizeChoice(next);
     if (norm === "auto") {
       let clearedLocal = false, stillInLocal = false;
       try { localStorage.removeItem(KEY); clearedLocal = true; } catch {}

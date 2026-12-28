@@ -1,32 +1,28 @@
-// Parody ad wall on the homepage, between the rickroll and the "View my real profile" button.
-// Ads come from assets/ads.json; pictures from free random-image APIs (cats, dogs, foxes, ducks, memes, photos,
-// HTTP-status pets, video thumbnails). Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why"
-// note says it's a parody. Buttons only reveal the joke, rickroll you, or open one of wikiepeidia's own places (GO).
+// Parody ad wall runtime on the homepage (consumes js/ads-core.js + assets/ads*.json).
+// Nothing is sold and nothing is collected: every ad is tagged "Ad" and its "why" note says it's a parody.
 (() => {
-  const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-  // The only places an ad may link to ("go": "<key>" in ads.json): wikiepeidia's own channels, games and old sites.
-  // An unknown key just gets the joke button. Keeping URLs here means ads.json never holds a link.
-  const YT = "https://www.youtube.com/";
-  const VIDEOS = ["A-yt1UTzRFM", "e4S8x04DYkg", "uGXnbzjt1yE", "x83fFtAHtUk", "K-t_3nd1WNQ", "Nqevme5sKzY", "FEdH8OJEzDo"]; // profile videos, friends, and 2018 uncle-account Roblox classics
-  const GO = {
-    wix: "https://phamtheminh2409.wixsite.com/mysite", // the 2020 original of this homepage, archived 31/8/2020 11:56 AM
-    website: "https://phamtheminh2409.wixsite.com/website", // where that Wix site lives on, updated
-    xp: "https://dtichoai.wixsite.com/windowsxp",
-    robloxsite: "https://dtichoai.wixsite.com/roblox",
-    shop: "https://phamtheminh2409.wixsite.com/wikiepeidiashop",
-    scratch: "https://scratch.mit.edu/users/phamtheminh/",
-    roblox: "https://www.roblox.com/users/186311650/profile",
-    rank: "https://wikiepeidia.github.io/wikiepeidia/", // type a GitHub username, see its README rank and what it would feed the pet
-    leaderboard: "https://wikiepeidia.github.io/wikiepeidia/leaderboard/", // Latest 1,000 + Top 1,000 Pure XP pet leaderboard
-    details: "https://wikiepeidia.github.io/wikiepeidia/details.html", // local-only public/private GitHub stats breakdown
-    ...Object.fromEntries(["wikiepeidia", "chuchoagaran", "ptm2409temp", "PROJECT_ACCOUNTS", "chinhang868"].map((c) => [c, `${YT}@${c}`])),
-    ...Object.fromEntries(VIDEOS.map((id) => [id, `${YT}watch?v=${id}`])),
-  };
-  // picture size per slot (CSS pixels; we ask the APIs for 2x for sharp phones)
-  const SIZES = { square: [300, 150], leaderboard: [96, 96], skyscraper: [160, 200], mobile: [100, 100] };
-  const WIDTHS = { square: 300, leaderboard: 728, skyscraper: 160, mobile: 320 };
-  const GAP = 24, MAX_EXTRAS = 16;
-  const { t, lang } = I18N;
+  const wall = document.getElementById("ads");
+  const core = globalThis.ADS_CORE;
+  if (!core) {
+    // ads-core.js blocked or lost on a bad connection: clean empty placeholder slots without throwing.
+    if (wall) {
+      wall.querySelectorAll(".ad-slot").forEach((s) => s.remove());
+      wall.dataset.blocked = "1";
+    }
+    window.__checkAds?.();
+    return;
+  }
+
+  const {
+    VIDEOS, GO, SIZES, STYLES, MEMEGEN, CODES, EMOJIS, KAOMOJI, EMOTICONS, ANY, CHAOS,
+    pick, pickOther, rnd, esc, memeText, https, pickArt, resolveAdLink, resolveAdStyle,
+    createDeck, buildChaosAd, planExtras, parseAdsPayload,
+  } = core;
+
+  const t = (key, en, vars) => (window.I18N?.t ? window.I18N.t(key, en, vars)
+    : (vars && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : en));
+  const lang = window.I18N?.lang || "en";
+
   const WHY = t("ads.why", [
     "You're seeing this because you have eyes.",
     "Our algorithm noticed you scrolled. Suspicious.",
@@ -128,13 +124,8 @@
     "Ad evaporated. Condensing a new meme cloud…",
     "Thanks for the feedback! Ignoring it completely…",
   ]);
+
   let lastClosed = "";
-  const pickOther = (list, prev) => {
-    if (list.length < 2) return list[0];
-    let v;
-    do v = pick(list); while (v === prev);
-    return v;
-  };
   const fillWhy = (el) => {
     const reason = pickOther(WHY, el.dataset.why);
     const signal = pickOther(SIGNALS, el.dataset.sig);
@@ -144,60 +135,20 @@
     el.innerHTML = `<span class="ad-why-reason"><span aria-hidden="true">${esc(icon)}</span> ${esc(reason)}</span><span class="ad-why-meta">${esc(signal)}</span><span class="ad-why-note">${esc(t("ads.disclaimer", "Parody ad: nothing here is for sale and nothing about you is collected."))}</span>`;
   };
 
-  // Cryptographic RNG when available for genuinely unbiased randomness across ads, styles, art and image sources.
-  const rand = () => (typeof crypto !== "undefined" && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 : Math.random());
-  const pick = (list) => list[Math.floor(rand() * list.length)];
-  const rnd = () => Math.floor(rand() * 36 ** 8).toString(36).padStart(8, "0"); // new URL each time, so caches never repeat a picture
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const json = async (url) => { // gives up after 6 s: a hung API must not leave an ad waiting forever
-    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
     try {
-      const r = await fetch(url, { signal: stop.signal, cache: "no-store" }); // no-store: a new meme/dog/fox every time, not the cached one
+      const r = await fetch(url, { signal: stop.signal, cache: "no-store" });
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       return await r.json();
-    } finally { clearTimeout(t); }
+    } finally { clearTimeout(timer); }
   };
-  // memegen.link's escapes for text in a URL path (space is _, and _ - ? / etc. have their own codes)
-  const memeText = (s) => encodeURIComponent(s.replace(/[_-]/g, "$&$&").replace(/ /g, "_")
-    .replace(/[?&%#/\\<>"]/g, (c) => ({ "?": "~q", "&": "~a", "%": "~p", "#": "~h", "/": "~s", "\\": "~b", "<": "~l", ">": "~g", '"': "''" })[c]));
-  const STYLES = ["saas", "infomercial", "luxury", "y2k", "corporate", "retro", "pastel"];
-  const MEMEGEN = ["drake", "rollsafe", "fine", "fry", "both", "harold", "stonks", "gru", "pigeon", "buzz", "spongebob", "success",
-    "doge", "distracted", "cheems", "disastergirl", "woman-cat", "two-buttons"];
-  const CODES = [200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 408, 409, 410, 418, 420, 429, 451, 500, 502, 503, 504, 508];
-  // Chaos art pools: every ad randomly rolls between Emoji (own or totally unrelated), Kaomoji, and retro emoticons!
-  const EMOJIS = ["🦆", "🐸", "💀", "🗿", "🤡", "🍞", "🧀", "🦝", "🎺", "🧻", "🛸", "🦖", "🦐", "🪩", "🥔", "🌶️", "🦥", "🐝",
-    "🫠", "🫡", "🤪", "👾", "🧱", "🚌", "🎸", "🐈", "🐕", "🦊", "🍕", "☕", "🔥", "⚡", "🌈", "🎤", "🍪", "🎲", "🐙", "🐧", "🧃", "🦩"];
-  const KAOMOJI = [
-    "¯\\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻", "┬─┬ノ( º _ ºノ)", "( ͡° ͜ʖ ͡°)", "ʕ•ᴥ•ʔ", "(づ｡◕‿‿◕｡)づ", "ヾ(⌐■_■)ノ♪",
-    "ಠ_ಠ", "(☞ﾟヮﾟ)☞", "ᕕ( ᐛ )ᕗ", "(ง •̀_•́)ง", "ಥ_ಥ", "( •_•)>⌐■-■", "♪┏(・o･)┛♪", "(°ロ°) !", "ʕっ•ᴥ•ʔっ",
-    "┌(▀Ĺ̯▀)┐", "(✿◠‿◠)", "¯\\_(⊙_ʖ⊙)_/¯", "(¬‿¬)", "ヽ(°〇°)ﾉ", "(⊙_⊙;)", "╰(*°▽°*)╯", "(ノಠ益ಠ)ノ彡┻━┻",
-    "(=^･ω･^=)", "~(˘▾˘~)", "(づ￣ ³￣)づ", "( •̀ ω •́ )✧", "(｡•̀ᴗ-)✧", "(ノ_<。)",
-  ];
-  const EMOTICONS = [":3", ">:3", "UwU", "OwO", "xD", "o_O", "T_T", ";_;", "^.^", ">:(", "B)", "=^._.^=", "<('.'<)",
-    "(>'.')>", "o7", ">:D", ":-P", "(-_-)", "(*_*)", "8-)", "^o^", ">w<", "._.", ":D"];
-  const SHORT_KAOMOJI = KAOMOJI.filter((k) => k.length <= 7);
-  const ART_KINDS = ["emoji", "kaomoji", "emoticon"];
-  const pickArt = (ad = {}, compact = false) => {
-    const kind = pick(ART_KINDS);
-    if (kind === "emoji") return { kind, text: ad.emoji && rand() < 0.4 ? ad.emoji : pick(EMOJIS) };
-    if (kind === "kaomoji") return { kind, text: pick(compact ? SHORT_KAOMOJI : KAOMOJI) };
-    return { kind, text: pick(EMOTICONS) };
-  };
-  // Chaos captions for when ANY ad randomly rolls a talking cat or memegen template (e.g. a duck ad rolling a dog/drake meme)
-  const CAT_SAYS = ["meow", "quack", "woof", "404", "no", "sus", "stonks", "bonk", "git push", "sudo", "loading...",
-    "buy nothing", "rickroll", "skill issue", "bruh", "it works", "chaos", "why", "help", "ok"];
-  const MEME_LINES = [
-    "duck ad / shows a dog meme", "scrolling for profile / finding 147 fake ads", "works on my machine / ships the machine",
-    "closes one ad / gets a worse one", "borrows uncle's youtube / uploads 2018 roblox", "expects normal ad / gets random fox",
-    "no trackers here / just pure chaos", "404 product not found / click anyway", "one meme / never enough memes",
-    "uses adblock / misses the memes", "writing clean code / deploys on friday", "asks for more RAM / opens 400 tabs",
-  ];
+
   const reddit = (sub) => async () => {
     const m = await json(`https://meme-api.com/gimme/${sub}`);
     if (m.nsfw || m.spoiler) throw new Error("not that meme");
     return { src: https(m.url), alt: t("ads.alt.meme", "Meme: {title}", { title: m.title }) };
   };
-  const https = (src) => { if (!/^https:\/\//.test(src)) throw new Error("not an https picture"); return src; }; // API answers are not ours
 
   // Each source gives {src, alt}. The JSON ones all send Access-Control-Allow-Origin: *.
   const IMAGES = {
@@ -213,73 +164,44 @@
     meme: reddit("wholesomememes"),
     devmeme: reddit("ProgrammerHumor"),
     robloxmeme: reddit("ROBLOXmemes"),
-    // one of the 100 most-captioned meme templates, blank: the ad is the caption
     imgflip: async () => {
       const m = pick((await json("https://api.imgflip.com/get_memes")).data.memes);
       return { src: https(m.url), alt: t("ads.alt.imgflip", "Meme template: {name}", { name: m.name }) };
     },
-    // the ad's own "top / bottom" lines drawn on a classic template (meme: "drake" etc.)
     memegen: (w, h, ad) => ({
       src: `https://api.memegen.link/images/${MEMEGEN.includes(ad.meme) ? ad.meme : "rollsafe"}/${ad.says.split(" / ").map(memeText).join("/")}.png?width=${w}`,
       alt: t("ads.alt.memegen", 'Meme: "{says}"', { says: ad.says }),
     }),
-    // an HTTP status code explained by a cat (http.cat) or a dog (http.dog); the ad may pick its code ("code": 301)
     status: (w, h, ad) => {
       const code = CODES.includes(ad.code) ? ad.code : pick(CODES), pet = pick(["cat", "dog"]);
       return { src: `https://http.${pet}/${code}.jpg`, alt: t(`ads.alt.http${pet}`, `HTTP {code}, explained by a ${pet}`, { code }) };
     },
-    // the thumbnail of the video the ad links to
     thumb: (w, h, ad) => ({ src: `https://i.ytimg.com/vi/${ad.go}/mqdefault.jpg`, alt: t("ads.alt.thumb", "Video thumbnail") }),
   };
-  const ANY = ["cat", "dog", "fox", "duck", "photo", "meme", "devmeme", "robloxmeme", "imgflip", "status"];
-  const CHAOS = ["cat", "catsays", "dog", "fox", "duck", "photo", "meme", "devmeme", "robloxmeme", "imgflip", "memegen", "status", "thumb"];
+
   const imageFor = async (kind, w, h, ad = {}) => {
     if (kind === "catsays" && !ad.says) kind = "cat";
     if ((kind === "memegen" && !ad.says) || (kind === "thumb" && !VIDEOS.includes(ad.go))) kind = "any";
-    if (!IMAGES[kind]) kind = pick(ANY); // "any", or a kind this page doesn't know
+    if (!IMAGES[kind]) kind = pick(ANY);
     return IMAGES[kind](w, h, ad);
   };
+
   // Live wall chaos roller: ignores the ad's category so a duck ad can roll a dog meme, HTTP 418 cat, drake meme, etc.
   const randomImage = async (w, h, ad = {}) => {
     const kind = pick(CHAOS);
-    const chaosAd = {
-      ...ad,
-      says: kind === "catsays" ? (ad.says && !ad.says.includes(" / ") && rand() < 0.3 ? ad.says : pick(CAT_SAYS))
-        : kind === "memegen" ? (ad.says && ad.says.includes(" / ") && rand() < 0.3 ? ad.says : pick(MEME_LINES))
-        : ad.says,
-      meme: kind === "memegen" ? (ad.meme && rand() < 0.3 ? ad.meme : pick(MEMEGEN)) : ad.meme,
-      code: kind === "status" ? (ad.code && rand() < 0.3 ? ad.code : pick(CODES)) : ad.code,
-      go: kind === "thumb" ? (VIDEOS.includes(ad.go) && rand() < 0.4 ? ad.go : pick(VIDEOS)) : ad.go,
-    };
+    const chaosAd = buildChaosAd(kind, ad);
     return { ...(await imageFor(kind, w, h, chaosAd)), kind };
   };
 
-  // Shuffled deck (Fisher-Yates): no ad shows twice until every one has been seen, and closing an ad won't immediately repeat it.
-  const shuffle = (list) => {
-    const a = [...list];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-  let all = [], deck = [];
-  const next = (avoid) => {
-    if (!deck.length) deck = shuffle(all);
-    if (avoid !== undefined && all.length > 1 && deck[deck.length - 1].id === avoid) {
-      if (deck.length === 1) deck.push(...shuffle(all.filter((a) => a.id !== avoid)));
-      else deck.unshift(deck.pop());
-    }
-    return deck.pop();
-  };
+  let all = [], next = () => null;
 
   const ICON_I = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICON_X = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   const render = (slot, ad) => {
     const size = slot.dataset.size in SIZES ? slot.dataset.size : "square";
-    const link = ad.rick ? RICK : Object.hasOwn(GO, ad.go) ? GO[ad.go] : "";
-    const style = STYLES.includes(ad.style) ? pick(STYLES) : ad.style; // valid styles randomize on every draw; unknown ones stay escaped
+    const link = resolveAdLink(ad);
+    const style = resolveAdStyle(ad);
     const compact = size === "leaderboard" || size === "mobile";
     const art = pickArt(ad);
     const flair = pickArt(ad, compact);
@@ -305,7 +227,7 @@
       </aside>`;
     const el = slot.firstElementChild;
     el.ad = ad;
-    el._t = Date.now(); // lets index.html tell the 250ms ad-in fade apart from an adblocker forcing opacity: 0
+    el._t = Date.now(); // lets js/home-trail.js tell the 250ms ad-in fade apart from an adblocker forcing opacity: 0
     fillWhy(el.querySelector(".ad-why"));
     seen.observe(el);
   };
@@ -332,49 +254,11 @@
     } catch { /* API blocked or down: the emoji/kaomoji/emoticon is the picture */ }
   }), { rootMargin: "400px 0px" });
 
-  // Responsive row filler: measures blank horizontal space (wide screens or zoomed-out viewports) and plans
-  // height-matched extra ads so rows pack edge-to-edge without orphan wraps; retracts cleanly when narrowed.
-  const planExtras = (baseSizes, availWidth) => {
-    const avail = Math.floor(availWidth) - 4; // small buffer prevents fractional zoom (67%, 110%, 125%) from wrapping
-    const baseWidth = baseSizes.reduce((sum, s) => sum + (WIDTHS[s] || 300), 0) + Math.max(0, baseSizes.length - 1) * GAP;
-    let rem = avail - baseWidth;
-    if (rem <= 0) return [];
-
-    const hasLead = baseSizes.includes("leaderboard");
-    const hasSky = baseSizes.includes("skyscraper");
-    const allMobile = baseSizes.every((s) => s === "mobile");
-    const extras = [];
-    let last = baseSizes[baseSizes.length - 1];
-
-    while (extras.length < MAX_EXTRAS) {
-      let nextSize = null;
-      if (hasLead) {
-        if (rem >= WIDTHS.leaderboard + GAP) nextSize = "leaderboard";
-        else if (rem >= WIDTHS.mobile + GAP) nextSize = "mobile";
-      } else if (allMobile) {
-        if (rem >= WIDTHS.mobile + GAP) nextSize = "mobile";
-      } else if (hasSky) {
-        const prefer = last === "skyscraper" ? "square" : "skyscraper";
-        const alt = prefer === "square" ? "skyscraper" : "square";
-        if (rem >= WIDTHS[prefer] + GAP) nextSize = prefer;
-        else if (rem >= WIDTHS[alt] + GAP) nextSize = alt;
-      } else {
-        if (rem >= WIDTHS.square + GAP) nextSize = "square";
-      }
-      if (!nextSize) break;
-      extras.push(nextSize);
-      rem -= WIDTHS[nextSize] + GAP;
-      last = nextSize;
-    }
-    return extras;
-  };
-
   const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const syncRow = (row, animate) => {
     const base = [...row.querySelectorAll(".ad-slot:not([data-extra])")];
     if (!base.length) return;
-    // clear any half-finished exit ghosts before measuring so rapid resize/zoom stays exact
     row.querySelectorAll(".ad-slot[data-leaving]").forEach((el) => el.remove());
 
     const baseSizes = base.map((s) => s.dataset.size || "square");
@@ -394,7 +278,6 @@
     const leaving = have.slice(keep);
     const toAdd = want.slice(keep);
 
-    // Pin leaving extras out of flex flow so surviving cards FLIP-glide smoothly while extras exit faster (200ms)
     for (const s of leaving) {
       if (doMotion && typeof s.animate === "function") {
         const r = oldRects.get(s);
@@ -459,9 +342,8 @@
     wall.querySelectorAll(".ad-row").forEach((row) => syncRow(row, animate));
   };
 
-  window.ADS = { imageFor, randomImage, pickArt, planExtras, syncRows, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES, WHY, SIGNALS, CLOSED }; // for tests & index.html check
+  window.ADS = { imageFor, randomImage, pickArt, planExtras, syncRows, IMAGES, GO, CHAOS, EMOJIS, KAOMOJI, EMOTICONS, STYLES, WHY, SIGNALS, CLOSED };
 
-  const wall = document.getElementById("ads");
   if (!wall) return;
 
   // If css/ads.css was blocked or replaced with an empty stylesheet, don't render unstyled broken cards.
@@ -480,18 +362,17 @@
       ad.classList.add("told");
     } else if (e.target.closest(".ad-i")) {
       const b = e.target.closest(".ad-i"), why = ad.querySelector(".ad-why");
-      if (why.hidden) fillWhy(why); // fresh random excuse + fake signal every time you open it
+      if (why.hidden) fillWhy(why);
       why.hidden = !why.hidden;
       b.setAttribute("aria-expanded", String(!why.hidden));
     } else if (e.target.closest(".ad-x")) {
-      // closing an ad just gets you a different one, like the real thing
       const slot = ad.closest(".ad-slot");
       if (!slot || slot.dataset.leaving) return;
       const closedId = ad.ad?.id;
       const msg = pickOther(Array.isArray(CLOSED) ? CLOSED : [CLOSED], lastClosed);
       lastClosed = msg;
       slot.innerHTML = `<p class="ad-gone" role="status">${esc(msg)}</p>`;
-      slot.focus(); // the button is gone; keep keyboard users in the same spot
+      slot.focus();
       setTimeout(() => { if (slot.isConnected && !slot.dataset.leaving) { render(slot, next(closedId)); window.__checkAds?.(); } }, 900);
     }
   });
@@ -509,37 +390,31 @@
   addEventListener("resize", onResize);
   window.visualViewport?.addEventListener("resize", onResize);
 
-  // the ads in the visitor's language (assets/ads.<lang>.json), or the English ones if that file is missing
   const load = (url) => fetch(url).then((r) => {
     if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
-    return r.text().then((txt) => {
-      const body = txt.trim();
-      if (!body) { const e = new Error("empty"); e.blocked = true; throw e; } // adblocker empty/nooptext reply
-      let data;
-      try { data = JSON.parse(body); } catch { throw new Error("bad-json"); }
-      if (!Array.isArray(data)) { const e = new Error("not-array"); e.blocked = body === "{}"; throw e; } // adblocker noopjson
-      return data;
-    });
+    return r.text().then(parseAdsPayload);
   });
+
   (lang === "en" ? load("assets/ads.json") : load(`assets/ads.${lang}.json`).catch(() => load("assets/ads.json")))
     .then((list) => {
-      all = list.filter((ad) => ad && ad.headline && ad.cta && ad.punch);
+      all = list;
       if (!all.length) throw new Error("no ads");
+      next = createDeck(all);
       const slots = wall.querySelectorAll(".ad-slot");
       if (!slots.length) {
-        wall.dataset.blocked = "1"; // all slots were already stripped from the DOM by an adblocker before ads.js ran
+        wall.dataset.blocked = "1";
         window.__checkAds?.();
         return;
       }
       slots.forEach((slot) => render(slot, next()));
       wall.dataset.ready = "";
       lastWidth = Math.round(wall.clientWidth);
-      syncRows(false); // immediately fill blank horizontal space for the initial viewport/zoom
+      syncRows(false);
       window.__checkAds?.();
     })
     .catch((err) => {
-      wall.querySelectorAll(".ad-slot").forEach((s) => s.remove()); // no ads file: just the jokes in between
-      if (err instanceof TypeError || err?.blocked) wall.dataset.blocked = "1"; // blocked by adblocker/network
+      wall.querySelectorAll(".ad-slot").forEach((s) => s.remove());
+      if (err instanceof TypeError || err?.blocked) wall.dataset.blocked = "1";
       window.__checkAds?.();
     });
 })();

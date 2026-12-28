@@ -2,21 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-  // No skipping the rickCAPTCHA: opened directly, this page sends you through it first (replace, so Back still works).
-  // Finishing every game lets you in for good; its "I'm boring" link uses up a one-visit ticket.
-  // Storage blocked: we can't remember anything, so let people in rather than loop.
-  try {
-    if (localStorage.getItem("human") !== "1") {
-      if (sessionStorage.getItem("let-in-once")) {
-        sessionStorage.removeItem("let-in-once");
-        window.__oneVisit = true; // remembers this exact document came via "I'm boring", not a cleared durable pass
-      } else {
-        location.replace("captcha.html");
-      }
-    }
-  } catch {}
-</script>
+<script src="../js/profile-boot.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wikiepeidia</title>
 <meta name="description" content="AI engineer and backend developer from Việt Nam: ICT student at USTH, backend developer at FPT Software. Open to collaborating on projects.">
@@ -24,7 +10,6 @@
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="../assets/avatar.png">
 <link rel="stylesheet" href="../css/style.css">
-<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -63,10 +48,10 @@
     <span class="blob a" aria-hidden="true"></span>
     <span class="blob b" aria-hidden="true"></span>
     <div class="hero-text">
-      <p class="eyebrow" style="--i:0">~/wikiepeidia<span class="cursor" aria-hidden="true"></span></p>
-      <h1 style="--i:1" data-i18n-html="pro.h1">Hi there <span class="wave">👋</span><br>I'm <em>wikiepeidia</em>.</h1>
-      <p class="lead" style="--i:2" data-i18n-html="pro.lead">An <strong>AI Engineer &amp; Backend Developer</strong>: ICT student at USTH, backend developer at <strong>FPT Software</strong>. Based in Việt Nam, building LLM and backend systems.</p>
-      <div class="actions" style="--i:3">
+      <p class="eyebrow">~/wikiepeidia<span class="cursor" aria-hidden="true"></span></p>
+      <h1 data-i18n-html="pro.h1">Hi there <span class="wave">👋</span><br>I'm <em>wikiepeidia</em>.</h1>
+      <p class="lead" data-i18n-html="pro.lead">An <strong>AI Engineer &amp; Backend Developer</strong>: ICT student at USTH, backend developer at <strong>FPT Software</strong>. Based in Việt Nam, building LLM and backend systems.</p>
+      <div class="actions">
         <a class="btn primary" href="mailto:phamtheminh2409@gmail.com" data-i18n="pro.email">Email me</a>
         <a class="btn" href="https://www.github.com/wikiepeidia" target="_blank" rel="noreferrer">GitHub</a>
         <a class="btn ghost" href="#projects" data-i18n="pro.seeRepos">See my repos ↓</a>
@@ -156,10 +141,11 @@
   <div class="wrap"><span>wikiepeidia · Việt Nam</span><a href="#" data-i18n="pro.top">back to top ↑</a></div>
 </footer>
 
+<script src="../js/i18n-core.js"></script>
 <script src="../js/i18n.js"></script>
-<script>/* js/i18n.js lost on a bad connection: English only, but the page still works */ window.I18N ||= { KEY: "wikiepeidia-site-lang", lang: "en", choice: "auto", setLanguage() {}, syncLanguage() {}, add() {}, apply() {}, missing: new Set(), t: (k, en, v) => (v && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m)) : en) };</script>
 <script src="../js/i18n/profile.js"></script>
 <script src="../js/data.js"></script>
+<script src="../js/profile-render.js"></script>
 <script src="../js/main.js"></script>
 </body>
 </html>
