@@ -23,8 +23,7 @@
   const far = document.querySelector(".far");
   const adsWall = document.getElementById("ads");
   const scrollTrail = document.getElementById("scroll-trail");
-  const adsCss = document.getElementById("ads-css");
-  const adsJs = document.getElementById("ads-js");
+  const ADS_ASSET_IDS = new Set(["ads-css", "ads-core-js", "ads-js"]);
   let dcl = document.readyState !== "loading";
   let loaded = document.readyState === "complete";
   let watched = false;
@@ -147,7 +146,9 @@
   };
 
   const isAdWallBlocked = () => {
-    if (adsCss?.dataset.err === "1" || adsJs?.dataset.err === "1") return true;
+    for (const id of ADS_ASSET_IDS) {
+      if (document.getElementById(id)?.dataset.err === "1") return true;
+    }
     if (dcl && !window.ADS) return true; // js/ads.js blocked or swapped for a noop script
     if ((dcl || loaded) && getComputedStyle(document.documentElement).getPropertyValue("--ads-css").trim() !== "1") return true;
     if (!adsWall || !adsWall.isConnected || isHidden(adsWall)) return true; // #ads removed or hidden (###ads / ##.ads)
@@ -182,8 +183,20 @@
   };
   window.__checkAds = checkAds;
 
-  adsCss?.addEventListener("error", () => { adsCss.dataset.err = "1"; checkAds(); });
-  adsJs?.addEventListener("error", () => { adsJs.dataset.err = "1"; checkAds(); });
+  // Capture-phase resource error listener catches failed ads-css/ads-core-js/ads-js tags even when
+  // home-trail.js executes before the defer script tags are parsed (and while other defer scripts are still pending).
+  addEventListener("error", (e) => {
+    const el = e.target;
+    if (el && el.nodeType === 1 && ADS_ASSET_IDS.has(el.id)) {
+      el.dataset.err = "1";
+      checkAds();
+    }
+  }, true);
+  // Render-blocking <link id="ads-css"> in <head> already loaded or failed before classic scripts execute.
+  if (document.getElementById("ads-css") && getComputedStyle(document.documentElement).getPropertyValue("--ads-css").trim() !== "1") {
+    document.getElementById("ads-css").dataset.err = "1";
+    checkAds();
+  }
   document.addEventListener("DOMContentLoaded", () => { dcl = true; checkAds(); });
   addEventListener("load", () => { loaded = true; checkAds(); });
 

@@ -1,6 +1,42 @@
 // Profile runtime (html/profile.html): renders SITE (js/data.js) via PROFILE_RENDER (js/profile-render.js),
 // wires the language switcher, click-to-load embeds, scroll reveal, scrollspy, glow effect, and terminal typing.
 (() => {
+  // Fallback captcha gate if synchronous <head> js/profile-boot.js failed to load on a flaky connection:
+  // still blocks direct unauthorized visits AND consumes one-visit tickets so they cannot be reused later.
+  if (!window.__profileGateChecked) {
+    const isCaptchaEscape = () => {
+      try {
+        if (new URLSearchParams(location.search).get("let-in") !== "once" || !document.referrer) return false;
+        const ref = new URL(document.referrer, location.href);
+        return ref.origin === location.origin && ref.pathname.endsWith("/captcha.html");
+      } catch { return false; }
+    };
+    const stripEscapeQuery = () => {
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.has("let-in")) {
+          u.searchParams.delete("let-in");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        }
+      } catch {}
+    };
+    try {
+      if (localStorage.getItem("human") !== "1") {
+        if (sessionStorage.getItem("let-in-once")) {
+          sessionStorage.removeItem("let-in-once");
+          window.__oneVisit = true;
+        } else if (isCaptchaEscape()) {
+          window.__oneVisit = true;
+        } else {
+          location.replace("captcha.html");
+          return;
+        }
+      }
+    } catch {}
+    stripEscapeQuery();
+    window.__profileGateChecked = true;
+  }
+
   const $ = (id) => document.getElementById(id);
   const t = (key, en, vars) => (window.I18N?.t ? window.I18N.t(key, en, vars)
     : (vars && typeof en === "string" ? en.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : en));

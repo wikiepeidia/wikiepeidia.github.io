@@ -132,6 +132,26 @@ test.describe("network-level adblockers", () => {
     expect(errors).toEqual([]);
   });
 
+  test("blocking js/ads.js reveals the notice immediately even while another defer script is stalled", async ({ page }) => {
+    const errors = watchErrors(page);
+    let releaseVisits;
+    const holdVisits = new Promise((r) => (releaseVisits = r));
+    await page.route("**/js/ads.js", (r) => r.abort("blockedbyclient"));
+    await page.route("**/js/visits.js", async (r) => {
+      await holdVisits;
+      await r.continue().catch(() => {});
+    });
+    try {
+      await page.goto("/", { waitUntil: "commit" });
+      // #pro-note must appear BEFORE DOMContentLoaded (which is still blocked on stalled defer js/visits.js)
+      await expect(page.locator("#pro-note")).toBeVisible({ timeout: 5_000 });
+      await expect(page.locator(".ad-slot")).toHaveCount(0);
+    } finally {
+      releaseVisits();
+    }
+    expect(errors).toEqual([]);
+  });
+
   test("blocking assets/ads.json shows the notice", async ({ page }) => {
     const errors = watchErrors(page);
     await page.route("**/assets/ads.json", (r) => r.abort("blockedbyclient"));

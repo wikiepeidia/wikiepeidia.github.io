@@ -159,6 +159,59 @@ test.describe("on a flaky phone network (57% packet loss)", () => {
     }
   }
 
+  test("/html/captcha.html: escape link still admits unverified visitors when js/captcha.js fails to load (one-visit only)", async ({ page }) => {
+    const errors = watchErrors(page);
+    await offlineOutside(page, "internetdisconnected");
+    const blockCaptcha = (u) => isLocal(u) && u.pathname.endsWith("js/captcha.js");
+    await page.route(blockCaptcha, (r) => r.abort("connectionreset"));
+
+    await page.goto("/html/captcha.html");
+    await expect(page.locator(".escape")).toBeVisible();
+    await page.locator(".escape").click();
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+    await expect(page.locator("#project-list .project").first()).toBeAttached();
+    expect(errors).toEqual([]);
+
+    // Reloading profile.html after consuming the one-visit escape redirects back to captcha.html
+    await page.unroute(blockCaptcha);
+    await page.goto("/html/profile.html");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+    // Direct query-string access without captcha referrer is rejected
+    await page.goto("/html/profile.html?let-in=once");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+  });
+
+  test("/html/profile.html: direct unauthorized visitor is still redirected to captcha when js/profile-boot.js fails to load", async ({ page }) => {
+    const errors = watchErrors(page);
+    await offlineOutside(page, "internetdisconnected");
+    const blockBoot = (u) => isLocal(u) && u.pathname.endsWith("js/profile-boot.js");
+    await page.route(blockBoot, (r) => r.abort("connectionreset"));
+
+    await page.goto("/html/profile.html");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+    expect(errors).toEqual([]);
+  });
+
+  test("/html/profile.html: one-visit let-in-once ticket is still consumed when js/profile-boot.js fails to load", async ({ page }) => {
+    const errors = watchErrors(page);
+    await offlineOutside(page, "internetdisconnected");
+    const blockBoot = (u) => isLocal(u) && u.pathname.endsWith("js/profile-boot.js");
+    await page.route(blockBoot, (r) => r.abort("connectionreset"));
+
+    await page.goto("/html/captcha.html");
+    await page.locator(".escape").click();
+    await expect(page).toHaveURL(/\/html\/profile\.html$/);
+    await expect(page.locator("#project-list .project").first()).toBeAttached();
+    // Ticket must have been consumed by main.js fallback (not left sitting in sessionStorage)
+    expect(await page.evaluate(() => sessionStorage.getItem("let-in-once"))).toBeNull();
+    expect(errors).toEqual([]);
+
+    // Next direct open in the same tab (even after profile-boot.js recovers) must go back to captcha.html
+    await page.unroute(blockBoot);
+    await page.goto("/html/profile.html");
+    await expect(page).toHaveURL(/\/html\/captcha\.html$/);
+  });
+
   test("the ~70 s blackout: the live counter picks up again when the connection comes back", async ({ page, context }) => {
     await offlineOutside(page, "internetdisconnected");
     await lightVideo(page);
