@@ -69,6 +69,12 @@ describe("js/data.js schema and README mirror invariants", () => {
     assert.ok(petCard.links.some((l) => l.url.endsWith("/wikiepeidia/leaderboard/")));
     assert.ok(petCard.links.some((l) => l.url.includes("/issues/new")));
 
+    const backend = SITE.tools.find((g) => g.group === "Backend");
+    const rust = backend.items.find(([name]) => name === "Rust");
+    assert.ok(rust, "Rust missing from Backend tools");
+    assert.match(rust[2], /\/rust-tile\.svg$/);
+    assert.ok(!(rust[3] || "").split(" ").includes("rare"), "Rust must not be flagged rare");
+
     assert.equal(SITE.games.errors.length, 10);
     assert.match(SITE.bank.light, /^https:\/\//);
     assert.match(SITE.bank.dark, /^https:\/\//);

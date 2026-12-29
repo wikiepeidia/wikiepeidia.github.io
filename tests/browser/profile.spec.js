@@ -171,14 +171,16 @@ test("the README pieces are all here: graphs, pet, AI quote, grouped tools and s
 
 test("synced with the README: crossed-out tools say 'rarely used', new ones are in", async ({ page }) => {
   await page.goto("/html/profile.html");
-  const RARE = ["Rust", "Lua", "Make.com", "Android Studio", "Ollama", "VirtualBox", "Nobara Linux", "PixelExperience",
+  const RARE = ["Lua", "Make.com", "Android Studio", "Ollama", "VirtualBox", "Nobara Linux", "PixelExperience",
     "crDroid", "LineageOS", "iOS", "iPadOS"];
   const rare = await page.locator("#stack-list li:has(.rare) a").evaluateAll((as) => as.map((a) => a.firstChild.nextSibling.textContent));
   expect(rare).toEqual(RARE);
   for (const name of RARE) {
     await expect(page.locator("#stack-list a", { hasText: name }).first().locator("img")).toHaveAttribute("src", /-rare(-tile)?\.(svg|png)$/);
   }
-  await expect(page.locator("#stack-list a", { hasText: "Rust" })).toHaveText("Rustrarely used"); // screen readers hear it too
+  await expect(page.locator("#stack-list a", { hasText: "Rust" })).toHaveText("Rust");
+  await expect(page.locator("#stack-list a", { hasText: "Rust" }).locator("img")).toHaveAttribute("src", /\/rust-tile\.svg$/);
+  await expect(page.locator("#stack-list a", { hasText: "Lua" })).toHaveText("Luararely used"); // screen readers hear it too
   await expect(page.locator("#stack .legend")).toContainText("I know it, but rarely use it");
   for (const name of ["Playwright", "QEMU"]) await expect(page.locator("#stack-list a", { hasText: name })).toHaveCount(1);
   const dev = page.locator("#stack-list .group", { has: page.locator("h3", { hasText: "Development tools" }) });
