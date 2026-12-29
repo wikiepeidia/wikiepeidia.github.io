@@ -32,7 +32,7 @@ const SITE = {
         ["Java", "https://dev.java/", dev("java/java-original.svg")],
         ["Kotlin", "https://kotlinlang.org/", dev("kotlin/kotlin-original.svg")],
         ["C#", "https://learn.microsoft.com/dotnet/csharp/", dev("csharp/csharp-original.svg")],
-        ["Rust", "https://www.rust-lang.org/", img("rust-rare-tile.svg"), "rare"],
+        ["Rust", "https://www.rust-lang.org/", img("rust-tile.svg")],
         ["Lua", "https://www.lua.org/", img("lua-rare-tile.svg"), "rare"],
       ],
     },
